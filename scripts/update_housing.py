@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""청약홈(한국부동산원)에서 서울·경기 청약 공고를 수집해 data.json의 housing 항목을 갱신한다.
+"""청약홈(한국부동산원)에서 청약 공고를 수집해 data.json의 housing 항목을 갱신한다.
 
-- 표준 라이브러리만 사용 (GitHub Actions에서 pip 설치 없이 동작)
-- API 키 불필요: 청약홈 공개 웹페이지(목록/상세)의 서버 렌더링 HTML을 파싱한다.
+접수 자격 필터 (2026-11-30 추가)
+- 대시보드는 "경기도(하남시) 거주 무주택자"가 실제로 접수할 수 있는 공고만 보여준다.
+- 거주 요건은 공고문 PDF의 청약자격 문구를 읽어 판정한다.
+    전국 거주 / 수도권(서울·경기·인천) 거주 / 경기도 거주  → 접수 가능
+    서울특별시 거주자 한정, 특정 시(예: 화성시) 거주자 한정  → 제외
+    판정 불가(공고문 첨부 없음 등) → 넣지 않고 로그만 남긴다.
+- 판정이 불가능한 공고는 ELIGIBILITY_OVERRIDES 에 직접 적어 넣는다.
+
+그 밖의 동작
+- 표준 라이브러리만으로 동작한다. PDF 텍스트 추출은 pypdf 가 있으면 사용하고,
+  없으면 pdftotext, 둘 다 없으면 그 공고는 판정 불가로 건너뛴다.
+- 접수 마감일이 지난 공고(마감일 < 오늘, 또는 오늘 마감인데 17:30 경과)는 넣지 않는다.
 - 수집 실패(차단·구조 변경) 시 data.json을 건드리지 않고 종료코드 0으로 끝난다.
-  (Actions에서 매일 실패 메일이 가지 않도록)
 - resell / realEstate 항목은 그대로 보존하고, housing만 다시 쓴다.
 """
 
@@ -14,9 +23,12 @@ import re
 import sys
 import html
 import time
+import shutil
+import tempfile
+import subprocess
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time as dtime, timedelta, timezone
 
 BASE = "https://www.applyhome.co.kr"
 LIST_REMNDR = BASE + "/ai/aia/selectAPTRemndrLttotPblancListView.do"  # 무순위·임의공급·불법행위 재공급
@@ -25,9 +37,36 @@ DETAIL_REMNDR = BASE + "/ai/aia/selectAPTRemndrLttotPblancDetailView.do"
 DETAIL_SALE = BASE + "/ai/aia/selectAPTLttotPblancDetail.do"
 
 SIDOS = ["서울", "경기"]
-WINDOW_DAYS = 7          # 접수 시작~마감이 오늘부터 7일 안에 걸치는 공고만
-MAX_ITEMS = 12
+WINDOW_DAYS = 10          # 접수 시작이 오늘부터 10일 안에 걸치는 공고만
+MAX_ITEMS = 14
+MAX_PDF_BYTES = 20 * 1024 * 1024
+
+TARGET_LABEL = "경기도(하남) 무주택자 접수 가능"
 DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data.json")
+
+# 청약통장을 쓰지 않는 공급 유형
+NO_ACCOUNT_KINDS = {"무순위 사후접수", "임의공급", "불법행위 재공급"}
+
+# 공고문 첨부가 없거나 자동 판정이 어려운 건은 여기서 직접 지정한다.
+#   eligible: True(경기도 하남 무주택자 접수 가능) / False(불가)
+ELIGIBILITY_OVERRIDES = {
+    # LH 청약플러스 공고(공고문 첨부 없음). 공고일 현재 수도권 거주 무주택세대구성원 대상.
+    "2026000611": {"eligible": True, "note": "수도권 거주 무주택세대구성원 · 화성시 거주자 우선"},
+}
+
+# 시세차익 판단이 끝난 건은 별표와 문구를 여기서 고정한다. (pbno -> {star, margin})
+STAR_ITEMS = {
+    "2026000575": {"star": True, "margin": "★ 안전마진 약 1억 원 내외 (분양가상한제 · 주변 시세 대비)"},
+}
+
+# 카드에 덧붙일 접수 조건 메모 (pbno -> 문구)
+NOTE_OVERRIDES = {
+    "2026000575": "1순위는 경기도 6개월 이상 거주 필요(기타경기)",
+    "2026000585": "경쟁 시 고양시 거주자 우선",
+    "2026000591": "경쟁 시 부천시 거주자 우선",
+    "2026000612": "용인시 거주자 우선 · 무주택 75% 추첨",
+    "2026910301": "무순위라 재당첨 제한 없음",
+}
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
@@ -48,7 +87,7 @@ def fetch(url, data=None, referer=None):
         req.add_header("Referer", referer)
     if body:
         req.add_header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
     for enc in ("utf-8", "cp949", "euc-kr"):
         try:
@@ -97,7 +136,7 @@ TYPE_MAP = [
 
 
 def classify(cells):
-    """지역·공급유형·공고일·접수기간·당첨발표일을 셀에서 찾아낸다."""
+    """지역·공급유형·공고일·접수기간을 셀에서 찾아낸다."""
     region, kind = "", ""
     dates = []
     period = None
@@ -144,7 +183,6 @@ def parse_detail(page):
     if m:
         out["moveIn"] = m.group(1)
 
-    # 공급금액 표: 주택형 다음에 오는 만원 단위 숫자들
     joined = " ".join(lines)
     if "공급금액 : 사업주체 문의" in joined or "공급금액: 사업주체 문의" in joined:
         out["amounts"] = []
@@ -159,14 +197,116 @@ def parse_detail(page):
                         v = int(tok.replace(",", ""))
                     except ValueError:
                         continue
-                    if 1000 <= v <= 500000:  # 만원 단위 (1천만~50억)
+                    if 1000 <= v <= 500000:
                         nums.append(v)
             out["amounts"] = nums[:20]
     return out
 
 
+# ---------------------------------------------------------------- 접수 자격 판정
+
+EXCLUDE_CTX = re.compile(
+    r"재당첨|제한기간|부적격|당첨자발표일부터|위반|과태료|청약제한|입주자선정 제한|공급질서교란"
+)
+
+
+def pdf_text(path, max_pages=10):
+    """PDF 앞부분 텍스트. pypdf 우선, 없으면 pdftotext, 둘 다 없으면 빈 문자열."""
+    try:
+        import pypdf  # type: ignore
+
+        reader = pypdf.PdfReader(path)
+        chunks = []
+        for p in reader.pages[:max_pages]:
+            try:
+                chunks.append(p.extract_text() or "")
+            except Exception:  # noqa: BLE001
+                continue
+        text = "\n".join(chunks)
+        if text.strip():
+            return text
+    except Exception:  # noqa: BLE001
+        pass
+
+    exe = shutil.which("pdftotext")
+    if exe:
+        try:
+            out = subprocess.run([exe, "-l", str(max_pages), path, "-"],
+                                 capture_output=True, timeout=90)
+            return out.stdout.decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            pass
+    return ""
+
+
+def classify_residence(text):
+    """공고문 텍스트 → (eligible, note). 판정 불가면 (None, note)."""
+    t = re.sub(r"[\u00a0\s]+", " ", text)
+    sents = re.split(r"(?<=[.。])|■|●|▶", t)
+    hits = [s for s in sents if "거주" in s and not EXCLUDE_CTX.search(s)]
+    joined = " | ".join(hits)
+
+    if re.search(r"국내에 거주하는 만 ?19세|국내에 거주하는 성년", joined):
+        return True, "전국(국내) 거주 가능"
+    if re.search(r"전국[^.|]{0,40}거주", joined):
+        return True, "전국 거주 무주택세대구성원"
+    if re.search(r"수도권[^.|]{0,50}거주", joined) or re.search(r"거주[^.|]{0,25}수도권", joined):
+        return True, "수도권(경기·서울·인천) 거주 가능"
+    m = re.search(r"([가-힣]{2,8}시)에?[^.|]{0,10}거주하는", joined)
+    if m:
+        return False, f"{m.group(1)} 거주자 한정"
+    if re.search(r"경기도에? ?거주|경기도 거주자", joined):
+        return True, "경기도 거주 가능"
+    if re.search(r"서울특별시에?[^.|]{0,25}거주|서울시에?[^.|]{0,25}거주", joined):
+        return False, "서울특별시 거주자 한정"
+    return None, "거주 요건 자동 확인 불가"
+
+
+def notice_attachments(detail_html):
+    links = []
+    for m in re.finditer(r'href="([^"]*getAtchmnfl[^"]*)"', detail_html):
+        url = html.unescape(m.group(1))
+        if url not in links:
+            links.append(url)
+    return links
+
+
+def residence_of(pbno, detail_html):
+    """상세 페이지의 공고문 첨부를 받아 접수 자격을 판정한다."""
+    override = ELIGIBILITY_OVERRIDES.get(pbno)
+    if override:
+        return override["eligible"], override["note"]
+
+    urls = notice_attachments(detail_html)
+    if not urls:
+        return None, "공고문 첨부 없음 (자격 확인 필요)"
+
+    for url in urls[:2]:
+        tmp = ""
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read(MAX_PDF_BYTES)
+            if not raw.startswith(b"%PDF"):
+                continue
+            fd, tmp = tempfile.mkstemp(suffix=".pdf")
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+            text = pdf_text(tmp)
+            if not text.strip():
+                continue
+            return classify_residence(text)
+        except Exception as e:  # noqa: BLE001
+            log(f"[warn] 공고문 확인 실패 {pbno}: {e}")
+        finally:
+            if tmp and os.path.exists(tmp):
+                os.unlink(tmp)
+    return None, "공고문 판독 실패 (자격 확인 필요)"
+
+
+# ---------------------------------------------------------------- 표시 문자열
+
 def eok(man):
-    """만원 단위 금액을 억/만원 표기로."""
     e, m = divmod(man, 10000)
     if e and m:
         return f"{e}억 {m:,}만원"
@@ -176,7 +316,6 @@ def eok(man):
 
 
 def short_region(addr, sido):
-    """상세 주소를 시·군·구 수준으로 줄인다 ("경기 화성시 동탄구")."""
     if not addr:
         return sido
     out = []
@@ -196,6 +335,7 @@ def norm(name):
 
 def build_items(existing):
     today = datetime.now(KST).date()
+    now_time = datetime.now(KST).time()
     limit = today + timedelta(days=WINDOW_DAYS)
     begin_pd = (today - timedelta(days=40)).strftime("%Y%m")
     end_pd = today.strftime("%Y%m")
@@ -224,33 +364,49 @@ def build_items(existing):
                     continue
                 start = datetime.strptime(period[0], "%Y-%m-%d").date()
                 end = datetime.strptime(period[1], "%Y-%m-%d").date()
-                if end < today or start > limit:
+                if start > limit:
+                    continue
+                # 접수 마감은 당일 17:30. 마감일이 지났거나, 오늘 마감인데 17:30을 넘겼으면 제외.
+                if end < today or (end == today and now_time > dtime(17, 30)):
                     continue
                 collected.append({
                     "pbno": row["pbno"], "hmno": row["hmno"], "name": row["name"],
                     "region": region or sido, "kind": kind or "분양", "notice": notice,
                     "start": start, "end": end, "detail_url": detail_url,
-                    "phase": "잔여" if label == "잔여" else "분양",
                 })
             time.sleep(1)
 
-    # 같은 공고 중복 제거
     uniq = {}
     for c in collected:
         uniq[(c["name"], c["start"], c["end"])] = c
     collected = list(uniq.values())
     collected.sort(key=lambda c: c["end"])
 
-    items = []
-    for c in collected[:MAX_ITEMS]:
-        det = {}
+    items, rejected = [], []
+    for c in collected[:MAX_ITEMS * 2]:
+        page = ""
         try:
-            det = parse_detail(fetch(c["detail_url"],
-                                     {"houseManageNo": c["hmno"], "pblancNo": c["pbno"]},
-                                     referer=BASE + "/ai/aia/selectAPTLttotPblancListView.do"))
+            page = fetch(c["detail_url"],
+                         {"houseManageNo": c["hmno"], "pblancNo": c["pbno"]},
+                         referer=BASE + "/ai/aia/selectAPTLttotPblancListView.do")
+            det = parse_detail(page)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] 상세 조회 실패 {c['name']}: {e}")
+            det = {}
         time.sleep(0.6)
+
+        if page:
+            eligible, note = residence_of(c["pbno"], page)
+        elif c["pbno"] in ELIGIBILITY_OVERRIDES:
+            ov = ELIGIBILITY_OVERRIDES[c["pbno"]]
+            eligible, note = ov["eligible"], ov["note"]
+        else:
+            eligible, note = None, "상세 조회 실패 (자격 확인 필요)"
+
+        if eligible is not True:
+            rejected.append({"name": c["name"], "region": c["region"], "reason": note})
+            log(f"[{'skip' if eligible is False else 'hold'}] {c['name']} — {note}")
+            continue
 
         price_bits = []
         if det.get("feature"):
@@ -266,11 +422,12 @@ def build_items(existing):
         if det.get("moveIn"):
             meta_bits.append("입주 " + det["moveIn"])
 
-        key = norm(c["name"])
-        old = prev.get(key, {})
-        star = old.get("star")
+        old = prev.get(norm(c["name"]), {})
+        fixed = STAR_ITEMS.get(c["pbno"], {})
+        margin = fixed.get("margin") or old.get("margin") or "시세 미분석 (공고 확인)"
+        star = fixed.get("star")
         if star is None:
-            star = c["kind"] == "불법행위 재공급" or (c["kind"] == "무순위 사후접수" and c["region"].startswith("서울"))
+            star = bool(old.get("star"))
 
         apply_date = (f"{c['start'].isoformat()} ~ {c['end'].isoformat()}"
                       if c["start"] != c["end"] else c["start"].isoformat())
@@ -282,14 +439,16 @@ def build_items(existing):
         elif c["end"] == today:
             dday = "D-Day"
             badge = "오늘 마감"
-        elif c["end"] > today:
+        else:
             dday = f"D-{(c['end'] - today).days}"
             badge = "접수중"
-        else:
-            dday = "마감"
-            badge = "접수 마감"
 
+        account = "청약통장 불필요" if c["kind"] in NO_ACCOUNT_KINDS else "청약통장 필요"
+        eligibility = f"{note} · {account}"
+        if c["pbno"] in NOTE_OVERRIDES:
+            eligibility += " · " + NOTE_OVERRIDES[c["pbno"]]
         items.append({
+            "pbno": c["pbno"],
             "name": c["name"],
             "star": bool(star),
             "region": short_region(det.get("addr", ""), c["region"]),
@@ -297,13 +456,19 @@ def build_items(existing):
             "applyDate": apply_date,
             "dDay": dday,
             "price": " · ".join(price_bits)[:60],
-            "margin": old.get("margin") or "시세 미분석 (공고 확인)",
+            "margin": margin,
             "badge": f"{badge} · {' · '.join(meta_bits)}" if meta_bits else badge,
+            "eligibility": eligibility,
             "url": "https://www.applyhome.co.kr",
+            "_end": c["end"],
         })
 
-    items.sort(key=lambda x: (not x["star"], x["dDay"] == "마감"))
-    return items
+    items.sort(key=lambda x: (not x["star"], x["_end"]))
+    for it in items:
+        it.pop("_end", None)
+
+    # 이번에 수집된 창(window) 안에서 제외된 건만 남긴다.
+    return items, rejected
 
 
 def main():
@@ -315,7 +480,7 @@ def main():
         return 0
 
     try:
-        items = build_items(data)
+        items, rejected = build_items(data)
     except Exception as e:  # noqa: BLE001
         log(f"[error] 수집 중 예외: {e}")
         return 0
@@ -324,15 +489,18 @@ def main():
         log("[warn] 조건에 맞는 공고가 없습니다. data.json을 그대로 둡니다.")
         return 0
 
+    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     data.setdefault("housing", {})
+    data["housing"]["regions"] = [TARGET_LABEL]
     data["housing"]["items"] = items
-    data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-    data["housing"]["updatedAt"] = data["updatedAt"]
+    data["housing"]["updatedAt"] = now
+    data["housing"]["excluded"] = rejected
+    data["updatedAt"] = now
 
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    log(f"[ok] housing {len(items)}건 갱신 · {data['updatedAt']}")
+    log(f"[ok] housing {len(items)}건 갱신 · 제외 {len(rejected)}건 · {now}")
     return 0
 
 
