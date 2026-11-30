@@ -7,8 +7,8 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 
 | 탭 | 데이터 | 갱신 방식 |
 | --- | --- | --- |
-| 🔥 쿠팡 반품·리셀 | `data.json` → `resell` | 수동/피클이 갱신 (쿠팡은 클라우드 IP 차단으로 Actions 수집 제외) |
-| 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 08:30 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
+| 🔥 쿠팡 반품·리셀 | `data.json` → `resell` | 수동/피클이 갱신 (Actions 러너에서는 쿠팡이 403 Access Denied — 2026-11-30 확인) |
+| 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 09:00·17:00 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
 | 🏠 부동산 급매·저가 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
 
 ## 구조
@@ -18,7 +18,7 @@ index.html                     대시보드 본체 (탭·필터·카드 렌더�
 data.json                      화면에 표시되는 데이터
 scripts/update_housing.py      청약홈(한국부동산원) 서울·경기 무순위·분양 수집
 scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + 시세 대비 저가 호가 수집
-.github/workflows/update.yml   매일 08:30 KST 청약 갱신 + 커밋/푸시
+.github/workflows/update.yml   매일 09:00·17:00 KST 청약 갱신 + 커밋/푸시 (UTC cron '0 0,8 * * *'), 쿠팡 접근 테스트 job 포함
 .github/workflows/update_realestate.yml  수동 실행 전용(자동 크론 주석 처리)
 ```
 
@@ -49,4 +49,7 @@ scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + �
 - 네이버 부동산(`new.land.naver.com`)은 해외 데이터센터 IP에서 접속이 차단됩니다.
   GitHub Actions 기본 러너에서 1시간 크론을 돌리면 매번 실패하므로 크론을 걸지 않았습니다.
   집 PC 등 한국 IP에서 `python scripts/update_realestate.py`를 실행해 갱신합니다.
+- 쿠팡은 GitHub Actions 기본 러너(미국 버지니아, Azure)에서 상품 페이지·모바일·검색 모두
+  HTTP 403 `Access Denied`로 막힙니다(2026-11-30 `coupang-check` job 실측). 쿠팡 데이터는
+  한국 IP에서 실행한 결과를 `data.json`에 반영합니다.
 - GitHub Pages는 public 저장소에서만 무료입니다. 개인 식별 정보는 저장하지 않습니다.
