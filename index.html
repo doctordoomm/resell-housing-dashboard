@@ -773,7 +773,7 @@
             "refPrice": 180000,
             "refPriceText": "18억",
             "refLabel": "시세 상한 18억",
-            "refSource": "KB부동산 상위평균가",
+            "refSource": "KB부동산",
             "refAsOf": "2026-11-23",
             "gapMan": -8000,
             "gapPct": -4.4,
@@ -965,7 +965,7 @@
             "refPrice": 135000,
             "refPriceText": "13억 5,000",
             "refLabel": "시세 상한 13억 5,000",
-            "refSource": "KB부동산 상위평균가",
+            "refSource": "KB부동산",
             "refAsOf": "2026-11-23",
             "gapMan": 21000,
             "gapPct": 15.6,
@@ -1261,9 +1261,6 @@
 
       el.innerHTML = list.length ? list.map(item => {
         const marked = isBelow(item);
-        const refLine = item.refLabel
-          ? `${item.refLabel}${item.refSource ? " · " + item.refSource : ""}${item.refAsOf ? " " + item.refAsOf : ""}`
-          : (item.compare || "");
         return `
           <article class="item-card ${marked ? 'starred' : ''}">
             <div class="badge-row">
@@ -1281,7 +1278,8 @@
               </div>
               <div>
                 <div class="price-col-label">기준 시세</div>
-                <div class="price-col-val" style="font-size:12.5px;">${refLine}</div>
+                <div class="price-col-val" style="font-size:12.5px;">${item.refLabel || (item.compare || '-')}</div>
+                ${item.refLabel ? `<div class="price-col-label" style="margin-top:2px;">${item.refSource || ''} ${item.refAsOf || ''}</div>` : ''}
               </div>
               <div>
                 <div class="price-col-label">시세 대비</div>
