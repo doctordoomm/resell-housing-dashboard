@@ -321,6 +321,18 @@
       color: var(--orange);
     }
 
+    .price-box.cols4 {
+      grid-template-columns: 1.1fr 1.2fr 1fr 1.2fr;
+    }
+
+    .price-box.cols4 .price-col-label + .price-col-val {
+      line-height: 1.3;
+    }
+
+    .gap-down { color: var(--primary) !important; }
+    .gap-up { color: var(--red) !important; }
+    .gap-flat { color: var(--text-sub) !important; }
+
     .meta-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -396,6 +408,7 @@
 
     @media (max-width: 480px) {
       .price-box { grid-template-columns: 1fr; gap: 6px; }
+      .price-box.cols4 { grid-template-columns: 1fr 1fr; }
       .meta-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -425,7 +438,7 @@
           🏢 청약 · 경기 무주택 <span class="tab-count" id="count-housing">0</span>
         </button>
         <button class="tab-btn" data-tab="realestate">
-          🏠 부동산 급매 <span class="tab-count" id="count-realestate">0</span>
+          🏠 부동산 급매·저가 <span class="tab-count" id="count-realestate">0</span>
         </button>
         <button class="tab-btn" data-tab="more">
           ➕ 탭 확장 <span class="tab-count">준비</span>
@@ -489,8 +502,8 @@
       <section id="tab-realestate" class="hidden">
         <div class="summary-grid">
           <div class="summary-card">
-            <div class="summary-label">감시 지역</div>
-            <div class="summary-value" style="font-size:16px;">감일동 · 상일동 · 광교</div>
+            <div class="summary-label">시세 대비 저가</div>
+            <div class="summary-value" style="color:var(--primary);" id="re-below-count">0건</div>
           </div>
           <div class="summary-card">
             <div class="summary-label">급매 포착</div>
@@ -501,11 +514,15 @@
         <div class="filter-row">
           <div class="chips" id="re-filters">
             <button class="chip active" data-filter="all">전체</button>
-            <button class="chip" data-filter="감일동">감일동</button>
-            <button class="chip" data-filter="상일동">상일동</button>
-            <button class="chip" data-filter="광교 더리브">광교 더리브</button>
+            <button class="chip" data-filter="below">시세 대비 저가</button>
+            <button class="chip" data-filter="urgent">급매</button>
+            <button class="chip" data-filter="area:감일동">감일동</button>
+            <button class="chip" data-filter="area:상일동">상일동</button>
+            <button class="chip" data-filter="area:광교 더리브">광교 더리브</button>
           </div>
         </div>
+
+        <p class="item-sub" id="re-criteria" style="margin:0 0 12px 2px; line-height:1.5;"></p>
 
         <div class="card-list" id="re-list"></div>
         <p class="item-sub" id="re-source" style="margin-top:14px; line-height:1.5;"></p>
@@ -720,24 +737,393 @@
         ]
       },
       realEstate: {
-        updatedAt: "2026-11-30 01:20",
-        source: "네이버 부동산 (new.land.naver.com)",
-        note: "네이버 부동산은 해외 클라우드 IP(GitHub Actions)에서 접속이 차단됩니다. 한국 IP 환경(집 PC·피클 브라우저)에서만 갱신됩니다.",
-        targets: [
-          { label: "감일동", query: "하남시 감일동 아파트", url: "https://new.land.naver.com/complexes/136150" },
-          { label: "상일동", query: "강동구 상일동 아파트", url: "https://new.land.naver.com/complexes/121977" },
-          { label: "광교 더리브", query: "광교더리브", url: "https://new.land.naver.com/complexes/136913" }
+        "updatedAt": "2026-11-30 23:59",
+        "source": "네이버 부동산 (new.land.naver.com) · 시세는 한국부동산원/KB부동산",
+        "autoUpdate": true,
+        "note": "한국 IP 환경에서만 자동 갱신됩니다. 호가가 기준 시세보다 낮으면 '급매' 표기가 없어도 '시세 대비 저가'로 표시합니다.",
+        "targets": [
+          {
+            "label": "감일동",
+            "query": "하남시 감일동 아파트",
+            "url": "https://new.land.naver.com/complexes/136150"
+          },
+          {
+            "label": "상일동",
+            "query": "강동구 상일동 아파트",
+            "url": "https://new.land.naver.com/complexes/121977"
+          },
+          {
+            "label": "광교 더리브",
+            "query": "광교더리브",
+            "url": "https://new.land.naver.com/complexes/136913"
+          }
         ],
-        items: [
-          { id: "gam-il-penterium-116d-14", area: "감일동", complex: "감일금강펜테리움센트럴파크", price: 140000, priceText: "14억", recentTrade: "13억 8,100 (26.11.24 · 12층 116㎡)", compare: "단지 매물 최저가 (14억~15억 중)", area2: "84㎡ · 116D", floor: "3/18층", dir: "남동향", reason: "방4개·알파룸 포함, 감일지구 초입 · 동일 단지 최저가", badge: "최저가", url: "https://new.land.naver.com/complexes/136150" },
-          { id: "gam-il-penterium-103h-14b", area: "감일동", complex: "감일금강펜테리움센트럴파크", price: 140000, priceText: "14억", recentTrade: "13억 8,100 (26.11.24 · 12층 116㎡)", compare: "74㎡형 중 최저가", area2: "74㎡ · 103H", floor: "19/19층", dir: "남동향", reason: "최상층 뻥뷰 · 무주택자 세안고 가능(내년 6월 만기)", badge: "세안고", url: "https://new.land.naver.com/complexes/136150" },
-          { id: "gam-il-penterium-103h-14c", area: "감일동", complex: "감일금강펜테리움센트럴파크", price: 140000, priceText: "14억", recentTrade: "13억 8,100 (26.11.24 · 12층 116㎡)", compare: "74㎡형 중 최저가", area2: "74㎡ · 103H", floor: "고/19층", dir: "남향", reason: "학교 근접 · 전망 좋은 호실, 주인세대 관리 상태 양호", badge: "최저가", url: "https://new.land.naver.com/complexes/136150" },
-          { id: "sang-il-godeokjai-84b-18", area: "상일동", complex: "고덕자이", price: 180000, priceText: "18억", recentTrade: "23억 7,000 (26.11.07 · 9층 127㎡)", compare: "단지 매물 최저가 (15.6억~30억 중 소형)", area2: "59㎡ · 84B", floor: "2/25층", dir: "남동향", reason: "풀옵션 · 세대창고 · 늦은 입주 / 동일 평형 최저 호가", badge: "최저가", url: "https://new.land.naver.com/complexes/121977" },
-          { id: "sang-il-godeokjai-83a-18.3", area: "상일동", complex: "고덕자이", price: 183000, priceText: "18억 3,000", recentTrade: "23억 7,000 (26.11.07 · 9층 127㎡)", compare: "59㎡ 83A형 최저 호가", area2: "59㎡ · 83A", floor: "11/15층", dir: "남향", reason: "정남향 로열층 · 풀에어컨 · 판상형, 입주 매매", badge: "인기", url: "https://new.land.naver.com/complexes/121977" },
-          { id: "sang-il-godeokjai-99b-20", area: "상일동", complex: "고덕자이", price: 200000, priceText: "20억", recentTrade: "23억 7,000 (26.11.07 · 9층 127㎡)", compare: "74㎡ 99B형 최저 호가", area2: "74㎡ · 99B", floor: "14/23층", dir: "남동향", reason: "탁 트인 조망 · 에어컨·세대창고 · 커뮤니티 우수", badge: "관심", url: "https://new.land.naver.com/complexes/121977" },
-          { id: "gwanggyo-dereve-112e-15.5", area: "광교 더리브", complex: "광교더리브", price: 155000, priceText: "15억 5,000", recentTrade: "14억 9,000 (26.11.13 · 24층 112㎡)", compare: "단지 매물 최저가 (15억~18.15억 중)", area2: "84㎡ · 112E", floor: "3/27층", dir: "남동향", reason: "급매 표기 · 산뷰 · 주인거주, 중앙공원 인접", badge: "급매", url: "https://new.land.naver.com/complexes/136913" },
-          { id: "gwanggyo-dereve-112e-15.8", area: "광교 더리브", complex: "광교더리브", price: 158000, priceText: "15억 8,000", recentTrade: "14억 9,000 (26.11.13 · 24층 112㎡)", compare: "급매 표기 매물 중 2순위 가격", area2: "84㎡ · 112E", floor: "14/27층", dir: "남서향", reason: "급매 · 즉시 입주 · 잔금 전 인테리어 가능, 채광 양호", badge: "급매", url: "https://new.land.naver.com/complexes/136913" },
-          { id: "gwanggyo-dereve-112d-16.3", area: "광교 더리브", complex: "광교더리브", price: 163000, priceText: "16억 3,000", recentTrade: "14억 9,000 (26.11.13 · 24층 112㎡)", compare: "112D형 최저 호가", area2: "84㎡ · 112D", floor: "11/27층", dir: "남동향", reason: "중앙공원 뷰 · 빠른 입주 · 편의시설 인접동", badge: "관심", url: "https://new.land.naver.com/complexes/136913" }
+        "items": [
+          {
+            "id": "121977-83a-172000",
+            "area": "상일동",
+            "complex": "고덕자이",
+            "complexNo": "121977",
+            "typeLabel": "83A/59㎡",
+            "price": 172000,
+            "priceText": "17억 2,000",
+            "area2": "59㎡ · 83A",
+            "floor": "중/12층",
+            "dir": "남향",
+            "refPrice": 180000,
+            "refPriceText": "18억",
+            "refLabel": "시세 상한 18억",
+            "refSource": "KB부동산 상위평균가",
+            "refAsOf": "2026-11-23",
+            "gapMan": -8000,
+            "gapPct": -4.4,
+            "gapText": "-8,000만 (-4.4%)",
+            "gapTone": "down",
+            "tradeText": "17억 5,000 (26.10.24 · 2층)",
+            "tradeGapText": "-3,000만 (-1.7%)",
+            "reason": "입주초초급매 · 임차인 퇴거 · 초품아 · 초역세권동",
+            "urgent": true,
+            "category": "below_market",
+            "badge": "시세 대비 저가",
+            "badgeStyle": "blue",
+            "status": "active",
+            "confirmDate": "2026-11-30",
+            "url": "https://new.land.naver.com/complexes/121977",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "121977-109a-205000",
+            "area": "상일동",
+            "complex": "고덕자이",
+            "complexNo": "121977",
+            "typeLabel": "109A/84㎡",
+            "price": 205000,
+            "priceText": "20억 5,000",
+            "area2": "84㎡ · 109A",
+            "floor": "9/29층",
+            "dir": "남향",
+            "refPrice": 212000,
+            "refPriceText": "21억 2,000",
+            "refLabel": "시세 상한 21억 2,000",
+            "refSource": "한국부동산원 시세 상한",
+            "refAsOf": "2026-11-23",
+            "gapMan": -7000,
+            "gapPct": -3.3,
+            "gapText": "-7,000만 (-3.3%)",
+            "gapTone": "down",
+            "tradeText": "21억 2,000 (26.10.01 · 7층)",
+            "tradeGapText": "-7,000만 (-3.3%)",
+            "reason": "로열층 · 풀시스템에어컨 · 워터가든뷰 · 초품아 (중개사 3곳 동일 호가)",
+            "urgent": false,
+            "category": "below_market",
+            "badge": "시세 대비 저가",
+            "badgeStyle": "blue",
+            "status": "active",
+            "confirmDate": "2026-11-30",
+            "url": "https://new.land.naver.com/complexes/121977",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "136913-6205-155000",
+            "area": "광교 더리브",
+            "complex": "광교더리브",
+            "complexNo": "136913",
+            "typeLabel": "112E/84㎡",
+            "price": 155000,
+            "priceText": "15억 5,000",
+            "area2": "84㎡ · 112E",
+            "floor": "3/27층",
+            "dir": "남동향",
+            "refPrice": 157000,
+            "refPriceText": "15억 7,000",
+            "refLabel": "시세 상한 15억 7,000",
+            "refSource": "한국부동산원 시세 상한",
+            "refAsOf": "2026-11-23",
+            "gapMan": -2000,
+            "gapPct": -1.3,
+            "gapText": "-2,000만 (-1.3%)",
+            "gapTone": "down",
+            "tradeText": "14억 9,000 (26.11.13 · 24층)",
+            "tradeGapText": "+6,000만 (+4.0%)",
+            "reason": "급매 · 산뷰 · 주인거주 · 입주조율 (6205동)",
+            "urgent": true,
+            "category": "urgent",
+            "badge": "급매",
+            "badgeStyle": "red",
+            "status": "active",
+            "confirmDate": "2026-11-28",
+            "url": "https://new.land.naver.com/complexes/136913",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "136913-6206-158000",
+            "area": "광교 더리브",
+            "complex": "광교더리브",
+            "complexNo": "136913",
+            "typeLabel": "112E/84㎡",
+            "price": 158000,
+            "priceText": "15억 8,000",
+            "area2": "84㎡ · 112E",
+            "floor": "14/27층",
+            "dir": "남서향",
+            "refPrice": 157000,
+            "refPriceText": "15억 7,000",
+            "refLabel": "시세 상한 15억 7,000",
+            "refSource": "한국부동산원 시세 상한",
+            "refAsOf": "2026-11-23",
+            "gapMan": 1000,
+            "gapPct": 0.6,
+            "gapText": "+1,000만 (+0.6%)",
+            "gapTone": "up",
+            "tradeText": "14억 9,000 (26.11.13 · 24층)",
+            "tradeGapText": "+9,000만 (+6.0%)",
+            "reason": "급매 · 즉시 입주 · 잔금 전 인테리어 가능 (6206동)",
+            "urgent": true,
+            "category": "urgent",
+            "badge": "급매",
+            "badgeStyle": "red",
+            "status": "active",
+            "confirmDate": "2026-11-28",
+            "url": "https://new.land.naver.com/complexes/136913",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "136150-116d-140000",
+            "area": "감일동",
+            "complex": "감일금강펜테리움센트럴파크",
+            "complexNo": "136150",
+            "typeLabel": "116D/84㎡",
+            "price": 140000,
+            "priceText": "14억",
+            "area2": "84㎡ · 116D",
+            "floor": "3/18층",
+            "dir": "남동향",
+            "refPrice": 134000,
+            "refPriceText": "13억 4,000",
+            "refLabel": "시세 상한 13억 4,000",
+            "refSource": "한국부동산원 시세 상한",
+            "refAsOf": "2026-11-23",
+            "gapMan": 6000,
+            "gapPct": 4.5,
+            "gapText": "+6,000만 (+4.5%)",
+            "gapTone": "up",
+            "tradeText": "13억 8,100 (26.11.24 · 12층)",
+            "tradeGapText": "+1,900만 (+1.4%)",
+            "reason": "방4개·알파룸 포함, 감일지구 초입 · 116D형 최저 호가",
+            "urgent": false,
+            "category": "cheapest",
+            "badge": "최저 호가",
+            "badgeStyle": "green",
+            "status": "watch",
+            "confirmDate": "2026-11-30",
+            "url": "https://new.land.naver.com/complexes/136150",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "136150-103h-140000",
+            "area": "감일동",
+            "complex": "감일금강펜테리움센트럴파크",
+            "complexNo": "136150",
+            "typeLabel": "103H/74㎡",
+            "price": 140000,
+            "priceText": "14억",
+            "area2": "74㎡ · 103H",
+            "floor": "19/19층",
+            "dir": "남동향",
+            "refPrice": 127000,
+            "refPriceText": "12억 7,000",
+            "refLabel": "시세 상한 12억 7,000",
+            "refSource": "한국부동산원 시세 상한",
+            "refAsOf": "2026-11-23",
+            "gapMan": 13000,
+            "gapPct": 10.2,
+            "gapText": "+13,000만 (+10.2%)",
+            "gapTone": "up",
+            "tradeText": "13억 (26.11.05 · 1층)",
+            "tradeGapText": "+10,000만 (+7.7%)",
+            "reason": "최상층 뻥뷰 · 무주택자 세안고 가능(내년 6월 만기)",
+            "urgent": false,
+            "category": "cheapest",
+            "badge": "최저 호가",
+            "badgeStyle": "green",
+            "status": "watch",
+            "confirmDate": "2026-11-30",
+            "url": "https://new.land.naver.com/complexes/136150",
+            "capturedAt": "2026-11-30 23:59"
+          },
+          {
+            "id": "121977-101-156000",
+            "area": "상일동",
+            "complex": "고덕자이",
+            "complexNo": "121977",
+            "typeLabel": "73/52㎡",
+            "price": 156000,
+            "priceText": "15억 6,000",
+            "area2": "52㎡ · 73",
+            "floor": "중/14층",
+            "dir": "남향",
+            "refPrice": 135000,
+            "refPriceText": "13억 5,000",
+            "refLabel": "시세 상한 13억 5,000",
+            "refSource": "KB부동산 상위평균가",
+            "refAsOf": "2026-11-23",
+            "gapMan": 21000,
+            "gapPct": 15.6,
+            "gapText": "+21,000만 (+15.6%)",
+            "gapTone": "up",
+            "tradeText": "13억 (26.06.20 · 13층)",
+            "tradeGapText": "+26,000만 (+20.0%)",
+            "reason": "세안고 · 101동 52㎡ 단지 최저 호가",
+            "urgent": false,
+            "category": "cheapest",
+            "badge": "최저 호가",
+            "badgeStyle": "green",
+            "status": "watch",
+            "confirmDate": "2026-11-23",
+            "url": "https://new.land.naver.com/complexes/121977",
+            "capturedAt": "2026-11-30 23:59"
+          }
+        ],
+        "criteria": {
+          "basis": "시세 상한가",
+          "belowMarketPct": 3.0,
+          "belowMarketMan": 5000,
+          "description": "급매 표기 매물과 함께, 호가가 기준 시세(한국부동산원 시세 상한가 · KB 상위평균가)보다 3% 이상 또는 5,000만 원 이상 낮은 매물을 '시세 대비 저가'로 표시합니다. '급매' 문구가 없어도 가격이 낮으면 잡힙니다."
+        },
+        "marketRef": [
+          {
+            "complex": "감일금강펜테리움센트럴파크",
+            "complexNo": "136150",
+            "provider": "한국부동산원 시세 (네이버 부동산)",
+            "asOf": "2026-11-23",
+            "types": [
+              {
+                "label": "103H/74㎡",
+                "low": 121500,
+                "general": 124000,
+                "high": 127000,
+                "provider": "한국부동산원",
+                "trades": [
+                  {
+                    "date": "2026-11-05",
+                    "price": 130000,
+                    "floor": "1층"
+                  },
+                  {
+                    "date": "2026-04-18",
+                    "price": 127000,
+                    "floor": "13층"
+                  }
+                ]
+              },
+              {
+                "label": "116D/84㎡",
+                "low": 128000,
+                "general": 131000,
+                "high": 134000,
+                "provider": "한국부동산원",
+                "trades": [
+                  {
+                    "date": "2026-11-24",
+                    "price": 138100,
+                    "floor": "12층"
+                  },
+                  {
+                    "date": "2026-08-12",
+                    "price": 138900,
+                    "floor": "20층"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "complex": "고덕자이",
+            "complexNo": "121977",
+            "provider": "KB부동산 / 한국부동산원 시세 (네이버 부동산)",
+            "asOf": "2026-11-23",
+            "types": [
+              {
+                "label": "73/52㎡",
+                "low": 120000,
+                "general": 125000,
+                "high": 135000,
+                "provider": "KB부동산",
+                "trades": [
+                  {
+                    "date": "2026-06-20",
+                    "price": 130000,
+                    "floor": "13층"
+                  }
+                ]
+              },
+              {
+                "label": "83A/59㎡",
+                "low": 167500,
+                "general": 175000,
+                "high": 180000,
+                "provider": "KB부동산",
+                "trades": [
+                  {
+                    "date": "2026-10-24",
+                    "price": 175000,
+                    "floor": "2층"
+                  },
+                  {
+                    "date": "2026-07-04",
+                    "price": 179500,
+                    "floor": "5층"
+                  }
+                ]
+              },
+              {
+                "label": "109A/84㎡",
+                "low": 192000,
+                "general": 202000,
+                "high": 212000,
+                "provider": "한국부동산원",
+                "trades": [
+                  {
+                    "date": "2026-10-01",
+                    "price": 212000,
+                    "floor": "7층"
+                  },
+                  {
+                    "date": "2026-09-05",
+                    "price": 209000,
+                    "floor": "28층"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "complex": "광교더리브",
+            "complexNo": "136913",
+            "provider": "한국부동산원 시세 (네이버 부동산)",
+            "asOf": "2026-11-23",
+            "types": [
+              {
+                "label": "112E/84㎡",
+                "low": 141000,
+                "general": 149000,
+                "high": 157000,
+                "provider": "한국부동산원",
+                "trades": [
+                  {
+                    "date": "2026-11-13",
+                    "price": 149000,
+                    "floor": "24층"
+                  },
+                  {
+                    "date": "2026-10-23",
+                    "price": 160000,
+                    "floor": "18층"
+                  }
+                ]
+              }
+            ]
+          }
         ]
       }
     };
@@ -844,50 +1230,87 @@
       const re = (d && d.realEstate) || { items: [] };
       const items = re.items || [];
       const el = document.getElementById("re-list");
-      const list = items.filter(it => state.reFilter === "all" || it.area === state.reFilter);
+      const f = state.reFilter || "all";
+
+      const isBelow = (it) => it.category === "below_market"
+        || (typeof it.gapPct === "number" && it.gapPct <= -3);
+      const isUrgent = (it) => it.urgent === true || it.category === "urgent" || it.badge === "급매";
+
+      const list = items.filter(it => {
+        if (f === "all") return true;
+        if (f === "below") return isBelow(it);
+        if (f === "urgent") return isUrgent(it);
+        if (f.indexOf("area:") === 0) return it.area === f.slice(5);
+        return it.area === f;
+      });
 
       document.getElementById("count-realestate").textContent = items.length;
-      document.getElementById("re-count").textContent = items.length + "건";
+      document.getElementById("re-count").textContent = items.filter(isUrgent).length + "건";
+      const belowEl = document.getElementById("re-below-count");
+      if (belowEl) belowEl.textContent = items.filter(isBelow).length + "건";
+
+      const styleOf = (it) => {
+        if (it.badgeStyle) return "badge-" + it.badgeStyle;
+        if (it.badge === "급매") return "badge-red";
+        if (it.badge === "시세 대비 저가") return "badge-blue";
+        if (it.badge === "최저가") return "badge-green";
+        return "badge-gray";
+      };
+      const toneOf = (it) => it.gapTone === "down" ? "gap-down"
+        : it.gapTone === "up" ? "gap-up" : "gap-flat";
 
       el.innerHTML = list.length ? list.map(item => {
-        const badgeClass = item.badge === "급매" ? "badge-red"
-          : item.badge === "최저가" ? "badge-green"
-          : item.badge === "세안고" ? "badge-gold"
-          : "badge-gray";
+        const marked = isBelow(item);
+        const refLine = item.refLabel
+          ? `${item.refLabel}${item.refSource ? " · " + item.refSource : ""}${item.refAsOf ? " " + item.refAsOf : ""}`
+          : (item.compare || "");
         return `
-          <article class="item-card ${item.badge === '급매' ? 'starred' : ''}">
+          <article class="item-card ${marked ? 'starred' : ''}">
             <div class="badge-row">
               <span class="badge badge-orange">${item.area}</span>
-              <span class="badge ${badgeClass}">${item.badge}</span>
+              <span class="badge ${styleOf(item)}">${item.badge}</span>
+              ${item.typeLabel ? `<span class="badge badge-gray">${item.typeLabel}</span>` : ''}
               <span class="badge badge-gray">매매</span>
             </div>
             <div class="item-title">${item.complex}</div>
-            <div class="item-sub">${item.area2} · ${item.floor} · ${item.dir}</div>
-            <div class="price-box">
+            <div class="item-sub">${item.area2} · ${item.floor} · ${item.dir}${item.confirmDate ? ` · 확인 ${item.confirmDate}` : ''}</div>
+            <div class="price-box cols4">
               <div>
-                <div class="price-col-label">급매가</div>
-                <div class="price-col-val highlight" style="font-size:15px;">${item.priceText}원</div>
+                <div class="price-col-label">호가</div>
+                <div class="price-col-val highlight">${item.priceText}</div>
+              </div>
+              <div>
+                <div class="price-col-label">기준 시세</div>
+                <div class="price-col-val" style="font-size:12.5px;">${refLine}</div>
+              </div>
+              <div>
+                <div class="price-col-label">시세 대비</div>
+                <div class="price-col-val ${toneOf(item)}" style="font-size:13px;">${item.gapText || '-'}</div>
               </div>
               <div>
                 <div class="price-col-label">최근 실거래</div>
-                <div class="price-col-val" style="font-size:12.5px; font-weight:600;">${item.recentTrade}</div>
-              </div>
-              <div>
-                <div class="price-col-label">비교</div>
-                <div class="price-col-val" style="font-size:12.5px; font-weight:600;">${item.compare}</div>
+                <div class="price-col-val" style="font-size:12.5px;">${item.tradeText || '-'}</div>
+                ${item.tradeGapText ? `<div class="price-col-label" style="margin-top:2px;">호가 ${item.tradeGapText}</div>` : ''}
               </div>
             </div>
             <div class="card-footer">
-              <div class="note-text">${item.reason}</div>
+              <div class="note-text">${item.reason || ''}</div>
               <a class="action-btn" href="${item.url}" target="_blank" rel="noopener">네이버 부동산</a>
             </div>
           </article>
         `;
       }).join("") : `
         <article class="ext-card">
-          <div class="item-title">지금은 급매 포착 건이 없어요</div>
-          <p class="item-sub" style="margin-top:6px;">감일동 · 상일동 · 광교 더리브 아파트를 계속 지켜보고 있어요. 새 급매가 잡히면 바로 올려둘게요.</p>
+          <div class="item-title">${f === "below" ? '지금은 시세 대비 저가 호가가 없어요' : '지금은 급매·저가 포착 건이 없어요'}</div>
+          <p class="item-sub" style="margin-top:6px;">감일동 · 상일동 · 광교 더리브 아파트를 계속 지켜보고 있어요. 새 급매나 시세보다 낮은 호가가 잡히면 바로 올려둘게요.</p>
         </article>`;
+
+      const crit = document.getElementById("re-criteria");
+      if (crit) {
+        crit.textContent = (re.criteria && re.criteria.description)
+          ? re.criteria.description + " (감시: 감일동 · 상일동 · 광교 더리브)"
+          : "급매 표기 매물과, 호가가 기존 시세보다 낮은 매물을 함께 보여줍니다.";
+      }
 
       document.getElementById("re-source").textContent =
         (re.note ? re.note + " " : "") +

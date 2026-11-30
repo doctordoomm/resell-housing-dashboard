@@ -9,7 +9,7 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 | --- | --- | --- |
 | 🔥 쿠팡 반품·리셀 | `data.json` → `resell` | 수동/피클이 갱신 (쿠팡은 클라우드 IP 차단으로 Actions 수집 제외) |
 | 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 08:30 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
-| 🏠 부동산 급매 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
+| 🏠 부동산 급매·저가 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
 
 ## 구조
 
@@ -17,10 +17,21 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 index.html                     대시보드 본체 (탭·필터·카드 렌더링)
 data.json                      화면에 표시되는 데이터
 scripts/update_housing.py      청약홈(한국부동산원) 서울·경기 무순위·분양 수집
-scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매·최저가 수집
+scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + 시세 대비 저가 호가 수집
 .github/workflows/update.yml   매일 08:30 KST 청약 갱신 + 커밋/푸시
 .github/workflows/update_realestate.yml  수동 실행 전용(자동 크론 주석 처리)
 ```
+
+## 부동산 탭: 급매 + 시세 대비 저가 호가
+
+- 매물 설명/태그에 **`급매`**가 있는 매물과, 호가가 **기존 시세보다 낮은 매물**을 함께 보여줍니다. `급매`라는 문구가 없어도 가격이 낮으면 잡힙니다.
+- 기준 시세는 단지·평형별 **시세 상한가**(한국부동산원 시세 상한 / KB부동산 상위평균가)이고,
+  카드마다 `기준 시세`, `시세 대비 차액`(예: `-7,000만 (-3.3%)`), `최근 실거래`와 그 대비 차액을 함께 표시합니다.
+- 판정 기준: 시세 상한가 대비 **3% 이상 또는 5,000만 원 이상** 낮으면 `시세 대비 저가`(파란 뱃지),
+  `급매` 문구가 있으면 `급매`(빨간 뱃지), 그 평형에서 수집된 매물 중 가장 싸면 `최저 호가`(초록 뱃지).
+- 필터: `전체` / `시세 대비 저가` / `급매` / 지역(감일동·상일동·광교 더리브).
+- 기준 시세 표는 `scripts/update_realestate.py`의 `MARKET_REF`에 있습니다.
+  네이버 부동산 시세/실거래가 화면에서 값을 확인하면 그 표를 갱신하면 됩니다.
 
 ## 청약 탭 접수 자격 필터
 
