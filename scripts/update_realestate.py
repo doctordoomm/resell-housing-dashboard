@@ -179,6 +179,12 @@ def signed_man(man):
     return f"{sign}{abs(int(man)):,}만"
 
 
+def short_date(ymd):
+    """'2026-11-23' → '26.11.23'"""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(ymd or ""))
+    return f"{m.group(1)[2:]}.{m.group(2)}.{m.group(3)}" if m else str(ymd or "")
+
+
 def area_key(area2):
     """'84㎡' / '84m²' / '74.5' → '84' (전용면적 정수부)"""
     m = re.search(r"(\d+(?:\.\d+)?)", str(area2 or ""))
@@ -292,7 +298,7 @@ def build_items(target, ref):
                 "refPriceText": eok_text(ref_price) if ref_price else "",
                 "refLabel": f"시세 상한 {eok_text(ref_price)}" if ref_price else "",
                 "refSource": provider,
-                "refAsOf": as_of,
+                "refAsOf": short_date(as_of),
                 "gapMan": gap_man,
                 "gapPct": round(gap_pct, 1),
                 "gapText": f"{signed_man(gap_man)} ({gap_pct:+.1f}%)" if ref_price else "",
