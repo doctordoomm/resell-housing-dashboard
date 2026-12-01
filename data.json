@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01 15:59",
+  "updatedAt": "2026-12-01 19:32",
   "resell": {
     "region": "하남 감일 · 강동 성내",
     "minMargin": 10000,
@@ -83,48 +83,6 @@
         "url": "https://www.applyhome.co.kr"
       },
       {
-        "pbno": "2026910311",
-        "name": "향남역 그로브 스위첸",
-        "star": false,
-        "region": "경기 화성특례시 만세구",
-        "type": "무순위 사후접수",
-        "applyDate": "2026-12-01",
-        "dDay": "D-Day",
-        "price": "공급금액 사업주체 문의",
-        "margin": "시세차익 미미",
-        "badge": "오늘 마감 · 2세대 · 입주 2029.06",
-        "eligibility": "전국 거주 무주택세대구성원 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
-        "pbno": "2026910301",
-        "name": "이천 서희스타힐스 SKY (조합원 취소분)",
-        "star": false,
-        "region": "경기 이천시",
-        "type": "무순위 사후접수",
-        "applyDate": "2026-12-01",
-        "dDay": "D-Day",
-        "price": "공급금액 사업주체 문의",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 3세대 · 입주 2029.01",
-        "eligibility": "수도권(경기·서울·인천) 거주 가능 · 청약통장 불필요 · 무순위라 재당첨 제한 없음",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
-        "pbno": "2026910302",
-        "name": "한화포레나 영흥숲(4차)",
-        "star": false,
-        "region": "경기 수원시 영통구",
-        "type": "무순위 사후접수",
-        "applyDate": "2026-12-01",
-        "dDay": "D-Day",
-        "price": "공급금액 사업주체 문의",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 2세대 · 입주 2026.12",
-        "eligibility": "경기도 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
         "pbno": "2026000591",
         "name": "소사 휴먼빌",
         "star": false,
@@ -195,7 +153,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-01 15:59",
+    "updatedAt": "2026-12-01 19:32",
     "excluded": [
       {
         "name": "청량리 롯데캐슬 하이루체",
