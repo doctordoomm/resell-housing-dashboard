@@ -44,6 +44,9 @@ MAX_PDF_BYTES = 20 * 1024 * 1024
 TARGET_LABEL = "경기도(하남) 무주택자 접수 가능"
 DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data.json")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_meta  # noqa: E402  (data.json 쓰기: charts 압축 유지)
+
 # 청약통장을 쓰지 않는 공급 유형
 NO_ACCOUNT_KINDS = {"무순위 사후접수", "임의공급", "불법행위 재공급"}
 
@@ -497,9 +500,7 @@ def main():
     data["housing"]["excluded"] = rejected
     data["updatedAt"] = now
 
-    with open(DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    stock_meta.dump_data(data, DATA_PATH)
     log(f"[ok] housing {len(items)}건 갱신 · 제외 {len(rejected)}건 · {now}")
     return 0
 
