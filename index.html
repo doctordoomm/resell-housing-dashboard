@@ -915,6 +915,17 @@
     .fc-tools button:active { background: var(--primary-soft); color: var(--primary); }
     .fc-hint { font-size: 9.5px; color: var(--text-muted); margin-left: auto; text-align: right; line-height: 1.35; }
 
+    /* 가로 모드처럼 화면 높이가 짧을 때: 범례·툴바를 줄여 차트 자리를 지킨다 */
+    @media (max-height: 540px) {
+      .fc-sheet { gap: 4px; padding-top: 6px; }
+      .fc-name { font-size: 14.5px; }
+      .fc-ma { padding: 2px 6px; font-size: 9.5px; }
+      .fc-plot { min-height: 110px; }
+      .fc-tools button { padding: 4px 8px; font-size: 10.5px; }
+      .fc-hint { display: none; }
+      .fc-readout { font-size: 10px; padding: 5px 8px; min-height: 26px; }
+    }
+
     @media (max-width: 480px) {
       .price-box { grid-template-columns: 1fr; gap: 6px; }
       .price-box.cols4 { grid-template-columns: 1fr 1fr; }
