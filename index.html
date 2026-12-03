@@ -3008,7 +3008,6 @@
       const it = fcFindItem(fcState.code);
       document.getElementById("fc-name").textContent = (it && it.name) || fcState.code;
       document.getElementById("fc-code").textContent = fcState.code;
-      const priceEl = document.getElementById("fc-price");
       if (it) {
         const rate = Number(it.changeRate || 0);
         const cls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
