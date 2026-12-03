@@ -2042,7 +2042,17 @@
 
     function candleChartCard(ch, it, opt) {
       const o = opt || {};
-      const rows = (ch && ch.candles) || [];
+      // 폰 폭에서는 60봉만 그려 캔들이 선명하게 보이게 한다(이평선은 90일 계산값 그대로)
+      const narrow = typeof window !== "undefined" && window.innerWidth < 470;
+      const allRows = (ch && ch.candles) || [];
+      const limit = narrow ? Math.min(60, allRows.length) : allRows.length;
+      const view = ch && allRows.length ? {
+        candles: allRows.slice(allRows.length - limit),
+        ma20: (ch.ma20 || []).slice((ch.ma20 || []).length - limit),
+        ma60: (ch.ma60 || []).slice((ch.ma60 || []).length - limit),
+        ma120: (ch.ma120 || []).slice((ch.ma120 || []).length - limit),
+      } : ch;
+      const rows = (view && view.candles) || [];
       const last = rows.length ? rows[rows.length - 1] : null;
       const prev = rows.length > 1 ? rows[rows.length - 2] : null;
       const rate = (last && prev && prev[4]) ? (last[4] / prev[4] - 1) * 100 : 0;
@@ -2058,8 +2068,8 @@
             <div class="chart-title">📈 일봉 차트 <span class="section-sub" style="font-weight:500;">최근 ${rows.length}거래일</span></div>
             <span class="section-sub" style="text-align:right;line-height:1.3;">${head}</span>
           </div>
-          ${candleLegend(ch, it)}
-          ${candleChartSVG(ch, { breakDate: (it && it.breakDate) || "" })}
+          ${candleLegend(view, it)}
+          ${candleChartSVG(view, { breakDate: (it && it.breakDate) || "" })}
           <div class="candle-readout">${readout}</div>
         </div>`;
     }
