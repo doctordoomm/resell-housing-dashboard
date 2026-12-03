@@ -1943,7 +1943,7 @@
 
       // 가로 격자 + 가격 축
       for (let t = 0; t <= 3; t++) {
-        const p = lo + (hi - lo) * t / 3;
+        const p = Math.round(lo + (hi - lo) * t / 3);
         const yy = yOf(p).toFixed(1);
         s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
         s += `<text x="${W - padR + 4}" y="${(yOf(p) + 3).toFixed(1)}" font-size="8" fill="#8b95a1">${fmtAxisPrice(p)}</text>`;
