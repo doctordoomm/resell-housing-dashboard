@@ -2407,14 +2407,23 @@
       ).join("");
     }
 
-    function fcRenderLegend(mas, idx) {
+    function fcRenderLegend() {
       document.getElementById("fc-legend").innerHTML = FC_MA.map(m => {
         const on = !!fcState.ma[m.p];
-        const v = (mas && idx >= 0) ? mas[m.p][idx] : null;
-        const txt = (v === null || v === undefined) ? "–" : Math.round(v).toLocaleString("ko-KR");
         return `<button type="button" class="fc-ma ${on ? "" : "off"}" data-fc-ma="${m.p}">` +
-          `<span class="fc-dot" style="background:${m.color};"></span>${m.p}<span style="color:var(--text-sub);">${txt}</span></button>`;
+          `<span class="fc-dot" style="background:${m.color};"></span>${m.p}` +
+          `<span id="fc-ma-val-${m.p}" style="color:var(--text-sub);">–</span></button>`;
       }).join("");
+    }
+
+    // 범례의 수치만 갱신한다(버튼을 매번 새로 그리면 탭/클릭이 씹힌다)
+    function fcUpdateLegendValues(mas, idx) {
+      FC_MA.forEach(m => {
+        const el = document.getElementById("fc-ma-val-" + m.p);
+        if (!el) return;
+        const v = (mas && idx >= 0) ? mas[m.p][idx] : null;
+        el.textContent = (v === null || v === undefined) ? "–" : Math.round(v).toLocaleString("ko-KR");
+      });
     }
 
     function fcReadout(rows, mas, i) {
@@ -2571,7 +2580,8 @@
       plot.insertAdjacentHTML("afterbegin", s);
 
       fcGeo = { W, H, padL, padR, step, start, end, pTop, pBot, priceH, vTop, vBot, hiP, loP };
-      fcRenderLegend(mas, end);
+      if (!document.querySelector("#fc-legend .fc-ma")) fcRenderLegend();
+      fcUpdateLegendValues(mas, end);
       fcReadout(rows, mas, end);
     }
 
@@ -2602,7 +2612,7 @@
 
       const { rows, mas } = fcSeries(fcState.code, fcState.tf);
       fcReadout(rows, mas, i);
-      fcRenderLegend(mas, i);
+      fcUpdateLegendValues(mas, i);
 
       if (y <= g.pBot) {
         const price = g.hiP - ((y - g.pTop) / g.priceH) * (g.hiP - g.loP);
@@ -2653,6 +2663,8 @@
       fcState.count = Math.min(rows.length || 90, 90);
       fcUpdateHead();
       fcRenderTabs();
+      fcRenderLegend();
+      fcUpdateLegendValues(null, -1);
       document.getElementById("fc-overlay").classList.remove("hidden");
       document.body.style.overflow = "hidden";
       fcHideCross();
@@ -2673,7 +2685,7 @@
       const tab = e.target.closest("[data-fc-tf]");
       if (tab) { fcSwitchTf(tab.getAttribute("data-fc-tf")); return; }
       const ma = e.target.closest("[data-fc-ma]");
-      if (ma) { const p = Number(ma.getAttribute("data-fc-ma")); fcState.ma[p] = !fcState.ma[p]; fcRender(); return; }
+      if (ma) { const p = Number(ma.getAttribute("data-fc-ma")); fcState.ma[p] = !fcState.ma[p]; fcRenderLegend(); fcRender(); return; }
       const zm = e.target.closest("[data-fc-zoom]");
       if (zm) { fcZoom(zm.getAttribute("data-fc-zoom")); return; }
     });
