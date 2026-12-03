@@ -2332,7 +2332,8 @@
       const rows = enc ? decodeSeries(enc) : [];
       const closes = rows.map(r => r[4]);
       const mas = {};
-      FC_MA.forEach(m => { mas[m.p] = maSeries(closes, m.p); });
+      // 카드 안 미니 차트가 쓰는 60·120선까지 같이 계산해 둔다
+      [5, 20, 50, 60, 100, 120, 200].forEach(p => { mas[p] = maSeries(closes, p); });
       const out = { rows, mas };
       fcCache.set(key, out);
       return out;
