@@ -33,14 +33,17 @@ CRITERIA = {
     "breakWindowDays": [2, 15],      # 최근 2~15거래일 내 돌파
     "breakMinReturn": 5.0,           # 장대양봉: 등락률 +5% 이상
     "breakMinBodyRatio": 0.40,       # 몸통이 캔들 전체의 40% 이상
-    "breakMinVolumeMul": 2.0,        # 거래량 20일 평균 대비 2배 이상
+    "breakVolumeWindowDays": 7,     # 돌파 당일 직전 7거래일 평균 거래량과 비교
+    "breakMinVolumeMul": 3.0,        # 돌파 당일 거래량이 직전 7거래일 평균 대비 3배 이상
     "pullbackRange": [1.0, 15.0],    # 돌파 후 고점 대비 1~15% 조정
     "ma20SupportRatio": 0.96,        # 현재가 >= 20일선 × 0.96
     "minTurnoverEok": 2.0,           # 20일 평균 거래대금 2억원 이상
 }
 CRITERIA_TEXT = (
     "① 돌파 직전 20일선 < 60일선(역배열) · 60일선 < 120일선이면 '완전역배열' "
-    "② 최근 15거래일 내 20일선 상향 돌파 + 양봉, 등락률 +5% 이상, 몸통 40% 이상, 거래량 20일 평균 2배 이상 "
+    "② 최근 15거래일 내 20일선 상향 돌파 + 양봉, 등락률 +5% 이상, 몸통 40% 이상, "
+    "돌파 당일 거래량이 직전 7거래일 평균 대비 3배 이상 "
+    "(거래량이 몰린 뒤 조정 중인 종목) "
     "③ 돌파 후 고점 대비 1~15% 조정 중이면서 현재가가 20일선 -4% 이내(추세 유지) "
     "④ 20일 평균 거래대금 2억원 이상 (초저유동성 제외)"
 )
@@ -151,7 +154,8 @@ def analyze(st, rows):
         ret = (c[i] / c[i - 1] - 1) * 100
         rng = hi[i] - lo[i]
         body_ratio = (c[i] - o[i]) / rng if rng > 0 else 0
-        avg_v = sum(v[i - 20:i]) / 20 if i >= 20 else 0
+        vol_win = CRITERIA["breakVolumeWindowDays"]
+        avg_v = sum(v[i - vol_win:i]) / vol_win if i >= vol_win else 0
         vmul = v[i] / avg_v if avg_v > 0 else 0
         if ret < CRITERIA["breakMinReturn"]:
             continue

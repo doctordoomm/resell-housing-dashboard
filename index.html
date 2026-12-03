@@ -2190,7 +2190,7 @@
               <div class="price-col-val gap-up">+${boNum(it.breakReturn).toFixed(2)}%</div>
             </div>
             <div>
-              <div class="price-col-label">거래량 배수</div>
+              <div class="price-col-label">거래량 배수 (직전 7일 평균)</div>
               <div class="price-col-val">${boNum(it.breakVolumeMul).toFixed(1)}배</div>
             </div>
             <div>
@@ -2297,7 +2297,7 @@
             <div class="bo-meta">
               <span class="mini-badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
               <span class="mini-badge badge-blue">돌파 D-${boNum(it.breakDaysAgo)} · +${boNum(it.breakReturn).toFixed(1)}%</span>
-              <span class="mini-badge badge-gray">거래량 ${boNum(it.breakVolumeMul).toFixed(1)}배</span>
+              <span class="mini-badge badge-gray">거래량 7일평균 ${boNum(it.breakVolumeMul).toFixed(1)}배</span>
               <span class="mini-badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '')}${it.flowLabel || '-'}</span>
             </div>
             <div class="bo-metrics">
