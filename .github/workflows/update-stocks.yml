@@ -1,0 +1,30 @@
+name: Update Stocks Hourly
+
+on:
+  schedule:
+    - cron: "0 0-10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data-json
+  cancel-in-progress: false
+
+jobs:
+  update-stocks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 scripts/sync_dashboard.py --skip-housing
+      - run: |
+          if git diff --quiet data.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Auto-update stocks ($(TZ=Asia/Seoul date '+Y-%m-%d %H:%M KST'))"
+          git push
