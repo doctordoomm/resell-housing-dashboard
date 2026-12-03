@@ -983,6 +983,37 @@
       background: #fff0b8; border: 1px solid #ffe08a; border-radius: 6px;
       padding: 0 4px; white-space: nowrap; line-height: 1.5;
     }
+
+    /* 코인 테마 태그 — 카드를 누르기 전에도 어떤 성격의 코인인지 보이게 */
+    .cg-tags { display: flex; flex-wrap: wrap; gap: 3px; min-height: 14px; margin: 1px 0 1px; }
+    .cg-tag {
+      display: inline-block; max-width: 100%;
+      font-size: 9px; font-weight: 700; line-height: 1.45;
+      padding: 1px 5px; border-radius: 5px;
+      background: #f1eeff; color: #6b5ce7;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cg-tag.k-ai { background: #efe9ff; color: #6741d9; }
+    .cg-tag.k-meme { background: #ffe9f1; color: #c2255c; }
+    .cg-tag.k-defi { background: #e6f1ff; color: #1971c2; }
+    .cg-tag.k-rwa { background: #e4f7ee; color: #0b7285; }
+    .cg-tag.k-l1, .cg-tag.k-l2 { background: #eef1f4; color: #495057; }
+    .cg-tag.k-pay { background: #fff4e3; color: #b35c00; }
+    .cg-tag.k-priv { background: #e9ecef; color: #343a40; }
+    .cg-tag.k-pol { background: #ffefe3; color: #b33f00; }
+
+    /* 테마 필터 줄 — 좁은 화면에서는 한 줄 가로 스크롤 */
+    .cg-cat-row { margin: -4px 0 8px; }
+    .cg-cats {
+      flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .cg-cats::-webkit-scrollbar { display: none; }
+    .cg-cats .chip { flex: 0 0 auto; padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+
+    /* 전체 차트 모달 헤더의 테마 태그 */
+    .fc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .fc-tags .cg-tag { font-size: 10px; padding: 1px 6px; }
     .cg-empty {
       grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px; font-size: 12px; color: var(--text-sub);
@@ -1227,6 +1258,10 @@
           </div>
         </div>
 
+        <div class="filter-row cg-cat-row">
+          <div class="chips cg-cats" id="cg-cats"></div>
+        </div>
+
         <div class="filter-row" style="margin-top:-4px;">
           <div class="chips" id="cg-sorts">
             <button class="chip active" data-sort="finviz">Finviz 순서</button>
@@ -1276,6 +1311,7 @@
       <div class="fc-head">
         <div>
           <div class="fc-name"><span id="fc-name"></span><span class="fc-code" id="fc-code"></span></div>
+          <div class="fc-tags" id="fc-tags"></div>
           <div class="fc-price" id="fc-price"></div>
         </div>
         <button type="button" class="fc-close" id="fc-close" aria-label="닫기">✕</button>
@@ -2426,6 +2462,94 @@
     const CG_ORDER = [];
     CG_COINS.forEach(c => { CG_NAMES[c[0]] = c[1]; CG_ORDER.push(c[0]); });
     const CG_SYMS = new Set(CG_ORDER);
+
+    // 코인별 대표 테마 태그(최대 2개)와 필터 분류.
+    //   cats: ai · meme · defi · rwa · l1 · l2 · pay · priv  (l1l2 필터는 l1|l2 로 묶는다)
+    // 프론트에 두어 5분 자동 갱신·data.json 백업 복원 뒤에도 태그가 항상 같이 나온다.
+    const CG_META = {
+      BTC:   { tags: ["가치저장", "PoW"], cats: ["l1"] },
+      ETH:   { tags: ["L1", "스마트계약"], cats: ["l1"] },
+      BNB:   { tags: ["거래소", "L1"], cats: ["l1"] },
+      XRP:   { tags: ["결제·송금"], cats: ["pay"] },
+      SOL:   { tags: ["L1", "고성능"], cats: ["l1"] },
+      TRX:   { tags: ["L1", "스테이블"], cats: ["l1", "defi"] },
+      HYPE:  { tags: ["DeFi", "Perp"], cats: ["defi"] },
+      DOGE:  { tags: ["밈"], cats: ["meme"] },
+      ZEC:   { tags: ["프라이버시"], cats: ["priv"] },
+      LINK:  { tags: ["오라클", "RWA"], cats: ["rwa", "defi"] },
+      ADA:   { tags: ["L1"], cats: ["l1"] },
+      XLM:   { tags: ["결제·송금"], cats: ["pay"] },
+      BCH:   { tags: ["결제", "PoW"], cats: ["pay"] },
+      GRAM:  { tags: ["TON", "L1"], cats: ["l1"] },
+      LTC:   { tags: ["결제", "PoW"], cats: ["pay"] },
+      HBAR:  { tags: ["L1", "기업"], cats: ["l1"] },
+      AVAX:  { tags: ["L1", "RWA"], cats: ["l1", "rwa"] },
+      SHIB:  { tags: ["밈"], cats: ["meme"] },
+      SUI:   { tags: ["L1", "고성능"], cats: ["l1"] },
+      UNI:   { tags: ["DeFi", "DEX"], cats: ["defi"] },
+      TAO:   { tags: ["AI", "머신러닝"], cats: ["ai"] },
+      NEAR:  { tags: ["AI", "L1"], cats: ["ai", "l1"] },
+      AAVE:  { tags: ["DeFi", "렌딩"], cats: ["defi"] },
+      PUMP:  { tags: ["밈", "런치패드"], cats: ["meme"] },
+      WLFI:  { tags: ["DeFi", "정치"], cats: ["defi"] },
+      ONDO:  { tags: ["RWA", "토큰화"], cats: ["rwa"] },
+      ENA:   { tags: ["DeFi", "스테이블"], cats: ["defi"] },
+      PEPE:  { tags: ["밈"], cats: ["meme"] },
+      SKY:   { tags: ["DeFi", "RWA"], cats: ["defi", "rwa"] },
+      WLD:   { tags: ["AI", "홍채ID"], cats: ["ai"] },
+      DOT:   { tags: ["L1", "인터체인"], cats: ["l1"] },
+      ICP:   { tags: ["AI", "클라우드"], cats: ["ai", "l1"] },
+      POL:   { tags: ["L2"], cats: ["l2"] },
+      ATOM:  { tags: ["L1", "인터체인"], cats: ["l1"] },
+      RENDER:{ tags: ["AI", "GPU"], cats: ["ai"] },
+      JUP:   { tags: ["DeFi", "DEX"], cats: ["defi"] },
+      APT:   { tags: ["L1"], cats: ["l1"] },
+      OP:    { tags: ["L2"], cats: ["l2"] },
+      S:     { tags: ["L1"], cats: ["l1"] },
+      TRUMP: { tags: ["밈", "정치"], cats: ["meme"] },
+    };
+    // 태그 색상 톤 (없는 말은 기본 보라)
+    const CG_TONE = {
+      "AI": "ai", "머신러닝": "ai", "GPU": "ai", "클라우드": "ai", "홍채ID": "ai",
+      "밈": "meme", "런치패드": "meme",
+      "DeFi": "defi", "DEX": "defi", "렌딩": "defi", "Perp": "defi", "스테이블": "defi", "오라클": "defi",
+      "RWA": "rwa", "토큰화": "rwa",
+      "L1": "l1", "L2": "l2", "TON": "l1", "PoW": "l1", "가치저장": "l1", "거래소": "l1",
+      "기업": "l1", "고성능": "l1", "인터체인": "l1", "스마트계약": "l1",
+      "결제": "pay", "송금": "pay", "결제·송금": "pay",
+      "프라이버시": "priv",
+      "정치": "pol",
+    };
+    const CG_CATS = [
+      { key: "all", label: "전체" },
+      { key: "ai", label: "🤖 AI" },
+      { key: "meme", label: "🐶 밈" },
+      { key: "defi", label: "🏦 DeFi" },
+      { key: "rwa", label: "🏢 RWA" },
+      { key: "l1l2", label: "⛓ L1·L2" },
+      { key: "pay", label: "💸 결제·송금" },
+      { key: "priv", label: "🕶 프라이버시" },
+    ];
+    function cgMeta(sym) {
+      return CG_META[sym] || { tags: [], cats: [] };
+    }
+    function cgHasCat(sym, cat) {
+      if (!cat || cat === "all") return true;
+      const cs = cgMeta(sym).cats || [];
+      if (cat === "l1l2") return cs.indexOf("l1") >= 0 || cs.indexOf("l2") >= 0;
+      return cs.indexOf(cat) >= 0;
+    }
+    function cgTagHtml(sym) {
+      const tags = cgMeta(sym).tags || [];
+      if (!tags.length) return "";
+      return tags.map(t => {
+        const tone = CG_TONE[t];
+        return '<span class="cg-tag' + (tone ? " k-" + tone : "") + '">' + escHtml(t) + '</span>';
+      }).join("");
+    }
+    function cgCatCount(cat) {
+      return CG_ORDER.filter(s => cgHasCat(s, cat)).length;
+    }
     const CG_TF = { hour: "1h", day: "1d", week: "1w", month: "1M" };
     const CG_THRESHOLD = 5;              // 5일 수익률이 중앙값보다 +5%p 이상이면 '독주'
     const CG_REFRESH_MS = 5 * 60 * 1000;
@@ -2434,7 +2558,7 @@
 
     const cgState = {
       items: {}, metrics: {}, t24: {}, median: null, solo: [],
-      filter: "all", sort: "finviz", at: 0, busy: false, failed: [],
+      filter: "all", cat: "all", sort: "finviz", at: 0, busy: false, failed: [],
     };
 
     const cgSym = (code) => CG_SYMS.has(code);
@@ -2611,12 +2735,23 @@
         (cgState.failed.length ? " (" + cgState.failed.length + "종목 일시 실패)" : "");
     }
 
+    // 테마 필터 칩 (전체 · AI · 밈 · DeFi · RWA · L1·L2 · 결제·송금 · 프라이버시)
+    function cgRenderCats() {
+      const box = document.getElementById("cg-cats");
+      if (!box) return;
+      box.innerHTML = CG_CATS.map(c =>
+        '<button class="chip ' + (cgState.cat === c.key ? "active" : "") + '" data-cat="' + c.key + '">' +
+        c.label + ' <span style="opacity:.55;font-weight:700;">' + cgCatCount(c.key) + '</span></button>'
+      ).join("");
+    }
+
     function renderCrypto() {
       const grid = document.getElementById("cg-grid");
       if (!grid) return;
       const m = cgState.metrics || {};
       const soloSet = new Set(cgState.solo || []);
       let list = CG_ORDER.filter(s => m[s]);
+      if (cgState.cat && cgState.cat !== "all") list = list.filter(s => cgHasCat(s, cgState.cat));
       if (cgState.filter === "solo") list = list.filter(s => soloSet.has(s));
       if (cgState.filter === "up") list = list.filter(s => m[s].d5 !== null && m[s].d5 > 0);
       const sort = cgState.sort;
@@ -2652,6 +2787,7 @@
           '<span class="cg-top"><span class="cg-sym">' + sym + '<span class="q">/USDT</span></span>' +
           '<span class="cg-24 ' + c1 + '">' + cgPct(x.d1) + '</span></span>' +
           '<span class="cg-price">$' + cgPriceText(x.price) + '</span>' +
+          '<span class="cg-tags">' + cgTagHtml(sym) + '</span>' +
           '<canvas class="cg-cv" data-cg-cv="' + sym + '"></canvas>' +
           '<span class="cg-foot"><span class="cg-d5 ' + c5 + '"><span class="lab">5일</span> ' + cgPct(x.d5) + '</span>' +
           (solo ? '<span class="cg-fire">🔥 독주</span>' : '') + '</span>' +
@@ -2789,9 +2925,11 @@
         ct.textContent = "5일 수익률 = 현재가 ÷ 5일 전 종가 − 1. 40종목 5일 수익률의 중앙값보다 " +
           "+" + CG_THRESHOLD + "%p 이상 높으면서 플러스인 코인만 노란 테두리와 🔥 배지로 표시합니다. " +
           "미니 차트는 최근 60일 일봉(점선 = 5일 전 종가, 주황선 = 20일선)입니다. " +
+          "카드의 작은 태그는 그 코인의 대표 테마(AI·밈·DeFi·RWA 등)이고, 위 테마 칩으로 골라 볼 수 있습니다. " +
           "가격은 바이낸스 현물(USDT)이고 브라우저가 5분마다 직접 새로 받아옵니다(피클 사용량 0).";
       }
       cgCompute();
+      cgRenderCats();
       renderCrypto();
       setTimeout(() => cgRefresh(false), 300);
       setInterval(() => { if (!document.hidden) cgRefresh(false); }, CG_REFRESH_MS);
@@ -2804,6 +2942,13 @@
       document.querySelectorAll("#cg-filters .chip").forEach(c => c.classList.remove("active"));
       chip.classList.add("active");
       cgState.filter = chip.dataset.filter;
+      renderCrypto();
+    });
+    document.getElementById("cg-cats").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      cgState.cat = chip.getAttribute("data-cat") || "all";
+      cgRenderCats();
       renderCrypto();
     });
     document.getElementById("cg-sorts").addEventListener("click", (e) => {
@@ -2994,6 +3139,8 @@
         const x = (cgState.metrics || {})[fcState.code] || {};
         document.getElementById("fc-name").textContent = CG_NAMES[fcState.code] || fcState.code;
         document.getElementById("fc-code").textContent = fcState.code + " · 바이낸스";
+        const ft = document.getElementById("fc-tags");
+        if (ft) ft.innerHTML = cgTagHtml(fcState.code);
         if (x.price !== undefined) {
           const c1 = x.d1 >= 0 ? "gap-up" : "gap-down";
           const c5 = (x.d5 === null || x.d5 === undefined) ? "gap-flat" : (x.d5 >= 0 ? "gap-up" : "gap-down");
@@ -3008,6 +3155,8 @@
       const it = fcFindItem(fcState.code);
       document.getElementById("fc-name").textContent = (it && it.name) || fcState.code;
       document.getElementById("fc-code").textContent = fcState.code;
+      const ftS = document.getElementById("fc-tags");
+      if (ftS) ftS.innerHTML = "";
       if (it) {
         const rate = Number(it.changeRate || 0);
         const cls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
