@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""최소 사용량으로 대시보드(data.json)의 청약·부동산·기관/외국인 수급을 갱신한다.
+"""최소 사용량으로 대시보드(data.json)의 청약·부동산·기관/외국인 수급·역배열 돌파를 갱신한다.
 - housing: scripts/update_housing.py 실행
 - realEstate: --re-json <path> 로 전달된 매물 JSON을 MARKET_REF 기준으로 가공 반영
 - stocks: scripts/update_stocks.py 로 기관·외국인 5일 연속 순매수 종목·종목군 반영
+- breakout: scripts/update_breakout.py 로 역배열 뒤 20일선 장대양봉 돌파 후 눌림 종목 반영
 """
 
 import argparse
@@ -19,6 +20,21 @@ KST = timezone(timedelta(hours=9))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_realestate as re_mod  # noqa: E402
 import update_stocks as stock_mod  # noqa: E402
+import update_breakout as breakout_mod  # noqa: E402
+
+
+def sync_breakout(data):
+    try:
+        breakout = breakout_mod.collect(quiet=True)
+        data["breakout"] = breakout
+        s = breakout["summary"]
+        print(
+            f"[ok] breakout synced: total={s['totalCount']} "
+            f"(fullInv={s['fullInvCount']}, bothFlow={s['bothFlowCount']}), "
+            f"scanned={s['scannedCount']}, baseDate={breakout['baseDate']}"
+        )
+    except Exception as e:
+        print(f"[warn] breakout sync failed, keeping previous: {e}")
 
 
 def sync_stocks(data):
@@ -147,6 +163,7 @@ def main():
     ap.add_argument("--re-json", default="")
     ap.add_argument("--skip-housing", action="store_true")
     ap.add_argument("--skip-stocks", action="store_true")
+    ap.add_argument("--skip-breakout", action="store_true")
     args = ap.parse_args()
 
     if not args.skip_housing:
@@ -157,6 +174,8 @@ def main():
     sync_realestate(data, args.re_json)
     if not args.skip_stocks:
         sync_stocks(data)
+    if not args.skip_breakout:
+        sync_breakout(data)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
     with open(DATA_PATH, "w", encoding="utf-8") as f:

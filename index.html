@@ -510,12 +510,183 @@
       font-family: inherit;
     }
 
+    /* ===== 역배열 20일선 돌파·조정 탭 ===== */
+    .crit-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .crit-box summary {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .crit-box summary::-webkit-details-marker { display: none; }
+    .crit-box summary::after { content: " ▾"; color: var(--text-muted); }
+    .crit-box[open] summary::after { content: " ▴"; }
+
+    .crit-box p { margin-top: 9px; line-height: 1.6; }
+
+    .bo-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .bo-row {
+      background: var(--surface);
+      border: 1px solid rgba(229, 232, 235, 0.85);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      display: block;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bo-row.active {
+      border-color: var(--primary);
+      background: #f5f9ff;
+      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.12);
+    }
+
+    .bo-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .bo-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bo-name .code {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .bo-price { font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+    .bo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .mini-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .bo-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 10px;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .bo-detail-wrap { margin-top: 16px; scroll-margin-top: 150px; }
+
+    .chart-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 232, 235, 0.6);
+      margin-bottom: 12px;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title { font-size: 13.5px; font-weight: 700; }
+
+    .toggle-group { display: flex; gap: 4px; }
+
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .bo-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px 6px;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     @media (max-width: 480px) {
       .price-box { grid-template-columns: 1fr; gap: 6px; }
       .price-box.cols4 { grid-template-columns: 1fr 1fr; }
       .meta-grid { grid-template-columns: 1fr; }
       .sector-grid { grid-template-columns: 1fr; }
       .summary-grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+      .summary-value { font-size: 18px; }
+      .bo-metric-grid { grid-template-columns: 1fr 1fr; }
+      .chart-card { padding: 12px 10px; }
     }
   </style>
 </head>
@@ -539,6 +710,9 @@
       <nav class="tabs" id="tab-nav">
         <button class="tab-btn active" data-tab="stocks">
           📈 기관·외국인 수급 <span class="tab-count" id="count-stocks">0</span>
+        </button>
+        <button class="tab-btn" data-tab="breakout">
+          🔄 역배열 20일선 돌파·조정 <span class="tab-count" id="count-breakout">0</span>
         </button>
         <button class="tab-btn" data-tab="housing">
           🏢 청약 · 경기 무주택 <span class="tab-count" id="count-housing">0</span>
@@ -597,6 +771,51 @@
         </div>
 
         <div class="card-list" id="stocks-list"></div>
+      </section>
+
+      <!-- BREAKOUT TAB -->
+      <section id="tab-breakout" class="hidden">
+        <div class="summary-grid cols3">
+          <div class="summary-card">
+            <div class="summary-label">🔄 포착 종목</div>
+            <div class="summary-value" style="color:var(--primary);" id="bo-total">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">📉 완전역배열</div>
+            <div class="summary-value" style="color:var(--red);" id="bo-full">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">🔥 외인+기관</div>
+            <div class="summary-value" style="color:var(--orange);" id="bo-both">0</div>
+          </div>
+        </div>
+
+        <details class="crit-box" id="bo-criteria-box">
+          <summary>포착 기준 보기</summary>
+          <p id="bo-criteria-text"></p>
+          <p id="bo-scan-note" style="color:var(--text-muted);font-size:11.5px;"></p>
+        </details>
+
+        <div class="filter-row">
+          <div class="chips" id="bo-filters">
+            <button class="chip active" data-filter="all">전체</button>
+            <button class="chip" data-filter="both">🔥 외인+기관</button>
+            <button class="chip" data-filter="frgn">🌍 외국인</button>
+            <button class="chip" data-filter="org">🏦 기관</button>
+            <button class="chip" data-filter="full">📉 완전역배열</button>
+            <button class="chip" data-filter="KOSPI">KOSPI</button>
+            <button class="chip" data-filter="KOSDAQ">KOSDAQ</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:2px;">
+          <div class="section-title">🔄 돌파 후 눌림목 종목</div>
+          <span class="section-sub" id="bo-filtered-count"></span>
+        </div>
+
+        <div class="bo-list" id="bo-list"></div>
+
+        <div class="bo-detail-wrap" id="bo-detail"></div>
       </section>
 
       <!-- HOUSING TAB -->
@@ -1262,7 +1481,10 @@
       stockSector: "",
       showAllSectors: false,
       housingFilter: "all",
-      reFilter: "all"
+      reFilter: "all",
+      boFilter: "all",
+      boSelected: "",
+      boFinMode: "quarter"
     };
 
     const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
@@ -1280,6 +1502,7 @@
         (d.housing && d.housing.items ? d.housing.items.filter(x => x.star).length : 0) + "곳";
 
       renderStocks(d);
+      try { renderBreakout(d); } catch (err) { console.warn("breakout render failed", err); }
       renderRealEstate(d);
 
       // Housing list
@@ -1514,6 +1737,295 @@
         </article>`;
     }
 
+    // ============================================================ 역배열 20일선 돌파·조정 탭
+    const boNum = (v) => (v === null || v === undefined || isNaN(Number(v)) ? 0 : Number(v));
+
+    const boFmtEok = (v) => {
+      const n = boNum(v);
+      const a = Math.abs(n);
+      if (a >= 10000) return (n / 10000).toFixed(1) + "조";
+      if (a >= 100) return Math.round(n).toLocaleString("ko-KR") + "억";
+      if (a >= 1) return n.toFixed(1) + "억";
+      if (a === 0) return "0";
+      return Math.round(n * 100) + "백만";
+    };
+
+    const boSignedEok = (v) => {
+      const n = boNum(v);
+      if (n === 0) return "0";
+      return (n > 0 ? "+" : "-") + boFmtEok(Math.abs(n));
+    };
+
+    const boCompact = (v) => {
+      const n = boNum(v);
+      const a = Math.abs(n);
+      if (a >= 10000) return (n / 10000).toFixed(1) + "조";
+      if (a >= 100) return Math.round(n).toLocaleString("ko-KR");
+      if (a >= 10) return n.toFixed(0);
+      return n.toFixed(1);
+    };
+
+    // 공통 막대 그래프 (양수 막대는 위로, 음수 막대는 아래로)
+    function barChartSVG(vals, labels, opt) {
+      const o = opt || {};
+      const W = 340, H = o.h || 104, padT = 18, padB = 18, padL = 4, padR = 4;
+      const n = vals.length;
+      if (!n) return '<div class="item-sub" style="padding:6px 0;">데이터가 없어요</div>';
+      const maxV = Math.max(...vals, 0);
+      const minV = Math.min(...vals, 0);
+      const span = (maxV - minV) || 1;
+      const plotH = H - padT - padB;
+      const zeroY = padT + (maxV / span) * plotH;
+      const step = (W - padL - padR) / n;
+      const bw = Math.min(step * 0.64, 26);
+      let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" style="display:block;overflow:visible;font-family:inherit;">';
+      s += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#e5e8eb" stroke-width="1"/>`;
+      vals.forEach((v, i) => {
+        const cx = padL + step * i + step / 2;
+        const y = padT + ((maxV - v) / span) * plotH;
+        const top = Math.min(y, zeroY);
+        const hgt = Math.max(Math.abs(zeroY - y), 1.5);
+        const col = v >= 0 ? (o.pos || "#f04452") : (o.neg || "#3182f6");
+        const label = o.fmt ? o.fmt(v) : String(v);
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" rx="2" fill="${col}"><title>${(labels[i] || "") + " " + label}</title></rect>`;
+        if (o.showLabels) {
+          const ty = v >= 0 ? top - 4 : top + hgt + 10;
+          s += `<text x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="9" fill="#4e5968" text-anchor="middle">${label}</text>`;
+        }
+      });
+      const every = o.labelEvery || Math.max(1, Math.ceil(n / 5));
+      labels.forEach((l, i) => {
+        if (i % every === 0 || i === n - 1) {
+          s += `<text x="${(padL + step * i + step / 2).toFixed(1)}" y="${H - 4}" font-size="8.5" fill="#8b95a1" text-anchor="middle">${l}</text>`;
+        }
+      });
+      s += "</svg>";
+      return s;
+    }
+
+    function financeCharts(fin, mode) {
+      const rows = (fin && fin[mode]) || [];
+      if (!rows.length) {
+        return '<div class="item-sub" style="padding:8px 0;line-height:1.5;">네이버 증권에 ' +
+          (mode === "annual" ? "연간" : "분기") + ' 실적 데이터가 없어요.</div>';
+      }
+      const labels = rows.map(r => r.period || "");
+      const rev = rows.map(r => boNum(r.revenue));
+      const op = rows.map(r => boNum(r.op));
+      return `
+        <div class="item-sub" style="margin:0 0 4px;font-weight:600;">매출액 <span style="color:var(--text-muted);font-weight:500;">(억원)</span></div>
+        ${barChartSVG(rev, labels, { h: 98, pos: "#3182f6", neg: "#c3d7f2", showLabels: true, fmt: boCompact, labelEvery: 1 })}
+        <div class="item-sub" style="margin:12px 0 4px;font-weight:600;">영업이익 <span style="color:var(--text-muted);font-weight:500;">(억원)</span></div>
+        ${barChartSVG(op, labels, { h: 98, pos: "#ff8a3d", neg: "#f04452", showLabels: true, fmt: boCompact, labelEvery: 1 })}
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#3182f6;"></span>매출</span>
+          <span><span class="legend-dot" style="background:#ff8a3d;"></span>영업이익(+)</span>
+          <span><span class="legend-dot" style="background:#f04452;"></span>영업이익(-)</span>
+          ${rows.some(r => r.consensus) ? '<span style="color:var(--text-muted);">맨 끝 봉은 컨센서스(추정치)</span>' : ''}
+        </div>
+      `;
+    }
+
+    function supplyCharts(it) {
+      const sup = (it.supply || []).slice().reverse(); // 과거 → 최근
+      if (!sup.length) {
+        return '<div class="item-sub" style="padding:8px 0;">수급 데이터를 불러오지 못했어요.</div>';
+      }
+      const labels = sup.map(s => (s.date || "").slice(5).replace("-", "/"));
+      const toEok = (s, k) => boNum(s[k]) * boNum(s.close) / 1e8;
+      const fr = sup.map(s => toEok(s, "frgn"));
+      const og = sup.map(s => toEok(s, "org"));
+      const sum = (arr, days) => arr.slice(-days).reduce((a, b) => a + b, 0);
+      return `
+        <div class="item-sub" style="margin:0 0 4px;font-weight:600;">🌍 외국인 순매수 <span style="color:var(--text-muted);font-weight:500;">(억원) · 5일 ${boSignedEok(sum(fr, 5))} · 10일 ${boSignedEok(sum(fr, 10))}</span></div>
+        ${barChartSVG(fr, labels, { h: 96, pos: "#f04452", neg: "#3182f6", fmt: boCompact, labelEvery: 5 })}
+        <div class="item-sub" style="margin:12px 0 4px;font-weight:600;">🏦 기관 순매수 <span style="color:var(--text-muted);font-weight:500;">(억원) · 5일 ${boSignedEok(sum(og, 5))} · 10일 ${boSignedEok(sum(og, 10))}</span></div>
+        ${barChartSVG(og, labels, { h: 96, pos: "#ff8a3d", neg: "#74c0fc", fmt: boCompact, labelEvery: 5 })}
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#f04452;"></span>외국인 순매수</span>
+          <span><span class="legend-dot" style="background:#3182f6;"></span>외국인 순매도</span>
+          <span><span class="legend-dot" style="background:#ff8a3d;"></span>기관 순매수</span>
+          <span><span class="legend-dot" style="background:#74c0fc;"></span>기관 순매도</span>
+        </div>
+      `;
+    }
+
+    function boFiltered(items) {
+      const f = state.boFilter;
+      return items.filter(it => {
+        const sup = it.supplySummary || {};
+        if (f === "both") return it.flowWeight === 2;
+        if (f === "frgn") return boNum(sup.frgn5) > 0;
+        if (f === "org") return boNum(sup.org5) > 0;
+        if (f === "full") return it.invType === "완전역배열";
+        if (f === "KOSPI" || f === "KOSDAQ") return it.market === f;
+        return true;
+      });
+    }
+
+    function renderBoDetail(it) {
+      const el = document.getElementById("bo-detail");
+      if (!el) return;
+      if (!it) {
+        el.innerHTML = `
+          <article class="ext-card">
+            <div class="item-title">조건에 맞는 종목이 없어요</div>
+            <p class="item-sub" style="margin-top:6px;">필터를 바꾸거나 전체를 선택해 보세요. 기준에 맞는 종목이 잡히면 자동으로 올라가요.</p>
+          </article>`;
+        return;
+      }
+      const rate = boNum(it.changeRate);
+      const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
+      const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
+      const sup = it.supplySummary || {};
+      const fin = it.finance || { annual: [], quarter: [] };
+      const mode = state.boFinMode || "quarter";
+      const gap = boNum(it.ma20Gap);
+      const pull = boNum(it.pullbackPct);
+      el.innerHTML = `
+        <article class="item-card">
+          <div class="badge-row">
+            <span class="badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '') + (it.flowLabel || '수급 정보 없음')}</span>
+            <span class="badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
+            <span class="badge badge-gray">${it.market}</span>
+          </div>
+          <div class="bo-row-top">
+            <div class="item-title">${it.name} <span style="font-size:12px;font-weight:500;color:var(--text-muted);">${it.code}</span></div>
+            <div class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:12px;">${rateStr}</span></div>
+          </div>
+          <div class="item-sub">${it.breakDate} 20일선 돌파 (${it.breakDaysAgo}거래일 전) · 고점 ${won(it.peakPrice)} (${it.peakDate})</div>
+          <div class="bo-metric-grid">
+            <div>
+              <div class="price-col-label">돌파봉 등락률</div>
+              <div class="price-col-val gap-up">+${boNum(it.breakReturn).toFixed(2)}%</div>
+            </div>
+            <div>
+              <div class="price-col-label">거래량 배수</div>
+              <div class="price-col-val">${boNum(it.breakVolumeMul).toFixed(1)}배</div>
+            </div>
+            <div>
+              <div class="price-col-label">몸통 비율</div>
+              <div class="price-col-val">${Math.round(boNum(it.breakBodyRatio) * 100)}%</div>
+            </div>
+            <div>
+              <div class="price-col-label">조정폭 (고점대비)</div>
+              <div class="price-col-val ${pull < 0 ? 'gap-down' : 'gap-up'}">${pull.toFixed(2)}% <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">${boNum(it.pullbackDays)}일째</span></div>
+            </div>
+            <div>
+              <div class="price-col-label">20일선 이격</div>
+              <div class="price-col-val" style="color:${gap >= 0 ? 'var(--red)' : 'var(--primary)'};">${gap >= 0 ? '+' : ''}${gap.toFixed(2)}%</div>
+            </div>
+            <div>
+              <div class="price-col-label">이동평균 (20/60/120)</div>
+              <div class="price-col-val" style="font-size:11.5px;line-height:1.35;">${Number(it.ma20).toLocaleString('ko-KR')}<br>${Number(it.ma60).toLocaleString('ko-KR')} / ${Number(it.ma120).toLocaleString('ko-KR')}</div>
+            </div>
+          </div>
+          <div class="price-box">
+            <div>
+              <div class="price-col-label">🌍 외국인 5일 / 10일</div>
+              <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.frgn5) > 0 ? 'var(--orange)' : 'var(--text-sub)'};">${boSignedEok(sup.frgn5)} / ${boSignedEok(sup.frgn10)}</div>
+            </div>
+            <div>
+              <div class="price-col-label">🏦 기관 5일 / 10일</div>
+              <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.org5) > 0 ? 'var(--primary)' : 'var(--text-sub)'};">${boSignedEok(sup.org5)} / ${boSignedEok(sup.org10)}</div>
+            </div>
+            <div>
+              <div class="price-col-label">연속 순매수</div>
+              <div class="price-col-val" style="font-size:12.5px;">외인 ${boNum(sup.frgnStreak)}일 · 기관 ${boNum(sup.orgStreak)}일</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="note-text">수급 기준일 ${sup.baseDate || '-'} · 20일 평균 거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</div>
+            <a class="action-btn" href="${it.url}" target="_blank" rel="noopener">종목 상세</a>
+          </div>
+        </article>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">📊 매출 · 영업이익 추세</div>
+            <div class="toggle-group">
+              <button class="toggle-btn ${mode === 'annual' ? 'active' : ''}" data-fin="annual">연간</button>
+              <button class="toggle-btn ${mode === 'quarter' ? 'active' : ''}" data-fin="quarter">분기</button>
+            </div>
+          </div>
+          ${financeCharts(fin, mode)}
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">🌍 외국인 · 🏦 기관 최근 수급 추세</div>
+            <span class="section-sub">최근 ${(it.supply || []).length}거래일</span>
+          </div>
+          ${supplyCharts(it)}
+        </div>
+      `;
+    }
+
+    function renderBreakout(d) {
+      const bo = (d && d.breakout) || { items: [], summary: {}, criteria: {} };
+      const items = bo.items || [];
+      const sum = bo.summary || {};
+
+      const cnt = document.getElementById("count-breakout");
+      if (cnt) cnt.textContent = items.length;
+      document.getElementById("bo-total").textContent = items.length + "개";
+      document.getElementById("bo-full").textContent = boNum(sum.fullInvCount) + "개";
+      document.getElementById("bo-both").textContent = boNum(sum.bothFlowCount) + "개";
+
+      const ct = document.getElementById("bo-criteria-text");
+      if (ct) ct.textContent = (bo.criteria && bo.criteria.text) || "";
+      const note = document.getElementById("bo-scan-note");
+      if (note) {
+        note.textContent = [
+          bo.baseDate ? `기준일 ${bo.baseDate}${bo.intraday ? " (장중 잠정)" : ""}` : "",
+          sum.scannedCount ? `KOSPI·KOSDAQ 일반주식 ${Number(sum.scannedCount).toLocaleString("ko-KR")}종목 스캔` : "",
+          sum.latestBreakDate ? `최근 돌파일 ${sum.latestBreakDate}` : ""
+        ].filter(Boolean).join(" · ");
+      }
+
+      const list = boFiltered(items);
+      const cntEl = document.getElementById("bo-filtered-count");
+      if (cntEl) cntEl.textContent = list.length + "개";
+
+      let sel = list.find(it => it.code === state.boSelected);
+      if (!sel && list.length) {
+        sel = list[0];
+        state.boSelected = sel.code;
+      }
+
+      const listEl = document.getElementById("bo-list");
+      listEl.innerHTML = list.length ? list.map(it => {
+        const rate = boNum(it.changeRate);
+        const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
+        const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
+        const gap = boNum(it.ma20Gap);
+        return `
+          <button class="bo-row ${it.code === state.boSelected ? 'active' : ''}" data-code="${it.code}">
+            <div class="bo-row-top">
+              <div class="bo-name">${it.name}<span class="code">${it.code}</span></div>
+              <div class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:11.5px;">${rateStr}</span></div>
+            </div>
+            <div class="bo-meta">
+              <span class="mini-badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
+              <span class="mini-badge badge-blue">돌파 D-${boNum(it.breakDaysAgo)} · +${boNum(it.breakReturn).toFixed(1)}%</span>
+              <span class="mini-badge badge-gray">거래량 ${boNum(it.breakVolumeMul).toFixed(1)}배</span>
+              <span class="mini-badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '')}${it.flowLabel || '-'}</span>
+            </div>
+            <div class="bo-metrics">
+              <span>20일선 ${gap >= 0 ? '+' : ''}${gap.toFixed(1)}%</span>
+              <span>조정 ${boNum(it.pullbackPct).toFixed(1)}%</span>
+              <span>${it.market}</span>
+              <span>거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</span>
+            </div>
+          </button>
+        `;
+      }).join("") : `
+        <article class="ext-card">
+          <div class="item-title">조건에 맞는 종목이 없어요</div>
+          <p class="item-sub" style="margin-top:6px;">필터를 전체로 바꾸면 포착 종목을 모두 볼 수 있어요.</p>
+        </article>`;
+
+      renderBoDetail(sel);
+    }
+
     // Tabs
     document.getElementById("tab-nav").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
@@ -1521,9 +2033,41 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      ["stocks", "housing", "realestate", "more"].forEach(id => {
+      ["stocks", "breakout", "housing", "realestate", "more"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+
+    // 역배열 돌파 탭: 필터
+    document.getElementById("bo-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#bo-filters .chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.boFilter = chip.dataset.filter;
+      state.boSelected = "";
+      renderBreakout(state.data);
+    });
+
+    // 역배열 돌파 탭: 종목 선택 → 상세 그래프
+    document.getElementById("bo-list").addEventListener("click", (e) => {
+      const row = e.target.closest(".bo-row");
+      if (!row) return;
+      state.boSelected = row.dataset.code;
+      renderBreakout(state.data);
+      const detail = document.getElementById("bo-detail");
+      if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // 역배열 돌파 탭: 연간/분기 전환
+    document.getElementById("bo-detail").addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-btn");
+      if (!btn) return;
+      state.boFinMode = btn.dataset.fin;
+      const bo = (state.data && state.data.breakout) || { items: [] };
+      const it = (bo.items || []).find(x => x.code === state.boSelected);
+      renderBoDetail(it || null);
     });
 
     // Filters
