@@ -219,13 +219,14 @@ def chart_payload(rows, bars=CHART_BARS):
 # ---------------------------------------------------------------- data.json 쓰기
 
 def dump_data(data, path):
-    """data.json 을 쓰되 종목별 시계열(charts·chartsFull)은 종목당 한 줄로 압축한다.
+    """data.json 을 쓰되 종목별 시계열(charts·chartsFull·crypto)은 한 줄로 압축한다.
 
     - 전체를 indent=2 로 쓰면 캔들 배열이 줄마다 풀려 파일이 수 MB 불어난다.
     - 종목당 한 줄로 두면 파일이 작고, 갱신 커밋 diff 도 종목 단위로만 잡힌다.
     """
     charts = data.pop("charts", None)
     full = data.pop("chartsFull", None)
+    crypto = data.pop("crypto", None)
     body = json.dumps(data, ensure_ascii=False, indent=2).rstrip()
     if body.endswith("}"):
         body = body[:-1].rstrip()
@@ -242,11 +243,19 @@ def dump_data(data, path):
         parts.append('  "chartsFull": {\n' + ",\n".join(rows) + "\n  }")
     else:
         parts.append('  "chartsFull": {}')
+    if crypto and crypto.get("items"):
+        meta = json.dumps({k: v for k, v in crypto.items() if k != "items"},
+                          ensure_ascii=False, separators=(",", ":"))
+        rows = [json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in crypto["items"]]
+        parts.append('  "crypto": ' + meta[:-1] + ', "items": [\n' + ",\n".join(rows) + "\n  ]}")
+    else:
+        parts.append('  "crypto": null')
     text = ",\n".join(parts) + "\n}\n"
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
     data["charts"] = charts
     data["chartsFull"] = full
+    data["crypto"] = crypto
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 | 🔄 역배열 20일선 돌파·조정 | `data.json` → `breakout` | `scripts/update_breakout.py` (KOSPI·KOSDAQ 일반주식 전 종목 스캔, 종목별 일봉 캔들 차트 + 매출·영업이익 + 외인·기관 수급 그래프 포함) |
 | 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 09:00·17:00 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
 | 🏠 부동산 급매·저가 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
+| 🪙 코인 차트 (Finviz 40종목) | 브라우저가 직접 `data-api.binance.vision` 호출 (백업: `data.json` → `crypto`) | 화면을 열어둔 동안 5분마다 브라우저에서 자동 갱신 (피클 사용량 0) + `update-stocks.yml`이 일봉 스냅샷 백업 |
 
 ## 구조
 
@@ -94,3 +95,25 @@ scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + �
   `chartsFull` 약 4.3MB, `data.json` 전체 약 4.9MB(전송 시 gzip 약 1.6MB)입니다.
 - 카드 안 미니 일봉 차트는 `chartsFull.day`에서 잘라 그리므로 `charts` 키는 비어 있습니다(이전 데이터 호환용).
 - 주/월봉은 60분·3시간마다, 1시간·일봉은 매 갱신마다 새로 받습니다(`chartsFullMeta`에 시각 기록).
+
+## 🪙 코인 차트 탭 (Finviz 40종목)
+
+`finviz.com/crypto/charts?p=d`의 40종목(BTC·ETH·BNB·XRP·SOL … TRUMP)을 한 화면 그리드로 봅니다.
+바이낸스 공개 미러 `data-api.binance.vision`은 CORS가 열려 있어 **브라우저가 직접** 시세를 받습니다.
+그래서 GitHub Actions 지연과 무관하게 **5분마다 최신 시세**가 되고, 피클 사용량은 0입니다.
+
+- 카드: 심볼(`BTC/USDT`) · 현재가($) · 24시간 등락률 · **5일 수익률** · 최근 60일 일봉 미니 차트
+  (점선 = 5일 전 종가, 주황선 = 20일선, 양봉 빨강 / 음봉 파랑)
+- **5일 독주 색깔 표시**: 40종목 5일 수익률의 **중앙값보다 +5%p 이상 높으면서 플러스**인 코인은
+  노란 테두리 + 은은한 배경 + `🔥 독주` 배지로 표시합니다. 상단에 5일 중앙값·독주 코인 수가 나옵니다.
+- 필터·정렬: 전체 / 🔥 5일 독주만 / 5일 상승만, Finviz 순서 / 독주순 / 5일 수익률순 / 24시간순
+- **카드를 누르면 전체 차트 모달**: 1시간·일·주·월봉 + 5/20/50/100/200 이평선
+  (`/api/v3/klines?symbol={SYM}USDT&interval=1h|1d|1w|1M&limit=250` + `maSeries`)
+- 갱신 방식
+  - 첫 로드: 일봉 150봉 × 40종목 (약 700KB) — 이후 `localStorage`에 캐시
+  - 5분마다: 24시간 등락률 1회 + 종목별 **마지막 2봉만** 받아 합치기 (40종목 합쳐 약 25KB)
+  - 화면이 백그라운드면 쉬고, 다시 보이면 5분이 지났을 때만 갱신
+- 백업 `scripts/update_crypto.py`: 일봉 61봉 스냅샷을 `data.json`의 `crypto`에 저장(약 110KB).
+  `sync_dashboard.py --skip-housing`에 포함되어 `update-stocks.yml`(10분 크론)에서 자동 갱신되고,
+  브라우저가 API를 못 부를 때 첫 화면을 채우는 폴백으로 씁니다.
+  `data.json`에는 종목당 한 줄로 써서 diff가 종목 단위로만 잡힙니다(`stock_meta.dump_data`).

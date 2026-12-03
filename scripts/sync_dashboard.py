@@ -23,6 +23,7 @@ import stock_meta  # noqa: E402
 import update_stocks as stock_mod  # noqa: E402
 import update_breakout as breakout_mod  # noqa: E402
 import update_full_charts as fullcharts_mod  # noqa: E402
+import update_crypto as crypto_mod  # noqa: E402
 
 
 def sync_breakout(data):
@@ -75,6 +76,19 @@ def sync_full_charts(data):
               f"({sum(len(v) for v in full.values())}개 시계열)")
     except Exception as e:
         print(f"[warn] chartsFull sync failed, keeping previous: {e}")
+
+
+def sync_crypto(data):
+    """코인 차트 탭 백업 스냅샷 — 브라우저가 직접 받는 5분 시세를 못 받을 때의 폴백."""
+    try:
+        snap = crypto_mod.collect(quiet=True)
+        if snap.get("items"):
+            data["crypto"] = snap
+            print(f"[ok] crypto synced: {snap['count']}종목 × {snap['bars']}봉")
+        else:
+            print("[warn] crypto sync empty, keeping previous")
+    except Exception as e:
+        print(f"[warn] crypto sync failed, keeping previous: {e}")
 
 
 def sync_realestate(data, re_json_path):
@@ -192,6 +206,7 @@ def main():
     ap.add_argument("--skip-stocks", action="store_true")
     ap.add_argument("--skip-breakout", action="store_true")
     ap.add_argument("--skip-full-charts", action="store_true")
+    ap.add_argument("--skip-crypto", action="store_true")
     args = ap.parse_args()
 
     if not args.skip_housing:
@@ -207,6 +222,8 @@ def main():
     prune_full_charts(data)
     if not args.skip_full_charts:
         sync_full_charts(data)
+    if not args.skip_crypto:
+        sync_crypto(data)
     data.pop("charts", None)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
