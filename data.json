@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04 00:02",
+  "updatedAt": "2026-12-04 00:29",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
@@ -458,7 +458,7 @@
     ]
   },
   "stocks": {
-    "updatedAt": "2026-12-04 00:00",
+    "updatedAt": "2026-12-04 00:27",
     "baseDate": "2026-12-03",
     "summary": {
       "totalCount": 101,
@@ -3996,7 +3996,7 @@
     ]
   },
   "breakout": {
-    "updatedAt": "2026-12-04 00:01",
+    "updatedAt": "2026-12-04 00:27",
     "baseDate": "2026-12-03",
     "intraday": false,
     "criteria": {
