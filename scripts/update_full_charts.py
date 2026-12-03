@@ -165,6 +165,8 @@ def fetch_month(code):
 # ------------------------------------------------------------------ 압축 인코딩
 def encode_series(tf, rows, limit=None):
     """[(date, o, h, l, c, v), ...] → 화면용 델타 압축 dict."""
+    # 값이 비었거나 0 인 봉(데이터 구멍)은 차트를 망가뜨리므로 버린다.
+    rows = [r for r in (rows or []) if min(r[1], r[2], r[3], r[4]) > 0 and r[5] >= 0]
     if not rows:
         return None
     rows = rows[-limit:] if limit else rows

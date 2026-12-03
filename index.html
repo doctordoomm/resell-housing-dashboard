@@ -1152,7 +1152,6 @@
       <div class="fc-plot" id="fc-plot">
         <div class="fc-cross v" id="fc-cross-v"></div>
         <div class="fc-cross h" id="fc-cross-h"></div>
-        <div class="fc-tag" id="fc-tag-date"></div>
         <div class="fc-tag" id="fc-tag-price"></div>
       </div>
       <div class="fc-readout" id="fc-readout"></div>
@@ -2495,7 +2494,7 @@
         lo = (isFinite(lo) ? lo : 1) * 0.99;
       }
       const padP = (hi - lo) * 0.06;
-      const hiP = hi + padP, loP = lo - padP;
+      const hiP = hi + padP, loP = Math.max(0, lo - padP);
       const yOf = (p) => pTop + ((hiP - p) / (hiP - loP)) * priceH;
 
       let maxVol = 0;
@@ -2577,7 +2576,7 @@
     }
 
     function fcHideCross() {
-      ["fc-cross-v", "fc-cross-h", "fc-tag-date", "fc-tag-price"].forEach(id => {
+      ["fc-cross-v", "fc-cross-h", "fc-tag-price"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = "none";
       });
@@ -2604,12 +2603,6 @@
       const { rows, mas } = fcSeries(fcState.code, fcState.tf);
       fcReadout(rows, mas, i);
       fcRenderLegend(mas, i);
-
-      const dTag = document.getElementById("fc-tag-date");
-      dTag.textContent = fcDateLabel(rows[i][0], fcState.tf, true);
-      dTag.style.display = "block";
-      dTag.style.left = Math.min(Math.max(cx - 46, 2), g.W - 100).toFixed(1) + "px";
-      dTag.style.top = (g.H - 16).toFixed(1) + "px";
 
       if (y <= g.pBot) {
         const price = g.hiP - ((y - g.pTop) / g.priceH) * (g.hiP - g.loP);
