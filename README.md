@@ -8,7 +8,7 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 | 탭 | 데이터 | 갱신 방식 |
 | --- | --- | --- |
 | 📈 기관·외국인 수급 | `data.json` → `stocks` | `scripts/update_stocks.py` (네이버 증권 공개 API, 기관·외국인 5일 연속 순매수) |
-| 🔄 역배열 20일선 돌파·조정 | `data.json` → `breakout` | `scripts/update_breakout.py` (KOSPI·KOSDAQ 일반주식 전 종목 스캔, 종목별 매출·영업이익 + 외인·기관 수급 그래프 포함) |
+| 🔄 역배열 20일선 돌파·조정 | `data.json` → `breakout` | `scripts/update_breakout.py` (KOSPI·KOSDAQ 일반주식 전 종목 스캔, 종목별 일봉 캔들 차트 + 매출·영업이익 + 외인·기관 수급 그래프 포함) |
 | 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 09:00·17:00 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
 | 🏠 부동산 급매·저가 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
 
@@ -30,7 +30,20 @@ scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + �
   2. 최근 15거래일 안에 **20일선 상향 돌파 + 양봉**, 등락률 **+5% 이상**, 몸통이 캔들 전체의 **40% 이상**, 거래량이 직전 20일 평균의 **2배 이상**
   3. 돌파 이후 고점 대비 **1~15% 조정** 중이고 현재가가 20일선 **-4% 이내**(추세 유지)
   4. 20일 평균 거래대금 **2억원 이상**
-- 종목을 누르면 아래에 **매출·영업이익 추세**(연간/분기 전환)와 **외국인·기관 일별 순매수**(최근 20거래일) 그래프가 그려집니다.
+- 종목을 누르면 상세 영역 **맨 위**에 **일봉 캔들 차트**(최근 90거래일, 20·60·120일선, 거래량, 돌파일 표시)가 그려지고,
+  그 아래에 **매출·영업이익 추세**(연간/분기 전환)와 **외국인·기관 일별 순매수**(최근 20거래일) 그래프가 이어집니다.
+- 종목명 바로 아래에 **업종·테마 배지**와 **기업개요(주요 사업 1~2줄)** 가 함께 나옵니다.
+- 캔들을 누르면 그날 시·고·저·종가와 거래량이 차트 아래에 표시됩니다.
+
+## 종목 부가정보 (업종·테마·기업개요)
+
+- `scripts/stock_meta.py`가 네이버 증권 공개 API에서 종목별 부가정보를 모읍니다.
+  - `stock.naver.com/api/domestic/detail/{code}/detail` → `upJongName`(업종), `comment1~3`(기업개요)
+  - `m.stock.naver.com/api/stocks/theme` + `/theme/{no}` → 테마-종목 매핑을 `scripts/theme_map.json`에 캐시(7일 TTL, 265개 테마·약 2,400종목)
+- 일봉 차트 데이터는 `data.json`의 최상위 `charts`에 종목코드별로 저장합니다.
+  형식: `{"365330": {"candles": [[20261203, 시, 고, 저, 종, 거래량], ...], "ma20": [...], "ma60": [...], "ma120": [...]}}`
+  (최근 90거래일, 이동평균은 앞선 120거래일 종가까지 반영해 서버에서 계산)
+- `charts`는 두 탭(`breakout`·`stocks`)에 실제로 남은 종목만 유지합니다(`sync_dashboard.py`의 `prune_charts`).
 - 임계값은 `scripts/update_breakout.py`의 `CRITERIA`와 `CRITERIA_TEXT`에 있고, 화면의 `포착 기준 보기`에도 같은 문구가 나옵니다.
 
 ## 부동산 탭: 급매 + 시세 대비 저가 호가

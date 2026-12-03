@@ -19,19 +19,24 @@ KST = timezone(timedelta(hours=9))
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_realestate as re_mod  # noqa: E402
+import stock_meta  # noqa: E402
 import update_stocks as stock_mod  # noqa: E402
 import update_breakout as breakout_mod  # noqa: E402
 
 
 def sync_breakout(data):
     try:
-        breakout = breakout_mod.collect(quiet=True)
+        breakout, charts = breakout_mod.collect(quiet=True)
         data["breakout"] = breakout
+        merged = data.get("charts") or {}
+        merged.update(charts or {})
+        data["charts"] = merged
         s = breakout["summary"]
         print(
             f"[ok] breakout synced: total={s['totalCount']} "
             f"(fullInv={s['fullInvCount']}, bothFlow={s['bothFlowCount']}), "
-            f"scanned={s['scannedCount']}, baseDate={breakout['baseDate']}"
+            f"scanned={s['scannedCount']}, baseDate={breakout['baseDate']}, "
+            f"charts={len(charts or {})}"
         )
     except Exception as e:
         print(f"[warn] breakout sync failed, keeping previous: {e}")
@@ -39,15 +44,35 @@ def sync_breakout(data):
 
 def sync_stocks(data):
     try:
-        stocks = stock_mod.collect_stocks()
+        stocks, charts = stock_mod.collect_stocks(quiet=True)
         data["stocks"] = stocks
+        merged = data.get("charts") or {}
+        merged.update(charts or {})
+        data["charts"] = merged
         s = stocks["summary"]
         print(
             f"[ok] stocks synced: total={s['totalCount']} "
-            f"(org={s['orgCount']}, frgn={s['frgnCount']}, both={s['bothCount']})"
+            f"(org={s['orgCount']}, frgn={s['frgnCount']}, both={s['bothCount']}), "
+            f"charts={len(charts or {})}"
         )
     except Exception as e:
         print(f"[warn] stocks sync failed, keeping previous: {e}")
+
+
+def prune_charts(data):
+    """차트는 두 탭에 실제로 남은 종목만 보관한다(당일 탈락 종목 누적 방지)."""
+    charts = data.get("charts") or {}
+    keep = set()
+    for key in ("breakout", "stocks"):
+        for it in ((data.get(key) or {}).get("items") or []):
+            code = it.get("code")
+            if code:
+                keep.add(code)
+    pruned = {k: v for k, v in charts.items() if k in keep}
+    data["charts"] = pruned
+    if len(pruned) != len(charts):
+        print(f"[info] charts pruned: {len(charts)} → {len(pruned)}")
+    return pruned
 
 
 def sync_realestate(data, re_json_path):
@@ -176,12 +201,12 @@ def main():
         sync_stocks(data)
     if not args.skip_breakout:
         sync_breakout(data)
+    prune_charts(data)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
-    with open(DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print(f"[done] data.json saved at {data['updatedAt']}")
+    stock_meta.dump_data(data, DATA_PATH)
+    size_kb = os.path.getsize(DATA_PATH) / 1024
+    print(f"[done] data.json saved at {data['updatedAt']} ({size_kb:.0f}KB)")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,9 @@ import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_meta  # noqa: E402  (업종·테마·기업개요·일봉 차트)
+
 KST = timezone(timedelta(hours=9))
 HDR = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -192,6 +195,7 @@ def analyze(st, rows):
         return None
 
     return {
+        "_chart": stock_meta.chart_payload(rows),
         "code": st["code"],
         "name": st["name"],
         "market": st["market"],
@@ -310,7 +314,7 @@ def flow_badge(sup):
     return ("", "수급 중립·이탈", "gray", 0)
 
 
-def inspect(st, start, end):
+def inspect(st, start, end, theme_map=None):
     try:
         rows = fetch_chart(st["code"], start, end)
     except Exception:
@@ -321,6 +325,7 @@ def inspect(st, start, end):
         return None
     if not item:
         return None
+    chart = item.pop("_chart", None)
     series, sup = fetch_supply(st["code"])
     fin = fetch_finance(st["code"])
     emoji, label, style, w = flow_badge(sup)
@@ -331,11 +336,15 @@ def inspect(st, start, end):
     item["supply"] = series
     item["supplySummary"] = sup
     item["finance"] = fin
+    prof = stock_meta.fetch_profile(st["code"], theme_map)
+    item["industry"] = prof["industry"]
+    item["themes"] = prof["themes"]
+    item["desc"] = prof["desc"]
     score = min(item["breakReturn"], 30) / 5 + min(item["breakVolumeMul"], 8) \
         + (1.5 if item["invType"] == "완전역배열" else 0) \
         + (1.0 if 0 <= item["ma20Gap"] <= 8 else 0)
     item["score"] = round(score, 2)
-    return item
+    return item, chart
 
 
 def collect(quiet=False):
@@ -347,14 +356,19 @@ def collect(quiet=False):
     if not quiet:
         print(f"[info] 일반주식 {len(stocks)}종목 스캔 시작 ({start}~{end})")
 
+    theme_map = stock_meta.load_theme_map(verbose=not quiet)
     items = []
+    charts = {}
     errors = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-        for res in ex.map(lambda s: inspect(s, start, end), stocks):
+        for res in ex.map(lambda s: inspect(s, start, end, theme_map), stocks):
             if res is None:
                 errors += 1
-            else:
-                items.append(res)
+                continue
+            item, chart = res
+            items.append(item)
+            if chart:
+                charts[item["code"]] = chart
 
     items.sort(key=lambda x: (-x["flowWeight"], 0 if x["invType"] == "완전역배열" else 1,
                               -x["score"]))
@@ -375,7 +389,7 @@ def collect(quiet=False):
         "latestBreakDate": latest,
         "intraday": intraday,
     }
-    return {
+    payload = {
         "updatedAt": now.strftime("%Y-%m-%d %H:%M"),
         "baseDate": base_date,
         "intraday": intraday,
@@ -384,18 +398,20 @@ def collect(quiet=False):
         "items": items,
         "log": log,
     }
+    return payload, charts
 
 
 def main():
-    data_out = collect()
+    data_out, charts = collect()
     if os.path.exists(DATA_PATH):
         data = json.load(open(DATA_PATH, encoding="utf-8"))
     else:
         data = {}
     data["breakout"] = data_out
-    with open(DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    merged = data.get("charts") or {}
+    merged.update(charts)
+    data["charts"] = merged
+    stock_meta.dump_data(data, DATA_PATH)
     s = data_out["summary"]
     print(f"[ok] breakout updated: {s['totalCount']}종목 / 스캔 {s['scannedCount']}종목 "
           f"(완전역배열 {s['fullInvCount']}, 쌍끌이 {s['bothFlowCount']}), 기준일 {data_out['baseDate']}")

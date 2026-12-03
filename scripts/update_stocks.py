@@ -16,6 +16,10 @@ HDR = {
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(ROOT, "data.json")
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_meta  # noqa: E402  (업종·테마·기업개요·일봉 차트)
+
 
 def fetch_json(url, timeout=10):
     req = urllib.request.Request(url, headers=HDR)
@@ -99,7 +103,7 @@ def calc_streak_and_amount(trend_rows, field):
     return streak, amount_5d
 
 
-def inspect_stock(cand):
+def inspect_stock(cand, theme_map=None, start=None, end=None):
     code = cand["code"]
     try:
         tr = fetch_json(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=20")
@@ -127,11 +131,24 @@ def inspect_stock(cand):
     sosok = detail.get("sosok")
     market = "KOSPI" if sosok == "0" else ("KOSDAQ" if sosok == "1" else cand["market"])
 
-    return {
+    chart = None
+    try:
+        rows = fetch_json(
+            f"https://m.stock.naver.com/api/chart/domestic/item/{code}/day"
+            f"?startDateTime={start}&endDateTime={end}"
+        )
+        chart = stock_meta.chart_payload(rows)
+    except Exception:
+        chart = None
+
+    item = {
         "code": code,
         "name": detail.get("itemname") or cand["name"],
         "market": market,
         "sector": sector,
+        "industry": (detail.get("upJongName") or sector).strip(),
+        "themes": stock_meta.themes_for(code, theme_map),
+        "desc": stock_meta.summarize_business(detail),
         "sectorChangeRate": round(sector_rate, 2),
         "price": now_price,
         "changeRate": round(change_rate, 2),
@@ -144,16 +161,27 @@ def inspect_stock(cand):
         "baseDate": base_date,
         "url": f"https://stock.naver.com/domestic/stock/{code}/trend",
     }
+    return item, chart
 
 
-def collect_stocks():
-    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+def collect_stocks(quiet=True):
+    now_dt = datetime.now(KST)
+    now = now_dt.strftime("%Y-%m-%d %H:%M")
+    end = now_dt.strftime("%Y%m%d")
+    # 120일선(120거래일) + 최근 90봉을 채우려면 약 210거래일 → 여유 있게 400일
+    start = (now_dt - timedelta(days=400)).strftime("%Y%m%d")
     cands = fetch_candidates()
+    theme_map = stock_meta.load_theme_map(verbose=not quiet)
     results = []
+    charts = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-        for res in ex.map(inspect_stock, cands):
-            if res is not None:
-                results.append(res)
+        for res in ex.map(lambda c: inspect_stock(c, theme_map, start, end), cands):
+            if res is None:
+                continue
+            item, chart = res
+            results.append(item)
+            if chart:
+                charts[item["code"]] = chart
 
     # 정렬: 쌍끌이 우선, 그 다음 5일 합산 순매수 대금(기관+외국인) 큰 순
     results.sort(
@@ -233,19 +261,20 @@ def collect_stocks():
         },
         "sectors": sectors,
         "items": results,
-    }
+    }, charts
 
 
 def main():
-    stocks_data = collect_stocks()
+    stocks_data, charts = collect_stocks(quiet=False)
     if os.path.exists(DATA_PATH):
         data = json.load(open(DATA_PATH, encoding="utf-8"))
     else:
         data = {}
     data["stocks"] = stocks_data
-    with open(DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    merged = data.get("charts") or {}
+    merged.update(charts)
+    data["charts"] = merged
+    stock_meta.dump_data(data, DATA_PATH)
     s = stocks_data["summary"]
     print(
         f"[ok] stocks updated: total={s['totalCount']} "
