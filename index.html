@@ -1768,7 +1768,8 @@
     // 공통 막대 그래프 (양수 막대는 위로, 음수 막대는 아래로)
     function barChartSVG(vals, labels, opt) {
       const o = opt || {};
-      const W = 340, H = o.h || 104, padT = 18, padB = 18, padL = 4, padR = 4;
+      const valsNeg = vals.some(v => v < 0);
+      const W = 340, H = o.h || 104, padT = 18, padB = valsNeg ? 34 : 18, padL = 4, padR = 4;
       const n = vals.length;
       if (!n) return '<div class="item-sub" style="padding:6px 0;">데이터가 없어요</div>';
       const maxV = Math.max(...vals, 0);
@@ -1917,7 +1918,7 @@
             </div>
             <div>
               <div class="price-col-label">이동평균 (20/60/120)</div>
-              <div class="price-col-val" style="font-size:11.5px;line-height:1.35;">${Number(it.ma20).toLocaleString('ko-KR')}<br>${Number(it.ma60).toLocaleString('ko-KR')} / ${Number(it.ma120).toLocaleString('ko-KR')}</div>
+              <div class="price-col-val" style="font-size:11px;line-height:1.35;white-space:nowrap;">${Number(it.ma20).toLocaleString('ko-KR')} · ${Number(it.ma60).toLocaleString('ko-KR')} · ${Number(it.ma120).toLocaleString('ko-KR')}</div>
             </div>
           </div>
           <div class="price-box">
