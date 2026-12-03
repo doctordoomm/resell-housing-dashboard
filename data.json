@@ -1,68 +1,5 @@
 {
-  "updatedAt": "2026-12-03 11:00",
-  "resell": {
-    "region": "하남 감일 · 강동 성내",
-    "minMargin": 10000,
-    "items": [
-      {
-        "id": "tefal-tryme-3p",
-        "name": "테팔 인덕션 매직핸즈 스테인리스 트라이미 3P",
-        "category": "주방용품",
-        "status": "soldout",
-        "condition": "반품-최상(사용감 없음) 64,07",
-        "coupangPrice": 0,
-        "newPrice": 68160,
-        "karrotPrice": "70,000 ~ 75,000원",
-        "expectedMargin": "70,000 ~ 75,000원",
-        "note": "현재 반품 매물 품절 · 새상품 68,160원",
-        "url": "https://www.coupang.com/vp/products/7163822999",
-        "capturedAt": "2026-12-02 15:01"
-      },
-      {
-        "id": "aptamil-6",
-        "name": "압타밀 프로누트라 800g 6캔 (2단계)",
-        "category": "육아 · 분유",
-        "status": "active",
-        "condition": "새상품 직구 특가",
-        "coupangPrice": 70000,
-        "newPrice": 75900,
-        "karrotPrice": "120,000 ~ 132,000원",
-        "expectedMargin": "44,000 ~ 62,000원",
-        "note": "PRE·1단계 75,900원 / 2단계 70,000원 유지 중",
-        "url": "https://www.coupang.com/np/search?q=%EC%95%95%ED%83%80%EB%B0%80+6%EC%BA%94",
-        "capturedAt": "2026-12-02 15:01"
-      },
-      {
-        "id": "aptamil-tabs-4",
-        "name": "압타밀 탭스 1·2단계 4박스",
-        "category": "육아 · 분유",
-        "status": "active",
-        "condition": "새상품 직구 특가",
-        "coupangPrice": 49300,
-        "newPrice": 49300,
-        "karrotPrice": "80,000 ~ 92,000원",
-        "expectedMargin": "31,000 ~ 43,000원",
-        "note": "기존 시세 변동 없이 유지 중",
-        "url": "https://www.coupang.com/np/search?q=%EC%95%95%ED%83%80%EB%B0%80+%ED%83%AD%EC%8A%A4+4%EB%B0%95%EC%8A%A4",
-        "capturedAt": "2026-12-02 15:01"
-      },
-      {
-        "id": "stanley-waterjug",
-        "name": "스탠리 어드벤처 워터저그 7.5L 포멜로",
-        "category": "캠핑 · 생활",
-        "status": "watch",
-        "condition": "감시 품목",
-        "coupangPrice": 50540,
-        "newPrice": 50540,
-        "karrotPrice": "61,000 ~ 65,000원",
-        "expectedMargin": "10,000 ~ 14,000원",
-        "note": "추가 특가·반품 발생 시 자동 상단 노출",
-        "url": "https://www.coupang.com/np/search?q=%EC%8A%A4%ED%83%A0%EB%A6%AC+%EC%9B%8C%ED%84%B0%EC%A0%80%EA%B7%B8+7.5L",
-        "capturedAt": "2026-11-29 23:01"
-      }
-    ],
-    "updatedAt": "2026-12-02 15:01"
-  },
+  "updatedAt": "2026-12-03 12:24",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
@@ -153,7 +90,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-03 11:00",
+    "updatedAt": "2026-12-03 12:22",
     "excluded": [
       {
         "name": "e편한세상 시흥장현 퍼스트베뉴",
@@ -163,7 +100,7 @@
     ]
   },
   "realEstate": {
-    "updatedAt": "2026-12-02 15:10",
+    "updatedAt": "2026-12-03 12:23",
     "source": "네이버 부동산 (new.land.naver.com) · 시세는 한국부동산원/KB부동산",
     "autoUpdate": true,
     "note": "한국 IP 환경에서만 자동 갱신됩니다. 호가가 기준 시세보다 낮으면 '급매' 표기가 없어도 '시세 대비 저가'로 표시합니다.",
@@ -215,7 +152,7 @@
         "status": "watch",
         "confirmDate": "26.11.25.",
         "url": "https://new.land.naver.com/complexes/136150",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       },
       {
         "id": "136150-1",
@@ -247,7 +184,7 @@
         "status": "watch",
         "confirmDate": "26.12.01.",
         "url": "https://new.land.naver.com/complexes/136150",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       },
       {
         "id": "121977-3",
@@ -279,7 +216,7 @@
         "status": "active",
         "confirmDate": "26.11.30.",
         "url": "https://new.land.naver.com/complexes/121977",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       },
       {
         "id": "121977-4",
@@ -311,7 +248,7 @@
         "status": "active",
         "confirmDate": "26.12.02.",
         "url": "https://new.land.naver.com/complexes/121977",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       },
       {
         "id": "121977-1",
@@ -343,7 +280,7 @@
         "status": "watch",
         "confirmDate": "26.12.02.",
         "url": "https://new.land.naver.com/complexes/121977",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       },
       {
         "id": "136913-1",
@@ -375,7 +312,7 @@
         "status": "active",
         "confirmDate": "26.12.02.",
         "url": "https://new.land.naver.com/complexes/136913",
-        "capturedAt": "2026-12-02 15:10"
+        "capturedAt": "2026-12-03 12:23"
       }
     ],
     "criteria": {
@@ -517,6 +454,2573 @@
             ]
           }
         ]
+      }
+    ]
+  },
+  "stocks": {
+    "updatedAt": "2026-12-03 12:23",
+    "baseDate": "2026-12-02",
+    "summary": {
+      "totalCount": 89,
+      "orgCount": 41,
+      "frgnCount": 51,
+      "bothCount": 3,
+      "topSector": "반도체와반도체장비"
+    },
+    "sectors": [
+      {
+        "name": "반도체와반도체장비",
+        "totalCount": 21,
+        "orgCount": 9,
+        "frgnCount": 13,
+        "bothCount": 1,
+        "orgAmountEok": 781.4,
+        "frgnAmountEok": 27971.3,
+        "sectorChangeRate": 2.91,
+        "stocks": [
+          {
+            "code": "114810",
+            "name": "한솔아이원스",
+            "isBoth": true,
+            "orgStreak": 6,
+            "frgnStreak": 10
+          },
+          {
+            "code": "000660",
+            "name": "SK하이닉스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "131290",
+            "name": "티에스이",
+            "isBoth": false,
+            "orgStreak": 6,
+            "frgnStreak": 0
+          },
+          {
+            "code": "170920",
+            "name": "엘티씨",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 1
+          },
+          {
+            "code": "319660",
+            "name": "피에스케이",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 6
+          },
+          {
+            "code": "356860",
+            "name": "티엘비",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 3
+          },
+          {
+            "code": "000990",
+            "name": "DB하이텍",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 9
+          },
+          {
+            "code": "003160",
+            "name": "디아이",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 6
+          },
+          {
+            "code": "059090",
+            "name": "미코",
+            "isBoth": false,
+            "orgStreak": 2,
+            "frgnStreak": 6
+          },
+          {
+            "code": "074600",
+            "name": "원익QnC",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 1
+          },
+          {
+            "code": "131970",
+            "name": "두산테스나",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 6
+          },
+          {
+            "code": "144960",
+            "name": "뉴파워프라즈마",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 6
+          },
+          {
+            "code": "102710",
+            "name": "이엔에프테크놀로지",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "036810",
+            "name": "에프에스티",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 0
+          },
+          {
+            "code": "029460",
+            "name": "케이씨",
+            "isBoth": false,
+            "orgStreak": 18,
+            "frgnStreak": 2
+          },
+          {
+            "code": "388210",
+            "name": "씨엠티엑스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "033160",
+            "name": "엠케이전자",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "232680",
+            "name": "라온로보틱스",
+            "isBoth": false,
+            "orgStreak": 6,
+            "frgnStreak": 2
+          },
+          {
+            "code": "053610",
+            "name": "프로텍",
+            "isBoth": false,
+            "orgStreak": 7,
+            "frgnStreak": 1
+          },
+          {
+            "code": "425040",
+            "name": "티이엠씨",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 9
+          },
+          {
+            "code": "039440",
+            "name": "에스티아이",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 28752.7
+      },
+      {
+        "name": "IT서비스",
+        "totalCount": 7,
+        "orgCount": 3,
+        "frgnCount": 4,
+        "bothCount": 0,
+        "orgAmountEok": 394.0,
+        "frgnAmountEok": 809.5,
+        "sectorChangeRate": 4.86,
+        "stocks": [
+          {
+            "code": "064400",
+            "name": "LG씨엔에스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 7
+          },
+          {
+            "code": "307950",
+            "name": "현대오토에버",
+            "isBoth": false,
+            "orgStreak": 7,
+            "frgnStreak": 2
+          },
+          {
+            "code": "018260",
+            "name": "삼성에스디에스",
+            "isBoth": false,
+            "orgStreak": 2,
+            "frgnStreak": 9
+          },
+          {
+            "code": "029480",
+            "name": "광무",
+            "isBoth": false,
+            "orgStreak": 12,
+            "frgnStreak": 0
+          },
+          {
+            "code": "052460",
+            "name": "아이크래프트",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "064260",
+            "name": "다날",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "079940",
+            "name": "가비아",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 4
+          }
+        ],
+        "totalAmountEok": 1203.5
+      },
+      {
+        "name": "자동차부품",
+        "totalCount": 5,
+        "orgCount": 4,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 275.0,
+        "frgnAmountEok": 31.9,
+        "sectorChangeRate": 3.12,
+        "stocks": [
+          {
+            "code": "125490",
+            "name": "한라캐스트",
+            "isBoth": false,
+            "orgStreak": 12,
+            "frgnStreak": 2
+          },
+          {
+            "code": "204320",
+            "name": "HL만도",
+            "isBoth": false,
+            "orgStreak": 6,
+            "frgnStreak": 0
+          },
+          {
+            "code": "354320",
+            "name": "알멕",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 1
+          },
+          {
+            "code": "007340",
+            "name": "DN오토모티브",
+            "isBoth": false,
+            "orgStreak": 13,
+            "frgnStreak": 0
+          },
+          {
+            "code": "085910",
+            "name": "네오티스",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 6
+          }
+        ],
+        "totalAmountEok": 306.9
+      },
+      {
+        "name": "화학",
+        "totalCount": 4,
+        "orgCount": 2,
+        "frgnCount": 3,
+        "bothCount": 1,
+        "orgAmountEok": 570.0,
+        "frgnAmountEok": 618.9,
+        "sectorChangeRate": 2.89,
+        "stocks": [
+          {
+            "code": "003670",
+            "name": "포스코퓨처엠",
+            "isBoth": true,
+            "orgStreak": 5,
+            "frgnStreak": 7
+          },
+          {
+            "code": "010060",
+            "name": "OCI홀딩스",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 4
+          },
+          {
+            "code": "051910",
+            "name": "LG화학",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "011790",
+            "name": "SKC",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 1188.9
+      },
+      {
+        "name": "전자장비와기기",
+        "totalCount": 4,
+        "orgCount": 1,
+        "frgnCount": 3,
+        "bothCount": 0,
+        "orgAmountEok": 278.9,
+        "frgnAmountEok": 7133.0,
+        "sectorChangeRate": 6.96,
+        "stocks": [
+          {
+            "code": "009150",
+            "name": "삼성전기",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "222800",
+            "name": "심텍",
+            "isBoth": false,
+            "orgStreak": 3,
+            "frgnStreak": 6
+          },
+          {
+            "code": "078600",
+            "name": "대주전자재료",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 3
+          },
+          {
+            "code": "069510",
+            "name": "에스텍",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 13
+          }
+        ],
+        "totalAmountEok": 7411.9
+      },
+      {
+        "name": "우주항공과국방",
+        "totalCount": 4,
+        "orgCount": 3,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 573.2,
+        "frgnAmountEok": 256.0,
+        "sectorChangeRate": 7.09,
+        "stocks": [
+          {
+            "code": "272210",
+            "name": "한화시스템",
+            "isBoth": false,
+            "orgStreak": 7,
+            "frgnStreak": 0
+          },
+          {
+            "code": "079550",
+            "name": "LIG디펜스앤에어로스페이스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "064350",
+            "name": "현대로템",
+            "isBoth": false,
+            "orgStreak": 6,
+            "frgnStreak": 0
+          },
+          {
+            "code": "327260",
+            "name": "RF머트리얼즈",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 2
+          }
+        ],
+        "totalAmountEok": 829.2
+      },
+      {
+        "name": "통신장비",
+        "totalCount": 4,
+        "orgCount": 1,
+        "frgnCount": 3,
+        "bothCount": 0,
+        "orgAmountEok": 36.5,
+        "frgnAmountEok": 363.6,
+        "sectorChangeRate": 6.39,
+        "stocks": [
+          {
+            "code": "456010",
+            "name": "아이씨티케이",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "032500",
+            "name": "케이엠더블유",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "050890",
+            "name": "쏠리드",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 0
+          },
+          {
+            "code": "230240",
+            "name": "에치에프알",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 400.1
+      },
+      {
+        "name": "전기장비",
+        "totalCount": 3,
+        "orgCount": 3,
+        "frgnCount": 1,
+        "bothCount": 1,
+        "orgAmountEok": 762.2,
+        "frgnAmountEok": 787.3,
+        "sectorChangeRate": 10.52,
+        "stocks": [
+          {
+            "code": "298040",
+            "name": "효성중공업",
+            "isBoth": true,
+            "orgStreak": 5,
+            "frgnStreak": 5
+          },
+          {
+            "code": "126340",
+            "name": "비나텍",
+            "isBoth": false,
+            "orgStreak": 11,
+            "frgnStreak": 0
+          },
+          {
+            "code": "103590",
+            "name": "일진전기",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 1549.5
+      },
+      {
+        "name": "증권",
+        "totalCount": 3,
+        "orgCount": 3,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 2422.0,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 2.34,
+        "stocks": [
+          {
+            "code": "039490",
+            "name": "키움증권",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 0
+          },
+          {
+            "code": "006800",
+            "name": "미래에셋증권",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 0
+          },
+          {
+            "code": "016360",
+            "name": "삼성증권",
+            "isBoth": false,
+            "orgStreak": 7,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 2422.0
+      },
+      {
+        "name": "복합기업",
+        "totalCount": 2,
+        "orgCount": 1,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 836.0,
+        "frgnAmountEok": 42.3,
+        "sectorChangeRate": 5.12,
+        "stocks": [
+          {
+            "code": "000150",
+            "name": "두산",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          },
+          {
+            "code": "02826K",
+            "name": "삼성물산우B",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 878.3
+      },
+      {
+        "name": "생명보험",
+        "totalCount": 2,
+        "orgCount": 1,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 462.7,
+        "frgnAmountEok": 48.4,
+        "sectorChangeRate": 1.48,
+        "stocks": [
+          {
+            "code": "032830",
+            "name": "삼성생명",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          },
+          {
+            "code": "085620",
+            "name": "미래에셋생명",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 8
+          }
+        ],
+        "totalAmountEok": 511.1
+      },
+      {
+        "name": "해운사",
+        "totalCount": 2,
+        "orgCount": 0,
+        "frgnCount": 2,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 416.9,
+        "sectorChangeRate": -1.02,
+        "stocks": [
+          {
+            "code": "011200",
+            "name": "HMM",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 15
+          },
+          {
+            "code": "028670",
+            "name": "팬오션",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 7
+          }
+        ],
+        "totalAmountEok": 416.9
+      },
+      {
+        "name": "손해보험",
+        "totalCount": 2,
+        "orgCount": 0,
+        "frgnCount": 2,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 360.3,
+        "sectorChangeRate": -0.17,
+        "stocks": [
+          {
+            "code": "005830",
+            "name": "DB손해보험",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "001450",
+            "name": "현대해상",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 360.3
+      },
+      {
+        "name": "에너지장비및서비스",
+        "totalCount": 2,
+        "orgCount": 2,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 276.5,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 7.06,
+        "stocks": [
+          {
+            "code": "009830",
+            "name": "한화솔루션",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 4
+          },
+          {
+            "code": "100840",
+            "name": "SNT에너지",
+            "isBoth": false,
+            "orgStreak": 7,
+            "frgnStreak": 1
+          }
+        ],
+        "totalAmountEok": 276.5
+      },
+      {
+        "name": "조선",
+        "totalCount": 2,
+        "orgCount": 1,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 178.2,
+        "frgnAmountEok": 55.1,
+        "sectorChangeRate": 3.82,
+        "stocks": [
+          {
+            "code": "082740",
+            "name": "한화엔진",
+            "isBoth": false,
+            "orgStreak": 6,
+            "frgnStreak": 0
+          },
+          {
+            "code": "443060",
+            "name": "HD현대마린솔루션",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 233.3
+      },
+      {
+        "name": "제약",
+        "totalCount": 2,
+        "orgCount": 0,
+        "frgnCount": 2,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 193.9,
+        "sectorChangeRate": -0.12,
+        "stocks": [
+          {
+            "code": "008930",
+            "name": "한미사이언스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 6
+          },
+          {
+            "code": "493280",
+            "name": "아이엠바이오로직스",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 193.9
+      },
+      {
+        "name": "건설",
+        "totalCount": 2,
+        "orgCount": 0,
+        "frgnCount": 2,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 181.4,
+        "sectorChangeRate": 6.92,
+        "stocks": [
+          {
+            "code": "000720",
+            "name": "현대건설",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 8
+          },
+          {
+            "code": "375500",
+            "name": "DL이앤씨",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 10
+          }
+        ],
+        "totalAmountEok": 181.4
+      },
+      {
+        "name": "건강관리장비와용품",
+        "totalCount": 2,
+        "orgCount": 0,
+        "frgnCount": 2,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 152.0,
+        "sectorChangeRate": 1.33,
+        "stocks": [
+          {
+            "code": "491000",
+            "name": "리브스메드",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          },
+          {
+            "code": "108860",
+            "name": "셀바스AI",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 8
+          }
+        ],
+        "totalAmountEok": 152.0
+      },
+      {
+        "name": "게임엔터테인먼트",
+        "totalCount": 2,
+        "orgCount": 1,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 118.6,
+        "frgnAmountEok": 3.8,
+        "sectorChangeRate": -0.01,
+        "stocks": [
+          {
+            "code": "263750",
+            "name": "펄어비스",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 1
+          },
+          {
+            "code": "204610",
+            "name": "티쓰리",
+            "isBoth": false,
+            "orgStreak": 3,
+            "frgnStreak": 7
+          }
+        ],
+        "totalAmountEok": 122.4
+      },
+      {
+        "name": "기계",
+        "totalCount": 2,
+        "orgCount": 1,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.2,
+        "frgnAmountEok": 27.5,
+        "sectorChangeRate": 5.5,
+        "stocks": [
+          {
+            "code": "117730",
+            "name": "티로보틱스",
+            "isBoth": false,
+            "orgStreak": 1,
+            "frgnStreak": 5
+          },
+          {
+            "code": "008830",
+            "name": "대동기어",
+            "isBoth": false,
+            "orgStreak": 9,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 27.7
+      },
+      {
+        "name": "석유와가스",
+        "totalCount": 1,
+        "orgCount": 1,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 563.7,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 2.0,
+        "stocks": [
+          {
+            "code": "034730",
+            "name": "SK",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 563.7
+      },
+      {
+        "name": "기타금융",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 149.3,
+        "sectorChangeRate": 1.58,
+        "stocks": [
+          {
+            "code": "204620",
+            "name": "글로벌텍스프리",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 14
+          }
+        ],
+        "totalAmountEok": 149.3
+      },
+      {
+        "name": "비철금속",
+        "totalCount": 1,
+        "orgCount": 1,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 149.1,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 4.25,
+        "stocks": [
+          {
+            "code": "006110",
+            "name": "삼아알미늄",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 149.1
+      },
+      {
+        "name": "전기제품",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 124.3,
+        "sectorChangeRate": 1.97,
+        "stocks": [
+          {
+            "code": "043260",
+            "name": "성호전자",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 5
+          }
+        ],
+        "totalAmountEok": 124.3
+      },
+      {
+        "name": "식품",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 89.0,
+        "sectorChangeRate": -0.62,
+        "stocks": [
+          {
+            "code": "097950",
+            "name": "CJ제일제당",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 15
+          }
+        ],
+        "totalAmountEok": 89.0
+      },
+      {
+        "name": "항공사",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 88.9,
+        "sectorChangeRate": -1.51,
+        "stocks": [
+          {
+            "code": "089590",
+            "name": "제주항공",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 8
+          }
+        ],
+        "totalAmountEok": 88.9
+      },
+      {
+        "name": "창업투자",
+        "totalCount": 1,
+        "orgCount": 1,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 84.2,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 4.62,
+        "stocks": [
+          {
+            "code": "100790",
+            "name": "미래에셋벤처투자",
+            "isBoth": false,
+            "orgStreak": 8,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 84.2
+      },
+      {
+        "name": "섬유,의류,신발,호화품",
+        "totalCount": 1,
+        "orgCount": 1,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 55.1,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 0.83,
+        "stocks": [
+          {
+            "code": "111770",
+            "name": "영원무역",
+            "isBoth": false,
+            "orgStreak": 14,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 55.1
+      },
+      {
+        "name": "생명과학도구및서비스",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 50.7,
+        "sectorChangeRate": 3.06,
+        "stocks": [
+          {
+            "code": "127120",
+            "name": "제이에스링크",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 12
+          }
+        ],
+        "totalAmountEok": 50.7
+      },
+      {
+        "name": "무역회사와판매업체",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 48.7,
+        "sectorChangeRate": 2.63,
+        "stocks": [
+          {
+            "code": "001120",
+            "name": "LX인터내셔널",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 7
+          }
+        ],
+        "totalAmountEok": 48.7
+      },
+      {
+        "name": "디스플레이장비및부품",
+        "totalCount": 1,
+        "orgCount": 0,
+        "frgnCount": 1,
+        "bothCount": 0,
+        "orgAmountEok": 0.0,
+        "frgnAmountEok": 46.3,
+        "sectorChangeRate": 1.72,
+        "stocks": [
+          {
+            "code": "046890",
+            "name": "서울반도체",
+            "isBoth": false,
+            "orgStreak": 0,
+            "frgnStreak": 6
+          }
+        ],
+        "totalAmountEok": 46.3
+      },
+      {
+        "name": "생물공학",
+        "totalCount": 1,
+        "orgCount": 1,
+        "frgnCount": 0,
+        "bothCount": 0,
+        "orgAmountEok": 7.7,
+        "frgnAmountEok": 0.0,
+        "sectorChangeRate": 1.82,
+        "stocks": [
+          {
+            "code": "493410",
+            "name": "넥스아이",
+            "isBoth": false,
+            "orgStreak": 5,
+            "frgnStreak": 0
+          }
+        ],
+        "totalAmountEok": 7.7
+      }
+    ],
+    "items": [
+      {
+        "code": "298040",
+        "name": "효성중공업",
+        "market": "KOSPI",
+        "sector": "전기장비",
+        "sectorChangeRate": 10.52,
+        "price": 2331000,
+        "changeRate": 10.16,
+        "marketCapEok": 217355,
+        "orgStreak": 5,
+        "frgnStreak": 5,
+        "org5dAmountEok": 542.1,
+        "frgn5dAmountEok": 787.3,
+        "isBoth": true,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/298040/trend"
+      },
+      {
+        "code": "003670",
+        "name": "포스코퓨처엠",
+        "market": "KOSPI",
+        "sector": "화학",
+        "sectorChangeRate": 2.9,
+        "price": 188500,
+        "changeRate": 2.17,
+        "marketCapEok": 167664,
+        "orgStreak": 5,
+        "frgnStreak": 7,
+        "org5dAmountEok": 273.3,
+        "frgn5dAmountEok": 291.5,
+        "isBoth": true,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/003670/trend"
+      },
+      {
+        "code": "114810",
+        "name": "한솔아이원스",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 9710,
+        "changeRate": 8.86,
+        "marketCapEok": 2733,
+        "orgStreak": 6,
+        "frgnStreak": 10,
+        "org5dAmountEok": 10.1,
+        "frgn5dAmountEok": 24.5,
+        "isBoth": true,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/114810/trend"
+      },
+      {
+        "code": "000660",
+        "name": "SK하이닉스",
+        "market": "KOSPI",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 1329000,
+        "changeRate": 2.94,
+        "marketCapEok": 9393360,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 27193.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/000660/trend"
+      },
+      {
+        "code": "009150",
+        "name": "삼성전기",
+        "market": "KOSPI",
+        "sector": "전자장비와기기",
+        "sectorChangeRate": 6.91,
+        "price": 1070500,
+        "changeRate": 7.59,
+        "marketCapEok": 799596,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 6562.1,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/009150/trend"
+      },
+      {
+        "code": "039490",
+        "name": "키움증권",
+        "market": "KOSPI",
+        "sector": "증권",
+        "sectorChangeRate": 2.34,
+        "price": 240000,
+        "changeRate": 1.91,
+        "marketCapEok": 62948,
+        "orgStreak": 8,
+        "frgnStreak": 0,
+        "org5dAmountEok": 1121.8,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/039490/trend"
+      },
+      {
+        "code": "000150",
+        "name": "두산",
+        "market": "KOSPI",
+        "sector": "복합기업",
+        "sectorChangeRate": 5.23,
+        "price": 729000,
+        "changeRate": 8.97,
+        "marketCapEok": 103791,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 836.0,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/000150/trend"
+      },
+      {
+        "code": "006800",
+        "name": "미래에셋증권",
+        "market": "KOSPI",
+        "sector": "증권",
+        "sectorChangeRate": 2.34,
+        "price": 27550,
+        "changeRate": 8.46,
+        "marketCapEok": 149602,
+        "orgStreak": 8,
+        "frgnStreak": 0,
+        "org5dAmountEok": 676.9,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/006800/trend"
+      },
+      {
+        "code": "016360",
+        "name": "삼성증권",
+        "market": "KOSPI",
+        "sector": "증권",
+        "sectorChangeRate": 2.34,
+        "price": 82100,
+        "changeRate": 1.23,
+        "marketCapEok": 73315,
+        "orgStreak": 7,
+        "frgnStreak": 0,
+        "org5dAmountEok": 623.3,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/016360/trend"
+      },
+      {
+        "code": "034730",
+        "name": "SK",
+        "market": "KOSPI",
+        "sector": "석유와가스",
+        "sectorChangeRate": 2.0,
+        "price": 565000,
+        "changeRate": 1.99,
+        "marketCapEok": 409640,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 563.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/034730/trend"
+      },
+      {
+        "code": "222800",
+        "name": "심텍",
+        "market": "KOSDAQ",
+        "sector": "전자장비와기기",
+        "sectorChangeRate": 6.96,
+        "price": 125000,
+        "changeRate": 6.29,
+        "marketCapEok": 49729,
+        "orgStreak": 3,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 544.1,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/222800/trend"
+      },
+      {
+        "code": "032830",
+        "name": "삼성생명",
+        "market": "KOSPI",
+        "sector": "생명보험",
+        "sectorChangeRate": 1.48,
+        "price": 284000,
+        "changeRate": 1.43,
+        "marketCapEok": 568000,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 462.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/032830/trend"
+      },
+      {
+        "code": "064400",
+        "name": "LG씨엔에스",
+        "market": "KOSPI",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 81900,
+        "changeRate": 8.76,
+        "marketCapEok": 79350,
+        "orgStreak": 0,
+        "frgnStreak": 7,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 453.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/064400/trend"
+      },
+      {
+        "code": "272210",
+        "name": "한화시스템",
+        "market": "KOSPI",
+        "sector": "우주항공과국방",
+        "sectorChangeRate": 7.04,
+        "price": 68200,
+        "changeRate": 9.65,
+        "marketCapEok": 128843,
+        "orgStreak": 7,
+        "frgnStreak": 0,
+        "org5dAmountEok": 433.4,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/272210/trend"
+      },
+      {
+        "code": "307950",
+        "name": "현대오토에버",
+        "market": "KOSPI",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 410500,
+        "changeRate": 4.99,
+        "marketCapEok": 112575,
+        "orgStreak": 7,
+        "frgnStreak": 2,
+        "org5dAmountEok": 352.5,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/307950/trend"
+      },
+      {
+        "code": "011200",
+        "name": "HMM",
+        "market": "KOSPI",
+        "sector": "해운사",
+        "sectorChangeRate": -1.02,
+        "price": 23000,
+        "changeRate": -1.29,
+        "marketCapEok": 216945,
+        "orgStreak": 0,
+        "frgnStreak": 15,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 331.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/011200/trend"
+      },
+      {
+        "code": "018260",
+        "name": "삼성에스디에스",
+        "market": "KOSPI",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 225500,
+        "changeRate": 4.4,
+        "marketCapEok": 174487,
+        "orgStreak": 2,
+        "frgnStreak": 9,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 313.2,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/018260/trend"
+      },
+      {
+        "code": "010060",
+        "name": "OCI홀딩스",
+        "market": "KOSPI",
+        "sector": "화학",
+        "sectorChangeRate": 2.9,
+        "price": 208500,
+        "changeRate": 5.73,
+        "marketCapEok": 38773,
+        "orgStreak": 5,
+        "frgnStreak": 4,
+        "org5dAmountEok": 296.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/010060/trend"
+      },
+      {
+        "code": "078600",
+        "name": "대주전자재료",
+        "market": "KOSDAQ",
+        "sector": "전자장비와기기",
+        "sectorChangeRate": 6.96,
+        "price": 106700,
+        "changeRate": 4.3,
+        "marketCapEok": 16756,
+        "orgStreak": 8,
+        "frgnStreak": 3,
+        "org5dAmountEok": 278.9,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/078600/trend"
+      },
+      {
+        "code": "079550",
+        "name": "LIG디펜스앤에어로스페이스",
+        "market": "KOSPI",
+        "sector": "우주항공과국방",
+        "sectorChangeRate": 7.09,
+        "price": 493500,
+        "changeRate": 6.24,
+        "marketCapEok": 108570,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 256.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/079550/trend"
+      },
+      {
+        "code": "456010",
+        "name": "아이씨티케이",
+        "market": "KOSDAQ",
+        "sector": "통신장비",
+        "sectorChangeRate": 6.39,
+        "price": 30100,
+        "changeRate": 8.66,
+        "marketCapEok": 4412,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 244.7,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/456010/trend"
+      },
+      {
+        "code": "009830",
+        "name": "한화솔루션",
+        "market": "KOSPI",
+        "sector": "에너지장비및서비스",
+        "sectorChangeRate": 7.06,
+        "price": 24600,
+        "changeRate": 5.58,
+        "marketCapEok": 55324,
+        "orgStreak": 5,
+        "frgnStreak": 4,
+        "org5dAmountEok": 240.1,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/009830/trend"
+      },
+      {
+        "code": "051910",
+        "name": "LG화학",
+        "market": "KOSPI",
+        "sector": "화학",
+        "sectorChangeRate": 2.89,
+        "price": 228000,
+        "changeRate": 2.7,
+        "marketCapEok": 160951,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 231.4,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/051910/trend"
+      },
+      {
+        "code": "005830",
+        "name": "DB손해보험",
+        "market": "KOSPI",
+        "sector": "손해보험",
+        "sectorChangeRate": -0.17,
+        "price": 160900,
+        "changeRate": -0.62,
+        "marketCapEok": 105390,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 225.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/005830/trend"
+      },
+      {
+        "code": "131290",
+        "name": "티에스이",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 180200,
+        "changeRate": 0.11,
+        "marketCapEok": 19933,
+        "orgStreak": 6,
+        "frgnStreak": 0,
+        "org5dAmountEok": 222.4,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/131290/trend"
+      },
+      {
+        "code": "170920",
+        "name": "엘티씨",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 40150,
+        "changeRate": 5.38,
+        "marketCapEok": 4241,
+        "orgStreak": 5,
+        "frgnStreak": 1,
+        "org5dAmountEok": 192.2,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/170920/trend"
+      },
+      {
+        "code": "082740",
+        "name": "한화엔진",
+        "market": "KOSPI",
+        "sector": "조선",
+        "sectorChangeRate": 3.87,
+        "price": 28800,
+        "changeRate": 6.27,
+        "marketCapEok": 24033,
+        "orgStreak": 6,
+        "frgnStreak": 0,
+        "org5dAmountEok": 178.2,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/082740/trend"
+      },
+      {
+        "code": "319660",
+        "name": "피에스케이",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 93400,
+        "changeRate": 2.64,
+        "marketCapEok": 27055,
+        "orgStreak": 0,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 173.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/319660/trend"
+      },
+      {
+        "code": "008930",
+        "name": "한미사이언스",
+        "market": "KOSPI",
+        "sector": "제약",
+        "sectorChangeRate": -0.12,
+        "price": 57600,
+        "changeRate": -5.73,
+        "marketCapEok": 39135,
+        "orgStreak": 0,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 163.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/008930/trend"
+      },
+      {
+        "code": "356860",
+        "name": "티엘비",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 47200,
+        "changeRate": 7.52,
+        "marketCapEok": 11187,
+        "orgStreak": 5,
+        "frgnStreak": 3,
+        "org5dAmountEok": 150.6,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/356860/trend"
+      },
+      {
+        "code": "204620",
+        "name": "글로벌텍스프리",
+        "market": "KOSDAQ",
+        "sector": "기타금융",
+        "sectorChangeRate": 1.58,
+        "price": 6640,
+        "changeRate": 3.11,
+        "marketCapEok": 4667,
+        "orgStreak": 0,
+        "frgnStreak": 14,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 149.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/204620/trend"
+      },
+      {
+        "code": "006110",
+        "name": "삼아알미늄",
+        "market": "KOSPI",
+        "sector": "비철금속",
+        "sectorChangeRate": 4.25,
+        "price": 48750,
+        "changeRate": 5.18,
+        "marketCapEok": 7373,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 149.1,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/006110/trend"
+      },
+      {
+        "code": "000990",
+        "name": "DB하이텍",
+        "market": "KOSPI",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 81500,
+        "changeRate": 5.57,
+        "marketCapEok": 35456,
+        "orgStreak": 0,
+        "frgnStreak": 9,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 143.2,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/000990/trend"
+      },
+      {
+        "code": "001450",
+        "name": "현대해상",
+        "market": "KOSPI",
+        "sector": "손해보험",
+        "sectorChangeRate": -0.17,
+        "price": 36000,
+        "changeRate": 1.12,
+        "marketCapEok": 30689,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 134.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/001450/trend"
+      },
+      {
+        "code": "491000",
+        "name": "리브스메드",
+        "market": "KOSDAQ",
+        "sector": "건강관리장비와용품",
+        "sectorChangeRate": 1.33,
+        "price": 50300,
+        "changeRate": -0.98,
+        "marketCapEok": 12703,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 129.6,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/491000/trend"
+      },
+      {
+        "code": "043260",
+        "name": "성호전자",
+        "market": "KOSDAQ",
+        "sector": "전기제품",
+        "sectorChangeRate": 1.97,
+        "price": 23050,
+        "changeRate": 5.49,
+        "marketCapEok": 17392,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 124.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/043260/trend"
+      },
+      {
+        "code": "263750",
+        "name": "펄어비스",
+        "market": "KOSDAQ",
+        "sector": "게임엔터테인먼트",
+        "sectorChangeRate": -0.01,
+        "price": 32700,
+        "changeRate": 1.4,
+        "marketCapEok": 20550,
+        "orgStreak": 8,
+        "frgnStreak": 1,
+        "org5dAmountEok": 118.6,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/263750/trend"
+      },
+      {
+        "code": "064350",
+        "name": "현대로템",
+        "market": "KOSPI",
+        "sector": "우주항공과국방",
+        "sectorChangeRate": 7.04,
+        "price": 75100,
+        "changeRate": 9.96,
+        "marketCapEok": 81966,
+        "orgStreak": 6,
+        "frgnStreak": 0,
+        "org5dAmountEok": 117.6,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/064350/trend"
+      },
+      {
+        "code": "126340",
+        "name": "비나텍",
+        "market": "KOSDAQ",
+        "sector": "전기장비",
+        "sectorChangeRate": 10.52,
+        "price": 127900,
+        "changeRate": 2.9,
+        "marketCapEok": 9184,
+        "orgStreak": 11,
+        "frgnStreak": 0,
+        "org5dAmountEok": 115.6,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/126340/trend"
+      },
+      {
+        "code": "103590",
+        "name": "일진전기",
+        "market": "KOSPI",
+        "sector": "전기장비",
+        "sectorChangeRate": 10.52,
+        "price": 69100,
+        "changeRate": 9.16,
+        "marketCapEok": 32951,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 104.5,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/103590/trend"
+      },
+      {
+        "code": "032500",
+        "name": "케이엠더블유",
+        "market": "KOSDAQ",
+        "sector": "통신장비",
+        "sectorChangeRate": 6.39,
+        "price": 24150,
+        "changeRate": 1.68,
+        "marketCapEok": 10189,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 100.1,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/032500/trend"
+      },
+      {
+        "code": "011790",
+        "name": "SKC",
+        "market": "KOSPI",
+        "sector": "화학",
+        "sectorChangeRate": 2.89,
+        "price": 75200,
+        "changeRate": 5.17,
+        "marketCapEok": 37298,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 96.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/011790/trend"
+      },
+      {
+        "code": "125490",
+        "name": "한라캐스트",
+        "market": "KOSDAQ",
+        "sector": "자동차부품",
+        "sectorChangeRate": 3.12,
+        "price": 13770,
+        "changeRate": 0.51,
+        "marketCapEok": 5026,
+        "orgStreak": 12,
+        "frgnStreak": 2,
+        "org5dAmountEok": 93.8,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/125490/trend"
+      },
+      {
+        "code": "000720",
+        "name": "현대건설",
+        "market": "KOSPI",
+        "sector": "건설",
+        "sectorChangeRate": 6.92,
+        "price": 83800,
+        "changeRate": 8.97,
+        "marketCapEok": 93316,
+        "orgStreak": 0,
+        "frgnStreak": 8,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 93.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/000720/trend"
+      },
+      {
+        "code": "097950",
+        "name": "CJ제일제당",
+        "market": "KOSPI",
+        "sector": "식품",
+        "sectorChangeRate": -0.62,
+        "price": 188000,
+        "changeRate": -0.05,
+        "marketCapEok": 28302,
+        "orgStreak": 0,
+        "frgnStreak": 15,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 89.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/097950/trend"
+      },
+      {
+        "code": "089590",
+        "name": "제주항공",
+        "market": "KOSPI",
+        "sector": "항공사",
+        "sectorChangeRate": -1.51,
+        "price": 8020,
+        "changeRate": -0.12,
+        "marketCapEok": 6467,
+        "orgStreak": 0,
+        "frgnStreak": 8,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 88.9,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/089590/trend"
+      },
+      {
+        "code": "375500",
+        "name": "DL이앤씨",
+        "market": "KOSPI",
+        "sector": "건설",
+        "sectorChangeRate": 6.92,
+        "price": 49050,
+        "changeRate": 6.98,
+        "marketCapEok": 18979,
+        "orgStreak": 0,
+        "frgnStreak": 10,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 87.6,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/375500/trend"
+      },
+      {
+        "code": "028670",
+        "name": "팬오션",
+        "market": "KOSPI",
+        "sector": "해운사",
+        "sectorChangeRate": -1.02,
+        "price": 5340,
+        "changeRate": 0.19,
+        "marketCapEok": 28546,
+        "orgStreak": 0,
+        "frgnStreak": 7,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 85.4,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/028670/trend"
+      },
+      {
+        "code": "100790",
+        "name": "미래에셋벤처투자",
+        "market": "KOSDAQ",
+        "sector": "창업투자",
+        "sectorChangeRate": 4.62,
+        "price": 21850,
+        "changeRate": 13.1,
+        "marketCapEok": 11607,
+        "orgStreak": 8,
+        "frgnStreak": 0,
+        "org5dAmountEok": 84.2,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/100790/trend"
+      },
+      {
+        "code": "204320",
+        "name": "HL만도",
+        "market": "KOSPI",
+        "sector": "자동차부품",
+        "sectorChangeRate": 3.12,
+        "price": 38300,
+        "changeRate": 2.27,
+        "marketCapEok": 17985,
+        "orgStreak": 6,
+        "frgnStreak": 0,
+        "org5dAmountEok": 83.8,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/204320/trend"
+      },
+      {
+        "code": "003160",
+        "name": "디아이",
+        "market": "KOSPI",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 28350,
+        "changeRate": 7.39,
+        "marketCapEok": 8023,
+        "orgStreak": 1,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 81.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/003160/trend"
+      },
+      {
+        "code": "059090",
+        "name": "미코",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 21100,
+        "changeRate": 1.44,
+        "marketCapEok": 7051,
+        "orgStreak": 2,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 75.7,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/059090/trend"
+      },
+      {
+        "code": "074600",
+        "name": "원익QnC",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 29500,
+        "changeRate": 4.42,
+        "marketCapEok": 7755,
+        "orgStreak": 5,
+        "frgnStreak": 1,
+        "org5dAmountEok": 68.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/074600/trend"
+      },
+      {
+        "code": "131970",
+        "name": "두산테스나",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 78400,
+        "changeRate": 5.38,
+        "marketCapEok": 15153,
+        "orgStreak": 1,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 62.6,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/131970/trend"
+      },
+      {
+        "code": "144960",
+        "name": "뉴파워프라즈마",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 11240,
+        "changeRate": 3.59,
+        "marketCapEok": 4911,
+        "orgStreak": 0,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 61.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/144960/trend"
+      },
+      {
+        "code": "354320",
+        "name": "알멕",
+        "market": "KOSDAQ",
+        "sector": "자동차부품",
+        "sectorChangeRate": 3.12,
+        "price": 47400,
+        "changeRate": 16.75,
+        "marketCapEok": 3030,
+        "orgStreak": 5,
+        "frgnStreak": 1,
+        "org5dAmountEok": 57.4,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/354320/trend"
+      },
+      {
+        "code": "111770",
+        "name": "영원무역",
+        "market": "KOSPI",
+        "sector": "섬유,의류,신발,호화품",
+        "sectorChangeRate": 0.83,
+        "price": 70300,
+        "changeRate": 0.43,
+        "marketCapEok": 31151,
+        "orgStreak": 14,
+        "frgnStreak": 0,
+        "org5dAmountEok": 55.1,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/111770/trend"
+      },
+      {
+        "code": "443060",
+        "name": "HD현대마린솔루션",
+        "market": "KOSPI",
+        "sector": "조선",
+        "sectorChangeRate": 3.82,
+        "price": 191650,
+        "changeRate": 2.43,
+        "marketCapEok": 85923,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 55.1,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/443060/trend"
+      },
+      {
+        "code": "127120",
+        "name": "제이에스링크",
+        "market": "KOSDAQ",
+        "sector": "생명과학도구및서비스",
+        "sectorChangeRate": 3.06,
+        "price": 21400,
+        "changeRate": 4.9,
+        "marketCapEok": 8009,
+        "orgStreak": 0,
+        "frgnStreak": 12,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 50.7,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/127120/trend"
+      },
+      {
+        "code": "102710",
+        "name": "이엔에프테크놀로지",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 46250,
+        "changeRate": 5.35,
+        "marketCapEok": 6608,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 50.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/102710/trend"
+      },
+      {
+        "code": "001120",
+        "name": "LX인터내셔널",
+        "market": "KOSPI",
+        "sector": "무역회사와판매업체",
+        "sectorChangeRate": 2.63,
+        "price": 34500,
+        "changeRate": 2.83,
+        "marketCapEok": 13372,
+        "orgStreak": 0,
+        "frgnStreak": 7,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 48.7,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/001120/trend"
+      },
+      {
+        "code": "085620",
+        "name": "미래에셋생명",
+        "market": "KOSPI",
+        "sector": "생명보험",
+        "sectorChangeRate": 1.48,
+        "price": 25600,
+        "changeRate": 2.4,
+        "marketCapEok": 34606,
+        "orgStreak": 0,
+        "frgnStreak": 8,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 48.4,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/085620/trend"
+      },
+      {
+        "code": "046890",
+        "name": "서울반도체",
+        "market": "KOSDAQ",
+        "sector": "디스플레이장비및부품",
+        "sectorChangeRate": 1.72,
+        "price": 8600,
+        "changeRate": 2.38,
+        "marketCapEok": 5014,
+        "orgStreak": 0,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 46.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/046890/trend"
+      },
+      {
+        "code": "036810",
+        "name": "에프에스티",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 28150,
+        "changeRate": 1.08,
+        "marketCapEok": 6094,
+        "orgStreak": 8,
+        "frgnStreak": 0,
+        "org5dAmountEok": 45.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/036810/trend"
+      },
+      {
+        "code": "029460",
+        "name": "케이씨",
+        "market": "KOSPI",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 55700,
+        "changeRate": 3.92,
+        "marketCapEok": 6138,
+        "orgStreak": 18,
+        "frgnStreak": 2,
+        "org5dAmountEok": 43.5,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/029460/trend"
+      },
+      {
+        "code": "02826K",
+        "name": "삼성물산우B",
+        "market": "KOSPI",
+        "sector": "복합기업",
+        "sectorChangeRate": 5.12,
+        "price": 194000,
+        "changeRate": 2.7,
+        "marketCapEok": 2847,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 42.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/02826K/trend"
+      },
+      {
+        "code": "007340",
+        "name": "DN오토모티브",
+        "market": "KOSPI",
+        "sector": "자동차부품",
+        "sectorChangeRate": 3.12,
+        "price": 41150,
+        "changeRate": 5.11,
+        "marketCapEok": 24077,
+        "orgStreak": 13,
+        "frgnStreak": 0,
+        "org5dAmountEok": 40.0,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/007340/trend"
+      },
+      {
+        "code": "050890",
+        "name": "쏠리드",
+        "market": "KOSDAQ",
+        "sector": "통신장비",
+        "sectorChangeRate": 6.39,
+        "price": 10110,
+        "changeRate": 4.33,
+        "marketCapEok": 6142,
+        "orgStreak": 8,
+        "frgnStreak": 0,
+        "org5dAmountEok": 36.5,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/050890/trend"
+      },
+      {
+        "code": "100840",
+        "name": "SNT에너지",
+        "market": "KOSPI",
+        "sector": "에너지장비및서비스",
+        "sectorChangeRate": 7.06,
+        "price": 27500,
+        "changeRate": 2.8,
+        "marketCapEok": 5434,
+        "orgStreak": 7,
+        "frgnStreak": 1,
+        "org5dAmountEok": 36.4,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/100840/trend"
+      },
+      {
+        "code": "388210",
+        "name": "씨엠티엑스",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 43950,
+        "changeRate": 7.06,
+        "marketCapEok": 4243,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 33.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/388210/trend"
+      },
+      {
+        "code": "085910",
+        "name": "네오티스",
+        "market": "KOSDAQ",
+        "sector": "자동차부품",
+        "sectorChangeRate": 3.12,
+        "price": 11620,
+        "changeRate": 8.19,
+        "marketCapEok": 1603,
+        "orgStreak": 1,
+        "frgnStreak": 6,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 31.9,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/085910/trend"
+      },
+      {
+        "code": "493280",
+        "name": "아이엠바이오로직스",
+        "market": "KOSDAQ",
+        "sector": "제약",
+        "sectorChangeRate": -0.12,
+        "price": 17380,
+        "changeRate": 5.91,
+        "marketCapEok": 2580,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 30.9,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/493280/trend"
+      },
+      {
+        "code": "033160",
+        "name": "엠케이전자",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 11590,
+        "changeRate": 7.71,
+        "marketCapEok": 2847,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 28.9,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/033160/trend"
+      },
+      {
+        "code": "117730",
+        "name": "티로보틱스",
+        "market": "KOSDAQ",
+        "sector": "기계",
+        "sectorChangeRate": 5.5,
+        "price": 14640,
+        "changeRate": 0.21,
+        "marketCapEok": 3302,
+        "orgStreak": 1,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 27.5,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/117730/trend"
+      },
+      {
+        "code": "069510",
+        "name": "에스텍",
+        "market": "KOSDAQ",
+        "sector": "전자장비와기기",
+        "sectorChangeRate": 6.96,
+        "price": 26350,
+        "changeRate": 0.96,
+        "marketCapEok": 2875,
+        "orgStreak": 1,
+        "frgnStreak": 13,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 26.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/069510/trend"
+      },
+      {
+        "code": "232680",
+        "name": "라온로보틱스",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 15770,
+        "changeRate": 0.45,
+        "marketCapEok": 2091,
+        "orgStreak": 6,
+        "frgnStreak": 2,
+        "org5dAmountEok": 25.9,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/232680/trend"
+      },
+      {
+        "code": "029480",
+        "name": "광무",
+        "market": "KOSDAQ",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 1351,
+        "changeRate": 2.82,
+        "marketCapEok": 807,
+        "orgStreak": 12,
+        "frgnStreak": 0,
+        "org5dAmountEok": 25.9,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/029480/trend"
+      },
+      {
+        "code": "052460",
+        "name": "아이크래프트",
+        "market": "KOSDAQ",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 7750,
+        "changeRate": -1.4,
+        "marketCapEok": 1132,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 24.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/052460/trend"
+      },
+      {
+        "code": "108860",
+        "name": "셀바스AI",
+        "market": "KOSDAQ",
+        "sector": "건강관리장비와용품",
+        "sectorChangeRate": 1.33,
+        "price": 7830,
+        "changeRate": 2.35,
+        "marketCapEok": 2107,
+        "orgStreak": 0,
+        "frgnStreak": 8,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 22.4,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/108860/trend"
+      },
+      {
+        "code": "053610",
+        "name": "프로텍",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 74300,
+        "changeRate": 1.36,
+        "marketCapEok": 6687,
+        "orgStreak": 7,
+        "frgnStreak": 1,
+        "org5dAmountEok": 22.3,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/053610/trend"
+      },
+      {
+        "code": "327260",
+        "name": "RF머트리얼즈",
+        "market": "KOSDAQ",
+        "sector": "우주항공과국방",
+        "sectorChangeRate": 7.09,
+        "price": 31000,
+        "changeRate": 4.38,
+        "marketCapEok": 5576,
+        "orgStreak": 5,
+        "frgnStreak": 2,
+        "org5dAmountEok": 22.2,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/327260/trend"
+      },
+      {
+        "code": "425040",
+        "name": "티이엠씨",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 11430,
+        "changeRate": 3.25,
+        "marketCapEok": 2506,
+        "orgStreak": 1,
+        "frgnStreak": 9,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 22.2,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/425040/trend"
+      },
+      {
+        "code": "039440",
+        "name": "에스티아이",
+        "market": "KOSDAQ",
+        "sector": "반도체와반도체장비",
+        "sectorChangeRate": 2.91,
+        "price": 23050,
+        "changeRate": 2.22,
+        "marketCapEok": 3574,
+        "orgStreak": 1,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 20.3,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/039440/trend"
+      },
+      {
+        "code": "230240",
+        "name": "에치에프알",
+        "market": "KOSDAQ",
+        "sector": "통신장비",
+        "sectorChangeRate": 6.39,
+        "price": 11250,
+        "changeRate": 5.93,
+        "marketCapEok": 1497,
+        "orgStreak": 1,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 18.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/230240/trend"
+      },
+      {
+        "code": "064260",
+        "name": "다날",
+        "market": "KOSDAQ",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 4055,
+        "changeRate": 2.79,
+        "marketCapEok": 3067,
+        "orgStreak": 0,
+        "frgnStreak": 5,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 18.2,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/064260/trend"
+      },
+      {
+        "code": "079940",
+        "name": "가비아",
+        "market": "KOSDAQ",
+        "sector": "IT서비스",
+        "sectorChangeRate": 4.86,
+        "price": 49100,
+        "changeRate": 0.82,
+        "marketCapEok": 6590,
+        "orgStreak": 5,
+        "frgnStreak": 4,
+        "org5dAmountEok": 15.6,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/079940/trend"
+      },
+      {
+        "code": "493410",
+        "name": "넥스아이",
+        "market": "KOSDAQ",
+        "sector": "생물공학",
+        "sectorChangeRate": 1.82,
+        "price": 4470,
+        "changeRate": 8.1,
+        "marketCapEok": 2049,
+        "orgStreak": 5,
+        "frgnStreak": 0,
+        "org5dAmountEok": 7.7,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/493410/trend"
+      },
+      {
+        "code": "204610",
+        "name": "티쓰리",
+        "market": "KOSDAQ",
+        "sector": "게임엔터테인먼트",
+        "sectorChangeRate": -0.01,
+        "price": 3070,
+        "changeRate": 1.82,
+        "marketCapEok": 1716,
+        "orgStreak": 3,
+        "frgnStreak": 7,
+        "org5dAmountEok": 0.0,
+        "frgn5dAmountEok": 3.8,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/204610/trend"
+      },
+      {
+        "code": "008830",
+        "name": "대동기어",
+        "market": "KOSDAQ",
+        "sector": "기계",
+        "sectorChangeRate": 5.5,
+        "price": 5950,
+        "changeRate": 2.06,
+        "marketCapEok": 1141,
+        "orgStreak": 9,
+        "frgnStreak": 0,
+        "org5dAmountEok": 0.2,
+        "frgn5dAmountEok": 0.0,
+        "isBoth": false,
+        "baseDate": "20261202",
+        "url": "https://stock.naver.com/domestic/stock/008830/trend"
       }
     ]
   }

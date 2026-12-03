@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#ffffff" />
-  <title>알짜 리셀 & 청약 대시보드</title>
+  <title>청약 · 부동산 · 수급 대시보드</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -412,10 +412,110 @@
 
     .hidden { display: none; }
 
+    .summary-grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sector-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .sector-card:hover {
+      border-color: #b7d4ff;
+    }
+
+    .sector-card.active {
+      border-color: var(--primary);
+      background: #f5f9ff;
+      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.12);
+    }
+
+    .sector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sector-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sector-rate {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sector-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .sector-stocks {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .link-btn-sm {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
     @media (max-width: 480px) {
       .price-box { grid-template-columns: 1fr; gap: 6px; }
       .price-box.cols4 { grid-template-columns: 1fr 1fr; }
       .meta-grid { grid-template-columns: 1fr; }
+      .sector-grid { grid-template-columns: 1fr; }
+      .summary-grid.cols3 { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
@@ -424,9 +524,9 @@
     <header class="header">
       <div class="header-top">
         <div class="brand">
-          <div class="brand-icon">🍯</div>
+          <div class="brand-icon">📊</div>
           <div>
-            <div class="brand-title">알짜 리셀 & 청약</div>
+            <div class="brand-title">청약 · 부동산 · 수급</div>
             <div class="brand-sub" id="updated-text">업데이트 확인 중...</div>
           </div>
         </div>
@@ -437,8 +537,8 @@
       </div>
 
       <nav class="tabs" id="tab-nav">
-        <button class="tab-btn active" data-tab="resell">
-          🔥 쿠팡 반품·리셀 <span class="tab-count" id="count-resell">0</span>
+        <button class="tab-btn active" data-tab="stocks">
+          📈 기관·외국인 수급 <span class="tab-count" id="count-stocks">0</span>
         </button>
         <button class="tab-btn" data-tab="housing">
           🏢 청약 · 경기 무주택 <span class="tab-count" id="count-housing">0</span>
@@ -453,28 +553,50 @@
     </header>
 
     <main class="main">
-      <!-- RESELL TAB -->
-      <section id="tab-resell">
-        <div class="summary-grid">
+      <!-- STOCKS TAB -->
+      <section id="tab-stocks">
+        <div class="summary-grid cols3">
           <div class="summary-card">
-            <div class="summary-label">기준 동네</div>
-            <div class="summary-value" style="font-size:16px;" id="resell-region">하남 감일 · 강동 성내</div>
+            <div class="summary-label">🏦 기관 5일+</div>
+            <div class="summary-value" style="color:var(--primary);" id="stocks-org-count">0개</div>
           </div>
           <div class="summary-card">
-            <div class="summary-label">최소 순마진 기준</div>
-            <div class="summary-value" style="color:var(--orange);">10,000원+</div>
+            <div class="summary-label">🌍 외국인 5일+</div>
+            <div class="summary-value" style="color:var(--orange);" id="stocks-frgn-count">0개</div>
           </div>
+          <div class="summary-card">
+            <div class="summary-label">🔥 동시 쌍끌이</div>
+            <div class="summary-value" style="color:var(--red);" id="stocks-both-count">0개</div>
+          </div>
+        </div>
+
+        <p class="item-sub" id="stocks-base-note" style="margin:0 0 10px 2px; line-height:1.5;">
+          최근 확정 거래일 기준 기관·외국인 5거래일 이상 연속 순매수 종목과 강한 종목군(업종)을 정리합니다.
+        </p>
+
+        <div class="section-head">
+          <div class="section-title">🔥 수급 집중 종목군 (테마·업종)</div>
+          <button class="link-btn-sm" id="toggle-all-sectors">전체 보기</button>
+        </div>
+        <div class="sector-grid" id="sector-list"></div>
+
+        <div class="section-head" style="margin-top:6px;">
+          <div class="section-title" id="stocks-list-title">📋 연속 순매수 종목</div>
+          <span class="section-sub" id="stocks-filtered-count"></span>
         </div>
 
         <div class="filter-row">
-          <div class="chips" id="resell-filters">
+          <div class="chips" id="stocks-filters">
             <button class="chip active" data-filter="all">전체</button>
-            <button class="chip" data-filter="active">바로 구매 가능</button>
-            <button class="chip" data-filter="soldout">최근 반품 포착</button>
+            <button class="chip" data-filter="both">🔥 쌍끌이</button>
+            <button class="chip" data-filter="org">🏦 기관 5일+</button>
+            <button class="chip" data-filter="frgn">🌍 외국인 5일+</button>
+            <button class="chip" data-filter="KOSPI">KOSPI</button>
+            <button class="chip" data-filter="KOSDAQ">KOSDAQ</button>
           </div>
         </div>
 
-        <div class="card-list" id="resell-list"></div>
+        <div class="card-list" id="stocks-list"></div>
       </section>
 
       <!-- HOUSING TAB -->
@@ -1136,66 +1258,29 @@
 
     let state = {
       data: DEFAULT_DATA,
-      resellFilter: "all",
+      stockFilter: "all",
+      stockSector: "",
+      showAllSectors: false,
       housingFilter: "all",
       reFilter: "all"
     };
 
     const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+    const fmtEok = (v) => {
+      if (!v) return "-";
+      const num = Number(v);
+      return (num >= 0 ? "+" : "") + num.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "억";
+    };
 
     function render() {
       const d = state.data;
       document.getElementById("updated-text").textContent = "최근 갱신 " + d.updatedAt;
-      document.getElementById("count-resell").textContent = d.resell.items.length;
-      document.getElementById("count-housing").textContent = d.housing.items.length;
+      document.getElementById("count-housing").textContent = (d.housing && d.housing.items ? d.housing.items.length : 0);
       document.getElementById("housing-star-count").textContent =
-        d.housing.items.filter(x => x.star).length + "곳";
+        (d.housing && d.housing.items ? d.housing.items.filter(x => x.star).length : 0) + "곳";
 
+      renderStocks(d);
       renderRealEstate(d);
-
-      // Resell list
-      const resellEl = document.getElementById("resell-list");
-      const resellItems = d.resell.items.filter(item => {
-        if (state.resellFilter === "all") return true;
-        return item.status === state.resellFilter;
-      });
-
-      resellEl.innerHTML = resellItems.map(item => {
-        const statusBadge = item.status === "active"
-          ? `<span class="badge badge-green">구매 가능</span>`
-          : item.status === "soldout"
-            ? `<span class="badge badge-red">반품 품절</span>`
-            : `<span class="badge badge-gray">상시 감시</span>`;
-
-        return `
-          <article class="item-card">
-            <div class="badge-row">
-              <span class="badge badge-orange">${item.category}</span>
-              ${statusBadge}
-              <span class="badge badge-gray">${item.condition}</span>
-            </div>
-            <div class="item-title">${item.name}</div>
-            <div class="price-box">
-              <div>
-                <div class="price-col-label">쿠팡 매입가</div>
-                <div class="price-col-val">${won(item.coupangPrice)}</div>
-              </div>
-              <div>
-                <div class="price-col-label">당근 실거래가</div>
-                <div class="price-col-val">${item.karrotPrice}</div>
-              </div>
-              <div>
-                <div class="price-col-label">예상 순마진</div>
-                <div class="price-col-val highlight">+${item.expectedMargin}</div>
-              </div>
-            </div>
-            <div class="card-footer">
-              <div class="note-text">${item.note}</div>
-              <a class="action-btn ${item.status === 'soldout' ? 'secondary' : ''}" href="${item.url}" target="_blank" rel="noopener">쿠팡 보기</a>
-            </div>
-          </article>
-        `;
-      }).join("");
 
       // Housing list
       const housingEl = document.getElementById("housing-list");
@@ -1322,6 +1407,113 @@
         (re.updatedAt ? " · 최근 확인 " + re.updatedAt : "");
     }
 
+    function renderStocks(d) {
+      const st = (d && d.stocks) || { summary: {}, sectors: [], items: [] };
+      const sum = st.summary || {};
+      const items = st.items || [];
+      const sectors = st.sectors || [];
+
+      document.getElementById("count-stocks").textContent = items.length;
+      document.getElementById("stocks-org-count").textContent = (sum.orgCount || 0) + "개";
+      document.getElementById("stocks-frgn-count").textContent = (sum.frgnCount || 0) + "개";
+      document.getElementById("stocks-both-count").textContent = (sum.bothCount || 0) + "개";
+
+      const baseEl = document.getElementById("stocks-base-note");
+      if (baseEl) {
+        baseEl.textContent = (st.baseDate ? `수급 기준일 ${st.baseDate} (확정치) · ` : "") +
+          "5거래일 이상 연속 순매수 종목과 수급이 몰린 종목군입니다. 종목군 카드를 누르면 해당 종목만 추려져요.";
+      }
+
+      const secLimit = state.showAllSectors ? sectors.length : 8;
+      const visibleSectors = sectors.slice(0, secLimit);
+      const toggleBtn = document.getElementById("toggle-all-sectors");
+      if (toggleBtn) {
+        toggleBtn.style.display = sectors.length > 8 ? "inline-block" : "none";
+        toggleBtn.textContent = state.showAllSectors ? "접기" : `전체 ${sectors.length}개 보기`;
+      }
+
+      document.getElementById("sector-list").innerHTML = visibleSectors.map(sec => {
+        const active = state.stockSector === sec.name ? "active" : "";
+        const rate = Number(sec.sectorChangeRate || 0);
+        const rateColor = rate > 0 ? "var(--red)" : (rate < 0 ? "var(--primary)" : "var(--text-muted)");
+        const rateText = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
+        const stockNames = (sec.stocks || []).slice(0, 4).map(s => (s.isBoth ? "🔥" : "") + s.name).join(", ");
+        const more = (sec.stocks || []).length > 4 ? ` 외 ${sec.stocks.length - 4}` : "";
+        return `
+          <button class="sector-card ${active}" data-sector="${sec.name}">
+            <div class="sector-top">
+              <span class="sector-name">${sec.name}</span>
+              <span class="sector-rate" style="color:${rateColor};">${rateText}</span>
+            </div>
+            <div class="sector-meta">
+              총 ${sec.totalCount}종목 (기관 ${sec.orgCount} · 외인 ${sec.frgnCount}${sec.bothCount ? ` · 🔥${sec.bothCount}` : ""})
+              · ${Number(sec.totalAmountEok || 0).toLocaleString("ko-KR", { maximumFractionDigits: 0 })}억
+            </div>
+            <div class="sector-stocks">${stockNames}${more}</div>
+          </button>
+        `;
+      }).join("");
+
+      const filtered = items.filter(it => {
+        if (state.stockSector && it.sector !== state.stockSector) return false;
+        const f = state.stockFilter;
+        if (f === "both") return it.isBoth;
+        if (f === "org") return it.orgStreak >= 5;
+        if (f === "frgn") return it.frgnStreak >= 5;
+        if (f === "KOSPI" || f === "KOSDAQ") return it.market === f;
+        return true;
+      });
+
+      const titleEl = document.getElementById("stocks-list-title");
+      if (titleEl) {
+        titleEl.textContent = state.stockSector
+          ? `📋 ${state.stockSector} 종목`
+          : "📋 연속 순매수 종목";
+      }
+      const cntEl = document.getElementById("stocks-filtered-count");
+      if (cntEl) cntEl.textContent = `${filtered.length}개`;
+
+      document.getElementById("stocks-list").innerHTML = filtered.length ? filtered.map(it => {
+        const rate = Number(it.changeRate || 0);
+        const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
+        const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
+        return `
+          <article class="item-card ${it.isBoth ? 'starred' : ''}">
+            <div class="badge-row">
+              ${it.isBoth ? `<span class="badge badge-red">🔥 기관+외인 쌍끌이</span>` : ''}
+              ${it.orgStreak >= 5 ? `<span class="badge badge-blue">🏦 기관 ${it.orgStreak}일 연속</span>` : ''}
+              ${it.frgnStreak >= 5 ? `<span class="badge badge-orange">🌍 외국인 ${it.frgnStreak}일 연속</span>` : ''}
+              <span class="badge badge-gray">${it.market}</span>
+              <span class="badge badge-green">${it.sector}</span>
+            </div>
+            <div class="item-title">${it.name} <span style="font-size:13px;font-weight:500;color:var(--text-muted);">${it.code}</span></div>
+            <div class="price-box">
+              <div>
+                <div class="price-col-label">현재가 (등락률)</div>
+                <div class="price-col-val">${won(it.price)} <span class="${rateCls}" style="font-size:12.5px;">${rateStr}</span></div>
+              </div>
+              <div>
+                <div class="price-col-label">기관 5일 누적</div>
+                <div class="price-col-val" style="color:${it.orgStreak >= 5 ? 'var(--primary)' : 'var(--text-muted)'};">${it.orgStreak >= 5 ? fmtEok(it.org5dAmountEok) : '-'}</div>
+              </div>
+              <div>
+                <div class="price-col-label">외국인 5일 누적</div>
+                <div class="price-col-val" style="color:${it.frgnStreak >= 5 ? 'var(--orange)' : 'var(--text-muted)'};">${it.frgnStreak >= 5 ? fmtEok(it.frgn5dAmountEok) : '-'}</div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="note-text">시총 ${Number(it.marketCapEok || 0).toLocaleString("ko-KR")}억 · 업종 ${Number(it.sectorChangeRate || 0) >= 0 ? "+" : ""}${Number(it.sectorChangeRate || 0).toFixed(2)}%</div>
+              <a class="action-btn" href="${it.url}" target="_blank" rel="noopener">수급 상세</a>
+            </div>
+          </article>
+        `;
+      }).join("") : `
+        <article class="ext-card">
+          <div class="item-title">조건에 맞는 종목이 없어요</div>
+          <p class="item-sub" style="margin-top:6px;">다른 필터나 종목군을 선택해 보세요.</p>
+        </article>`;
+    }
+
     // Tabs
     document.getElementById("tab-nav").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
@@ -1329,19 +1521,32 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      ["resell", "housing", "realestate", "more"].forEach(id => {
+      ["stocks", "housing", "realestate", "more"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
     });
 
     // Filters
-    document.getElementById("resell-filters").addEventListener("click", (e) => {
+    document.getElementById("sector-list").addEventListener("click", (e) => {
+      const card = e.target.closest(".sector-card");
+      if (!card) return;
+      const name = card.dataset.sector;
+      state.stockSector = (state.stockSector === name) ? "" : name;
+      renderStocks(state.data);
+    });
+
+    document.getElementById("toggle-all-sectors").addEventListener("click", () => {
+      state.showAllSectors = !state.showAllSectors;
+      renderStocks(state.data);
+    });
+
+    document.getElementById("stocks-filters").addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
       if (!chip) return;
-      document.querySelectorAll("#resell-filters .chip").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll("#stocks-filters .chip").forEach(c => c.classList.remove("active"));
       chip.classList.add("active");
-      state.resellFilter = chip.dataset.filter;
-      render();
+      state.stockFilter = chip.dataset.filter;
+      renderStocks(state.data);
     });
 
     document.getElementById("re-filters").addEventListener("click", (e) => {

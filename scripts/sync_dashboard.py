@@ -1,74 +1,37 @@
 #!/usr/bin/env python3
-"""최소 사용량으로 대시보드(data.json)의 쿠팡 리셀·청약·부동산을 갱신한다.
-- resell: scheduled-actions/🎯-당근-인기-리셀-품목-쿠팡-특가·반품-감시/notes.md 최신 실측 반영
+"""최소 사용량으로 대시보드(data.json)의 청약·부동산·기관/외국인 수급을 갱신한다.
 - housing: scripts/update_housing.py 실행
 - realEstate: --re-json <path> 로 전달된 매물 JSON을 MARKET_REF 기준으로 가공 반영
+- stocks: scripts/update_stocks.py 로 기관·외국인 5일 연속 순매수 종목·종목군 반영
 """
 
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(ROOT, "data.json")
-NOTES_PATH = os.path.abspath(os.path.join(
-    ROOT, "..", "..", "scheduled-actions",
-    "🎯-당근-인기-리셀-품목-쿠팡-특가·반품-감시", "notes.md"
-))
 KST = timezone(timedelta(hours=9))
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_realestate as re_mod  # noqa: E402
+import update_stocks as stock_mod  # noqa: E402
 
 
-def sync_resell(data):
-    if not os.path.exists(NOTES_PATH):
-        print("[warn] notes.md not found, keeping resell")
-        return
-    txt = open(NOTES_PATH, encoding="utf-8").read()
-    m_time = re.search(r"최근 확인 시각:\s*([^\n]+)", txt)
-    captured = m_time.group(1).strip() if m_time else datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-
-    # 최신 점검 블록만 추출
-    m_blk = re.search(r"- 점검 결과 \([^)]+\):(.*?)(?=\n- 점검 결과 |\Z)", txt, re.S)
-    blk = m_blk.group(1) if m_blk else txt
-
-    resell = data.get("resell") or {}
-    items = resell.get("items") or []
-    for it in items:
-        if it.get("id") == "tefal-tryme-3p":
-            m_ret = re.search(r"\*\*(반품-[^*]+)\s*([\d,]+)원\*\*", blk)
-            m_new = re.search(r"새상품\s*([\d,]+)원", blk)
-            if m_new:
-                it["newPrice"] = int(m_new.group(1).replace(",", ""))
-            if m_ret:
-                cond = m_ret.group(1).strip()
-                price = int(m_ret.group(2).replace(",", ""))
-                it["coupangPrice"] = price
-                it["condition"] = cond
-                margin_low = 70000 - price
-                margin_high = 75000 - price
-                it["expectedMargin"] = f"{margin_low:,} ~ {margin_high:,}원"
-                if margin_low >= 10000 and ("최상" in cond or "상" in cond):
-                    it["status"] = "active"
-                    it["note"] = f"{cond} {price:,}원 포착 · 새상품 {it['newPrice']:,}원"
-                else:
-                    it["status"] = "watch"
-                    it["note"] = f"{cond} {price:,}원 (마진/등급 기준 미달) · 새상품 {it['newPrice']:,}원"
-            else:
-                it["status"] = "soldout"
-                it["note"] = f"현재 반품 매물 품절 · 새상품 {it.get('newPrice', 67930):,}원"
-            it["capturedAt"] = captured
-        elif it.get("id") in ("aptamil-6", "aptamil-tabs-4"):
-            it["capturedAt"] = captured
-
-    resell["updatedAt"] = captured
-    data["resell"] = resell
-    print(f"[ok] resell synced ({captured})")
+def sync_stocks(data):
+    try:
+        stocks = stock_mod.collect_stocks()
+        data["stocks"] = stocks
+        s = stocks["summary"]
+        print(
+            f"[ok] stocks synced: total={s['totalCount']} "
+            f"(org={s['orgCount']}, frgn={s['frgnCount']}, both={s['bothCount']})"
+        )
+    except Exception as e:
+        print(f"[warn] stocks sync failed, keeping previous: {e}")
 
 
 def sync_realestate(data, re_json_path):
@@ -183,14 +146,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--re-json", default="")
     ap.add_argument("--skip-housing", action="store_true")
+    ap.add_argument("--skip-stocks", action="store_true")
     args = ap.parse_args()
 
     if not args.skip_housing:
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "update_housing.py")], check=False)
 
     data = json.load(open(DATA_PATH, encoding="utf-8"))
-    sync_resell(data)
+    data.pop("resell", None)
     sync_realestate(data, args.re_json)
+    if not args.skip_stocks:
+        sync_stocks(data)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
     with open(DATA_PATH, "w", encoding="utf-8") as f:
