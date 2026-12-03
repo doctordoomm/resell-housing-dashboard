@@ -536,24 +536,81 @@
 
     .bo-list { display: flex; flex-direction: column; gap: 8px; }
 
-    .bo-row {
+    .bo-item {
       background: var(--surface);
       border: 1px solid rgba(229, 232, 235, 0.85);
       border-radius: 14px;
-      padding: 12px 14px;
       box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bo-item.active {
+      border-color: var(--primary);
+      background: #f7faff;
+      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.12);
+    }
+
+    .bo-row {
+      display: block;
+      width: 100%;
+      border: none;
+      background: none;
+      padding: 12px 14px;
       cursor: pointer;
       text-align: left;
       font-family: inherit;
-      width: 100%;
-      display: block;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      color: inherit;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
-    .bo-row.active {
-      border-color: var(--primary);
-      background: #f5f9ff;
-      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.12);
+    .bo-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+    .bo-expand {
+      border-top: 1px dashed var(--border);
+      padding: 12px 12px 6px;
+      background: #fbfcfe;
+      cursor: default;
+    }
+
+    .bo-expand .biz-box { background: #ffffff; border: 1px solid var(--border); }
+    .bo-expand .bo-metric-grid { margin: 10px 0 8px; }
+
+    .bo-chevron {
+      margin-left: auto;
+      font-size: 9px;
+      line-height: 1;
+      color: var(--text-muted);
+    }
+
+    .bo-item.expanded .bo-chevron { color: var(--primary); }
+
+    /* 테마 배지 — 클릭 전 목록 카드에서도 테마가 바로 보이게 */
+    .bo-themes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .theme-kicker { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
+
+    .theme-chip {
+      display: inline-block;
+      max-width: 47%;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: #f1eeff;
+      color: #6b5ce7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
     }
 
     .bo-row-top {
@@ -608,7 +665,6 @@
       font-weight: 600;
     }
 
-    .bo-detail-wrap { margin-top: 16px; scroll-margin-top: 150px; }
 
     .chart-card {
       background: var(--surface);
@@ -885,7 +941,6 @@
 
         <div class="bo-list" id="bo-list"></div>
 
-        <div class="bo-detail-wrap" id="bo-detail"></div>
       </section>
 
       <!-- HOUSING TAB -->
@@ -1559,6 +1614,8 @@
     };
 
     const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+    const escHtml = (s) => String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const fmtEok = (v) => {
       if (!v) return "-";
       const num = Number(v);
@@ -1783,6 +1840,7 @@
               <span class="badge badge-green">${it.sector}</span>
             </div>
             <div class="item-title">${it.name} <span style="font-size:13px;font-weight:500;color:var(--text-muted);">${it.code}</span></div>
+            ${themeChips(it)}
             <div class="price-box">
               <div>
                 <div class="price-col-label">현재가 (등락률)</div>
@@ -1804,7 +1862,7 @@
                 <a class="action-btn" href="${it.url}" target="_blank" rel="noopener">수급 상세</a>
               </div>
             </div>
-            ${sel ? `<div class="stock-expand">${bizBox(it)}${candleChartCard(ch, it, { inset: true })}</div>` : ''}
+            ${sel ? `<div class="stock-expand">${bizBox(it, { hideThemes: true })}${candleChartCard(ch, it, { inset: true })}</div>` : ''}
           </article>
         `;
       }).join("") : `
@@ -2074,11 +2132,30 @@
         </div>`;
     }
 
-    // 업종·테마·기업개요
-    function bizBox(it) {
+    // 목록 카드에서 클릭 전에 보이는 테마 배지 (테마가 없으면 업종으로 대체)
+    function themeChips(it, opt) {
       if (!it) return "";
+      const o = opt || {};
+      const max = o.max || 3;
+      const out = [];
+      (it.themes || []).forEach(t => {
+        if (out.length < max && t && out.indexOf(t) === -1) out.push(t);
+      });
+      if (!out.length) {
+        const fallback = it.industry || it.sector || "";
+        if (fallback) out.push(fallback);
+      }
+      if (!out.length) return "";
+      return '<span class="bo-themes"><span class="theme-kicker">🎯</span>' +
+        out.map(t => `<span class="theme-chip" title="${escHtml(t)}">${escHtml(t)}</span>`).join("") + "</span>";
+    }
+
+    // 업종·테마·기업개요
+    function bizBox(it, opt) {
+      if (!it) return "";
+      const o = opt || {};
       const industry = it.industry || it.sector || "";
-      const themes = it.themes || [];
+      const themes = o.hideThemes ? [] : (it.themes || []);
       const desc = it.desc || "";
       if (!industry && !themes.length && !desc) return "";
       return `
@@ -2151,96 +2228,73 @@
       });
     }
 
-    function renderBoDetail(it) {
-      const el = document.getElementById("bo-detail");
-      if (!el) return;
-      if (!it) {
-        el.innerHTML = `
-          <article class="ext-card">
-            <div class="item-title">조건에 맞는 종목이 없어요</div>
-            <p class="item-sub" style="margin-top:6px;">필터를 바꾸거나 전체를 선택해 보세요. 기준에 맞는 종목이 잡히면 자동으로 올라가요.</p>
-          </article>`;
-        return;
-      }
-      const rate = boNum(it.changeRate);
-      const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
-      const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
+    function boDetailHTML(it) {
+      if (!it) return "";
       const sup = it.supplySummary || {};
       const fin = it.finance || { annual: [], quarter: [] };
       const mode = state.boFinMode || "quarter";
       const gap = boNum(it.ma20Gap);
       const pull = boNum(it.pullbackPct);
       const ch = ((state.data && state.data.charts) || {})[it.code];
-      el.innerHTML = `
-        <article class="item-card">
-          <div class="badge-row">
-            <span class="badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '') + (it.flowLabel || '수급 정보 없음')}</span>
-            <span class="badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
-            <span class="badge badge-gray">${it.market}</span>
+      return `
+        ${bizBox(it, { hideThemes: true })}
+        <div class="item-sub" style="margin:9px 2px 0;line-height:1.5;">${it.breakDate} 20일선 돌파 (${boNum(it.breakDaysAgo)}거래일 전) · 고점 ${won(it.peakPrice)} (${it.peakDate})</div>
+        <div class="bo-metric-grid">
+          <div>
+            <div class="price-col-label">돌파봉 등락률</div>
+            <div class="price-col-val gap-up">+${boNum(it.breakReturn).toFixed(2)}%</div>
           </div>
-          <div class="bo-row-top">
-            <div class="item-title">${it.name} <span style="font-size:12px;font-weight:500;color:var(--text-muted);">${it.code}</span></div>
-            <div class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:12px;">${rateStr}</span></div>
+          <div>
+            <div class="price-col-label">거래량 배수 (직전 7일 평균)</div>
+            <div class="price-col-val">${boNum(it.breakVolumeMul).toFixed(1)}배</div>
           </div>
-          ${bizBox(it)}
-          <div class="item-sub">${it.breakDate} 20일선 돌파 (${it.breakDaysAgo}거래일 전) · 고점 ${won(it.peakPrice)} (${it.peakDate})</div>
-          <div class="bo-metric-grid">
-            <div>
-              <div class="price-col-label">돌파봉 등락률</div>
-              <div class="price-col-val gap-up">+${boNum(it.breakReturn).toFixed(2)}%</div>
-            </div>
-            <div>
-              <div class="price-col-label">거래량 배수 (직전 7일 평균)</div>
-              <div class="price-col-val">${boNum(it.breakVolumeMul).toFixed(1)}배</div>
-            </div>
-            <div>
-              <div class="price-col-label">몸통 비율</div>
-              <div class="price-col-val">${Math.round(boNum(it.breakBodyRatio) * 100)}%</div>
-            </div>
-            <div>
-              <div class="price-col-label">조정폭 (고점대비)</div>
-              <div class="price-col-val ${pull < 0 ? 'gap-down' : 'gap-up'}">${pull.toFixed(2)}% <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">${boNum(it.pullbackDays)}일째</span></div>
-            </div>
-            <div>
-              <div class="price-col-label">20일선 이격</div>
-              <div class="price-col-val" style="color:${gap >= 0 ? 'var(--red)' : 'var(--primary)'};">${gap >= 0 ? '+' : ''}${gap.toFixed(2)}%</div>
-            </div>
-            <div>
-              <div class="price-col-label">이동평균 (20/60/120)</div>
-              <div class="price-col-val" style="font-size:11px;line-height:1.35;white-space:nowrap;">${Number(it.ma20).toLocaleString('ko-KR')} · ${Number(it.ma60).toLocaleString('ko-KR')} · ${Number(it.ma120).toLocaleString('ko-KR')}</div>
-            </div>
+          <div>
+            <div class="price-col-label">몸통 비율</div>
+            <div class="price-col-val">${Math.round(boNum(it.breakBodyRatio) * 100)}%</div>
           </div>
-          <div class="price-box">
-            <div>
-              <div class="price-col-label">🌍 외국인 5일 / 10일</div>
-              <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.frgn5) > 0 ? 'var(--orange)' : 'var(--text-sub)'};">${boSignedEok(sup.frgn5)} / ${boSignedEok(sup.frgn10)}</div>
-            </div>
-            <div>
-              <div class="price-col-label">🏦 기관 5일 / 10일</div>
-              <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.org5) > 0 ? 'var(--primary)' : 'var(--text-sub)'};">${boSignedEok(sup.org5)} / ${boSignedEok(sup.org10)}</div>
-            </div>
-            <div>
-              <div class="price-col-label">연속 순매수</div>
-              <div class="price-col-val" style="font-size:12.5px;">외인 ${boNum(sup.frgnStreak)}일 · 기관 ${boNum(sup.orgStreak)}일</div>
-            </div>
+          <div>
+            <div class="price-col-label">조정폭 (고점대비)</div>
+            <div class="price-col-val ${pull < 0 ? 'gap-down' : 'gap-up'}">${pull.toFixed(2)}% <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">${boNum(it.pullbackDays)}일째</span></div>
           </div>
-          <div class="card-footer">
-            <div class="note-text">수급 기준일 ${sup.baseDate || '-'} · 20일 평균 거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</div>
-            <a class="action-btn" href="${it.url}" target="_blank" rel="noopener">종목 상세</a>
+          <div>
+            <div class="price-col-label">20일선 이격</div>
+            <div class="price-col-val" style="color:${gap >= 0 ? 'var(--red)' : 'var(--primary)'};">${gap >= 0 ? '+' : ''}${gap.toFixed(2)}%</div>
           </div>
-        </article>
-        ${candleChartCard(ch, it)}
-        <div class="chart-card">
+          <div>
+            <div class="price-col-label">이동평균 (20/60/120)</div>
+            <div class="price-col-val" style="font-size:11px;line-height:1.35;white-space:nowrap;">${Number(it.ma20).toLocaleString('ko-KR')} · ${Number(it.ma60).toLocaleString('ko-KR')} · ${Number(it.ma120).toLocaleString('ko-KR')}</div>
+          </div>
+        </div>
+        <div class="price-box">
+          <div>
+            <div class="price-col-label">🌍 외국인 5일 / 10일</div>
+            <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.frgn5) > 0 ? 'var(--orange)' : 'var(--text-sub)'};">${boSignedEok(sup.frgn5)} / ${boSignedEok(sup.frgn10)}</div>
+          </div>
+          <div>
+            <div class="price-col-label">🏦 기관 5일 / 10일</div>
+            <div class="price-col-val" style="font-size:12.5px;color:${boNum(sup.org5) > 0 ? 'var(--primary)' : 'var(--text-sub)'};">${boSignedEok(sup.org5)} / ${boSignedEok(sup.org10)}</div>
+          </div>
+          <div>
+            <div class="price-col-label">연속 순매수</div>
+            <div class="price-col-val" style="font-size:12.5px;">외인 ${boNum(sup.frgnStreak)}일 · 기관 ${boNum(sup.orgStreak)}일</div>
+          </div>
+        </div>
+        <div class="card-footer" style="margin-top:6px;padding-top:9px;">
+          <div class="note-text">수급 기준일 ${sup.baseDate || '-'} · 20일 평균 거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</div>
+          <a class="action-btn" href="${it.url}" target="_blank" rel="noopener">종목 상세</a>
+        </div>
+        ${candleChartCard(ch, it, { inset: true })}
+        <div class="chart-card inset bo-fin">
           <div class="chart-head">
             <div class="chart-title">📊 매출 · 영업이익 추세</div>
             <div class="toggle-group">
-              <button class="toggle-btn ${mode === 'annual' ? 'active' : ''}" data-fin="annual">연간</button>
-              <button class="toggle-btn ${mode === 'quarter' ? 'active' : ''}" data-fin="quarter">분기</button>
+              <button type="button" class="toggle-btn ${mode === 'annual' ? 'active' : ''}" data-fin="annual">연간</button>
+              <button type="button" class="toggle-btn ${mode === 'quarter' ? 'active' : ''}" data-fin="quarter">분기</button>
             </div>
           </div>
-          ${financeCharts(fin, mode)}
+          <div class="bo-fin-body">${financeCharts(fin, mode)}</div>
         </div>
-        <div class="chart-card">
+        <div class="chart-card inset">
           <div class="chart-head">
             <div class="chart-title">🌍 외국인 · 🏦 기관 최근 수급 추세</div>
             <span class="section-sub">최근 ${(it.supply || []).length}거래일</span>
@@ -2276,11 +2330,8 @@
       const cntEl = document.getElementById("bo-filtered-count");
       if (cntEl) cntEl.textContent = list.length + "개";
 
-      let sel = list.find(it => it.code === state.boSelected);
-      if (!sel && list.length) {
-        sel = list[0];
-        state.boSelected = sel.code;
-      }
+      // 첫 화면은 전부 접힌 상태 — 클릭한 카드만 그 자리에서 펼친다
+      if (state.boSelected && !list.some(it => it.code === state.boSelected)) state.boSelected = "";
 
       const listEl = document.getElementById("bo-list");
       listEl.innerHTML = list.length ? list.map(it => {
@@ -2288,33 +2339,37 @@
         const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
         const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
         const gap = boNum(it.ma20Gap);
+        const opened = it.code === state.boSelected;
         return `
-          <button class="bo-row ${it.code === state.boSelected ? 'active' : ''}" data-code="${it.code}">
-            <div class="bo-row-top">
-              <div class="bo-name">${it.name}<span class="code">${it.code}</span></div>
-              <div class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:11.5px;">${rateStr}</span></div>
-            </div>
-            <div class="bo-meta">
-              <span class="mini-badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
-              <span class="mini-badge badge-blue">돌파 D-${boNum(it.breakDaysAgo)} · +${boNum(it.breakReturn).toFixed(1)}%</span>
-              <span class="mini-badge badge-gray">거래량 7일평균 ${boNum(it.breakVolumeMul).toFixed(1)}배</span>
-              <span class="mini-badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '')}${it.flowLabel || '-'}</span>
-            </div>
-            <div class="bo-metrics">
-              <span>20일선 ${gap >= 0 ? '+' : ''}${gap.toFixed(1)}%</span>
-              <span>조정 ${boNum(it.pullbackPct).toFixed(1)}%</span>
-              <span>${it.market}</span>
-              <span>거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</span>
-            </div>
-          </button>
+          <article class="bo-item ${opened ? 'expanded active' : ''}" data-code="${it.code}">
+            <button type="button" class="bo-row" data-code="${it.code}" aria-expanded="${opened ? 'true' : 'false'}">
+              <span class="bo-row-top">
+                <span class="bo-name">${it.name}<span class="code">${it.code}</span></span>
+                <span class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:11.5px;">${rateStr}</span></span>
+              </span>
+              <span class="bo-meta">
+                <span class="mini-badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
+                <span class="mini-badge badge-blue">돌파 D-${boNum(it.breakDaysAgo)} · +${boNum(it.breakReturn).toFixed(1)}%</span>
+                <span class="mini-badge badge-gray">거래량 7일평균 ${boNum(it.breakVolumeMul).toFixed(1)}배</span>
+                <span class="mini-badge badge-${it.flowStyle || 'gray'}">${(it.flowEmoji ? it.flowEmoji + ' ' : '')}${it.flowLabel || '-'}</span>
+              </span>
+              ${themeChips(it)}
+              <span class="bo-metrics">
+                <span>20일선 ${gap >= 0 ? '+' : ''}${gap.toFixed(1)}%</span>
+                <span>조정 ${boNum(it.pullbackPct).toFixed(1)}%</span>
+                <span>${it.market}</span>
+                <span>거래대금 ${Number(it.turnoverEok).toLocaleString('ko-KR')}억</span>
+                <span class="bo-chevron">${opened ? '▲' : '▼'}</span>
+              </span>
+            </button>
+            ${opened ? `<div class="bo-expand">${boDetailHTML(it)}</div>` : ''}
+          </article>
         `;
       }).join("") : `
         <article class="ext-card">
           <div class="item-title">조건에 맞는 종목이 없어요</div>
           <p class="item-sub" style="margin-top:6px;">필터를 전체로 바꾸면 포착 종목을 모두 볼 수 있어요.</p>
         </article>`;
-
-      renderBoDetail(sel);
     }
 
     // Tabs
@@ -2341,24 +2396,69 @@
       renderBreakout(state.data);
     });
 
-    // 역배열 돌파 탭: 종목 선택 → 상세 그래프
+    // 역배열 돌파 탭: 클릭한 카드 자리에서 인라인 열고 접기 (화면 이동 없음)
+    function findBoItem(code) {
+      const bo = (state.data && state.data.breakout) || { items: [] };
+      return (bo.items || []).find(x => x.code === code) || null;
+    }
+
+    function closeBoExpanded() {
+      document.querySelectorAll(".bo-item.expanded").forEach(art => {
+        art.classList.remove("expanded", "active");
+        const row = art.querySelector(".bo-row");
+        if (row) row.setAttribute("aria-expanded", "false");
+        const chevron = art.querySelector(".bo-chevron");
+        if (chevron) chevron.textContent = "▼";
+        const ex = art.querySelector(".bo-expand");
+        if (ex) ex.remove();
+      });
+    }
+
+    function toggleBoItem(code) {
+      const art = document.querySelector('.bo-item[data-code="' + code + '"]');
+      if (!art) return;
+      const wasOpen = art.classList.contains("expanded");
+      closeBoExpanded();
+      if (wasOpen) { state.boSelected = ""; return; }
+      const it = findBoItem(code);
+      if (!it) return;
+      const wrap = document.createElement("div");
+      wrap.className = "bo-expand";
+      wrap.innerHTML = boDetailHTML(it);
+      art.appendChild(wrap);
+      art.classList.add("expanded", "active");
+      const row = art.querySelector(".bo-row");
+      if (row) row.setAttribute("aria-expanded", "true");
+      const chevron = art.querySelector(".bo-chevron");
+      if (chevron) chevron.textContent = "▲";
+      state.boSelected = code;
+    }
+
+    // 연간/분기 전환은 카드 안에서만 다시 그린다
+    function applyBoFinMode(btn) {
+      const mode = btn.dataset.fin === "annual" ? "annual" : "quarter";
+      const art = btn.closest(".bo-item");
+      const it = art ? findBoItem(art.dataset.code) : null;
+      if (!it) return;
+      state.boFinMode = mode;
+      const card = btn.closest(".bo-fin");
+      if (!card) return;
+      card.querySelectorAll(".toggle-btn").forEach(b => b.classList.toggle("active", b.dataset.fin === mode));
+      const body = card.querySelector(".bo-fin-body");
+      if (body) body.innerHTML = financeCharts(it.finance || { annual: [], quarter: [] }, mode);
+    }
+
     document.getElementById("bo-list").addEventListener("click", (e) => {
+      // 카드 안쪽 인터랙션이 카드 접기로 번지지 않게 막는다
+      const finBtn = e.target.closest(".bo-expand .toggle-btn[data-fin]");
+      if (finBtn) { e.stopPropagation(); applyBoFinMode(finBtn); return; }
+      if (e.target.closest("a")) { e.stopPropagation(); return; }
+      if (e.target.closest("[data-cinfo]")) return; // 캔들 탭 읽기는 문서 핸들러가 처리
+      if (e.target.closest(".bo-expand")) { e.stopPropagation(); return; }
       const row = e.target.closest(".bo-row");
       if (!row) return;
-      state.boSelected = row.dataset.code;
-      renderBreakout(state.data);
-      const detail = document.getElementById("bo-detail");
-      if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    // 역배열 돌파 탭: 연간/분기 전환
-    document.getElementById("bo-detail").addEventListener("click", (e) => {
-      const btn = e.target.closest(".toggle-btn");
-      if (!btn) return;
-      state.boFinMode = btn.dataset.fin;
-      const bo = (state.data && state.data.breakout) || { items: [] };
-      const it = (bo.items || []).find(x => x.code === state.boSelected);
-      renderBoDetail(it || null);
+      e.stopPropagation();
+      toggleBoItem(row.dataset.code);
     });
 
     // Filters
@@ -2383,12 +2483,26 @@
       if (!card) return;
       const code = card.getAttribute("data-stock");
       const open = state.stockSelected === code;
+      // 열려 있던 카드는 그 자리에서 접는다(스크롤 위치 유지)
+      document.querySelectorAll(".item-card.selected[data-stock]").forEach(old => {
+        const ex = old.querySelector(".stock-expand");
+        if (ex) ex.remove();
+        old.classList.remove("selected");
+        const t = old.querySelector(".mini-toggle");
+        if (t) { t.classList.remove("on"); t.textContent = "📈 일봉 차트"; }
+      });
       state.stockSelected = open ? "" : code;
-      renderStocks(state.data);
-      if (!open) {
-        const el = document.querySelector('[data-stock="' + code + '"]');
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      if (open) return;
+      const it = (((state.data || {}).stocks || {}).items || []).find(x => x.code === code);
+      if (!it) return;
+      const ch = ((state.data && state.data.charts) || {})[code];
+      const ex = document.createElement("div");
+      ex.className = "stock-expand";
+      ex.innerHTML = bizBox(it, { hideThemes: true }) + candleChartCard(ch, it, { inset: true });
+      card.classList.add("selected");
+      card.appendChild(ex);
+      const t = card.querySelector(".mini-toggle");
+      if (t) { t.classList.add("on"); t.textContent = "차트 접기"; }
     });
 
     // 캔들 탭 → 그날 시·고·저·종가 읽기
