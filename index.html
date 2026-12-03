@@ -804,6 +804,117 @@
       border-color: var(--primary);
     }
 
+    /* ===== 전체 차트(1시간·일·주·월 + 5~200 이평선) 모달 ===== */
+    .chart-full-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .chart-full-btn:active { background: var(--primary-soft); }
+
+    .fc-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(15, 23, 42, 0.42);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .fc-overlay.hidden { display: none; }
+
+    .fc-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 880px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 800px) {
+      .fc-overlay { padding: 16px; }
+      .fc-sheet { border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28); }
+    }
+
+    .fc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .fc-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .fc-code { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 3px; }
+    .fc-price { font-size: 13px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .fc-close {
+      flex: 0 0 auto; width: 34px; height: 34px; border: none; border-radius: 11px;
+      background: var(--surface-soft); color: var(--text-sub); font-size: 15px;
+      font-family: inherit; cursor: pointer;
+    }
+    .fc-close:active { background: var(--border); }
+
+    .fc-tf { display: flex; gap: 3px; background: var(--surface-soft); border-radius: 12px; padding: 3px; }
+    .fc-tf button {
+      flex: 1; border: none; background: transparent; border-radius: 9px; padding: 7px 0;
+      font-size: 12.5px; font-weight: 700; color: var(--text-sub); font-family: inherit; cursor: pointer;
+    }
+    .fc-tf button.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 5px rgba(15, 23, 42, 0.09); }
+
+    .fc-legend { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fc-ma {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+      padding: 3px 8px; font-size: 10.5px; font-weight: 700;
+      color: var(--text); font-family: inherit; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .fc-ma .fc-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .fc-ma.off { opacity: 0.42; }
+    .fc-ma.off .fc-dot { background: var(--text-muted) !important; }
+
+    .fc-plot {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 180px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+    }
+    .fc-empty {
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      height: 100%; padding: 20px; color: var(--text-muted); font-size: 12.5px; line-height: 1.6;
+    }
+    .fc-cross { position: absolute; display: none; pointer-events: none; background: #9aa4b0; }
+    .fc-cross.v { width: 1px; top: 0; bottom: 0; }
+    .fc-cross.h { height: 1px; left: 0; right: 0; }
+    .fc-tag {
+      position: absolute; display: none; pointer-events: none;
+      background: #191f28; color: #fff; font-size: 9.5px; font-weight: 700;
+      padding: 2px 5px; border-radius: 5px; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fc-readout {
+      font-size: 11px; color: var(--text-sub); background: var(--surface-soft);
+      border-radius: 10px; padding: 7px 9px; line-height: 1.5; min-height: 34px;
+      font-variant-numeric: tabular-nums; word-break: keep-all;
+    }
+
+    .fc-tools { display: flex; align-items: center; gap: 6px; }
+    .fc-tools button {
+      border: 1px solid var(--border); background: var(--surface); border-radius: 9px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 700; color: var(--text-sub);
+      font-family: inherit; cursor: pointer;
+    }
+    .fc-tools button:active { background: var(--primary-soft); color: var(--primary); }
+    .fc-hint { font-size: 9.5px; color: var(--text-muted); margin-left: auto; text-align: right; line-height: 1.35; }
+
     @media (max-width: 480px) {
       .price-box { grid-template-columns: 1fr; gap: 6px; }
       .price-box.cols4 { grid-template-columns: 1fr 1fr; }
@@ -1024,6 +1135,34 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- 전체 차트 모달 (1시간·일·주·월봉 + 5/20/50/100/200 이평선) -->
+  <div class="fc-overlay hidden" id="fc-overlay">
+    <div class="fc-sheet" role="dialog" aria-modal="true" aria-label="전체 차트">
+      <div class="fc-head">
+        <div>
+          <div class="fc-name"><span id="fc-name"></span><span class="fc-code" id="fc-code"></span></div>
+          <div class="fc-price" id="fc-price"></div>
+        </div>
+        <button type="button" class="fc-close" id="fc-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="fc-tf" id="fc-tf"></div>
+      <div class="fc-legend" id="fc-legend"></div>
+      <div class="fc-plot" id="fc-plot">
+        <div class="fc-cross v" id="fc-cross-v"></div>
+        <div class="fc-cross h" id="fc-cross-h"></div>
+        <div class="fc-tag" id="fc-tag-date"></div>
+        <div class="fc-tag" id="fc-tag-price"></div>
+      </div>
+      <div class="fc-readout" id="fc-readout"></div>
+      <div class="fc-tools">
+        <button type="button" data-fc-zoom="in">＋ 확대</button>
+        <button type="button" data-fc-zoom="out">－ 축소</button>
+        <button type="button" data-fc-zoom="reset">전체</button>
+        <span class="fc-hint">차트를 좌우로 밀어 이동<br>두 손가락으로 확대·축소</span>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1829,7 +1968,7 @@
         const rateCls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
         const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
         const sel = state.stockSelected === it.code;
-        const ch = ((state.data && state.data.charts) || {})[it.code];
+        const ch = chartFor(it.code);
         return `
           <article class="item-card ${it.isBoth ? 'starred' : ''} ${sel ? 'selected' : ''}" data-stock="${it.code}">
             <div class="badge-row">
@@ -2121,16 +2260,535 @@
         ? `${candleDate(last[0])} · 시 ${Number(last[1]).toLocaleString("ko-KR")} 고 ${Number(last[2]).toLocaleString("ko-KR")} 저 ${Number(last[3]).toLocaleString("ko-KR")} 종 ${Number(last[4]).toLocaleString("ko-KR")} · 거래량 ${Number(last[5]).toLocaleString("ko-KR")}`
         : "탭하면 그날 시·고·저·종가를 볼 수 있어요";
       return `
-        <div class="chart-card ${o.inset ? "inset" : ""}">
+        <div class="chart-card ${o.inset ? "inset" : ""}" data-fc-src="${(it && it.code) || ""}">
           <div class="chart-head" style="margin-bottom:6px;">
             <div class="chart-title">📈 일봉 차트 <span class="section-sub" style="font-weight:500;">최근 ${rows.length}거래일</span></div>
-            <span class="section-sub" style="text-align:right;line-height:1.3;">${head}</span>
+            <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
+              <span class="section-sub" style="text-align:right;line-height:1.3;">${head}</span>
+              ${it && it.code ? `<button type="button" class="chart-full-btn" data-fc-full="${it.code}">전체 차트 ⛶</button>` : ""}
+            </div>
           </div>
           ${candleLegend(view, it)}
           ${candleChartSVG(view, { breakDate: (it && it.breakDate) || "" })}
           <div class="candle-readout">${readout}</div>
         </div>`;
     }
+
+    // ============================================================ 전체 차트 모달
+    const FC_TF = [
+      { key: "hour", label: "1시간" },
+      { key: "day", label: "일" },
+      { key: "week", label: "주" },
+      { key: "month", label: "월" },
+    ];
+    const FC_MA = [
+      { p: 5, color: "#22b8cf" },
+      { p: 20, color: "#ff8a3d" },
+      { p: 50, color: "#7048e8" },
+      { p: 100, color: "#12b886" },
+      { p: 200, color: "#8b95a1" },
+    ];
+    const fcCache = new Map();
+    const fcState = {
+      code: "", tf: "day", end: 0, count: 90, breakDate: "",
+      ma: { 5: true, 20: true, 50: true, 100: true, 200: true },
+    };
+    let fcGeo = null;
+
+    const fcN = (v) => Number(v).toLocaleString("ko-KR");
+
+    // 서버(update_full_charts.py)의 델타 압축을 되돌린다 → [날짜, 시, 고, 저, 종, 거래량]
+    function decodeSeries(s) {
+      const n = Math.max(0, Number(s && s.n) || 0);
+      const out = new Array(n);
+      let date = Number((s && s.d0) || 0), prevC = 0, prevV = 0;
+      for (let i = 0; i < n; i++) {
+        if (i) date += s.dd[i - 1];
+        const c = i === 0 ? s.c[0] : prevC + s.c[i];
+        const v = i === 0 ? s.v[0] : prevV + s.v[i];
+        out[i] = [date, c + s.o[i], c + s.h[i], c + s.l[i], c, v];
+        prevC = c; prevV = v;
+      }
+      return out;
+    }
+
+    function maSeries(closes, period) {
+      const out = new Array(closes.length).fill(null);
+      let sum = 0;
+      for (let i = 0; i < closes.length; i++) {
+        sum += closes[i];
+        if (i >= period) sum -= closes[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
+    }
+
+    function fcSeries(code, tf) {
+      const key = code + "|" + tf;
+      const hit = fcCache.get(key);
+      if (hit) return hit;
+      const pack = ((state.data || {}).chartsFull || {})[code];
+      const enc = pack && pack[tf];
+      const rows = enc ? decodeSeries(enc) : [];
+      const closes = rows.map(r => r[4]);
+      const mas = {};
+      FC_MA.forEach(m => { mas[m.p] = maSeries(closes, m.p); });
+      const out = { rows, mas };
+      fcCache.set(key, out);
+      return out;
+    }
+
+    // 카드 안 미니 일봉 차트: 전체 차트의 일봉 데이터에서 잘라 만들어 data.json 중복을 없앤다
+    function chartFor(code) {
+      const s = fcSeries(code, "day");
+      const rows = s.rows || [];
+      if (rows.length) {
+        const take = Math.min(90, rows.length);
+        const start = rows.length - take;
+        const slice = (arr) => arr.slice(start).map(v => (v === null || v === undefined) ? null : Math.round(v));
+        return {
+          candles: rows.slice(start),
+          ma20: slice(s.mas[20]), ma60: slice(s.mas[60]), ma120: slice(s.mas[120]),
+        };
+      }
+      return ((state.data || {}).charts || {})[code] || null;  // 예전 data.json 호환
+    }
+
+    function fcFindItem(code) {
+      const pools = [
+        (((state.data || {}).stocks) || {}).items || [],
+        (((state.data || {}).breakout) || {}).items || [],
+      ];
+      for (const pool of pools) {
+        const it = pool.find(x => x.code === code);
+        if (it) return it;
+      }
+      return null;
+    }
+
+    function fcDateLabel(d, tf, full) {
+      const s = String(d);
+      if (tf === "hour") {
+        const dt = s.slice(0, 8), hh = s.slice(8, 10);
+        return full
+          ? `${dt.slice(0, 4)}.${dt.slice(4, 6)}.${dt.slice(6, 8)} ${hh}:00`
+          : `${dt.slice(4, 6)}.${dt.slice(6, 8)} ${hh}시`;
+      }
+      if (tf === "month") {
+        return full ? `${s.slice(0, 4)}.${s.slice(4, 6)}` : `${s.slice(2, 4)}.${s.slice(4, 6)}`;
+      }
+      return full
+        ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}`
+        : `${s.slice(4, 6)}.${s.slice(6, 8)}`;
+    }
+
+    function fcTfLabel() {
+      const t = FC_TF.find(x => x.key === fcState.tf);
+      return t ? t.label : "";
+    }
+
+    function fcUpdateHead() {
+      const it = fcFindItem(fcState.code);
+      document.getElementById("fc-name").textContent = (it && it.name) || fcState.code;
+      document.getElementById("fc-code").textContent = fcState.code;
+      const priceEl = document.getElementById("fc-price");
+      if (it) {
+        const rate = Number(it.changeRate || 0);
+        const cls = rate > 0 ? "gap-up" : (rate < 0 ? "gap-down" : "gap-flat");
+        priceEl.innerHTML = `현재가 ${won(it.price)} <span class="${cls}" style="font-size:12px;">${rate >= 0 ? "+" : ""}${rate.toFixed(2)}%</span>`;
+      } else {
+        priceEl.textContent = "";
+      }
+    }
+
+    function fcRenderTabs() {
+      document.getElementById("fc-tf").innerHTML = FC_TF.map(t =>
+        `<button type="button" data-fc-tf="${t.key}" class="${fcState.tf === t.key ? "active" : ""}">${t.label}</button>`
+      ).join("");
+    }
+
+    function fcRenderLegend(mas, idx) {
+      document.getElementById("fc-legend").innerHTML = FC_MA.map(m => {
+        const on = !!fcState.ma[m.p];
+        const v = (mas && idx >= 0) ? mas[m.p][idx] : null;
+        const txt = (v === null || v === undefined) ? "–" : Math.round(v).toLocaleString("ko-KR");
+        return `<button type="button" class="fc-ma ${on ? "" : "off"}" data-fc-ma="${m.p}">` +
+          `<span class="fc-dot" style="background:${m.color};"></span>${m.p}<span style="color:var(--text-sub);">${txt}</span></button>`;
+      }).join("");
+    }
+
+    function fcReadout(rows, mas, i) {
+      const out = document.getElementById("fc-readout");
+      if (!rows.length || i < 0 || i >= rows.length) { out.textContent = ""; return; }
+      const r = rows[i];
+      const prev = i > 0 ? rows[i - 1][4] : r[1];
+      const rate = prev ? (r[4] / prev - 1) * 100 : 0;
+      const head = `${fcDateLabel(r[0], fcState.tf, true)} · 시 ${fcN(r[1])} 고 ${fcN(r[2])} 저 ${fcN(r[3])} 종 ${fcN(r[4])} ` +
+        `<span class="${rate >= 0 ? "gap-up" : "gap-down"}">(${rate >= 0 ? "+" : ""}${rate.toFixed(2)}%)</span>` +
+        ` · 거래량 ${fmtVol(r[5])}`;
+      const maTxt = FC_MA.filter(m => fcState.ma[m.p]).map(m => {
+        const v = mas[m.p][i];
+        return `<span style="color:${m.color};font-weight:700;">${m.p}</span> ${v === null || v === undefined ? "–" : Math.round(v).toLocaleString("ko-KR")}`;
+      }).join(" · ");
+      out.innerHTML = head + (maTxt ? `<br>${maTxt}` : "");
+    }
+
+    function fcRender() {
+      const overlay = document.getElementById("fc-overlay");
+      if (!overlay || overlay.classList.contains("hidden")) return;
+      const plot = document.getElementById("fc-plot");
+      const { rows, mas } = fcSeries(fcState.code, fcState.tf);
+      const total = rows.length;
+      if (!total) {
+        plot.querySelectorAll("svg").forEach(el => el.remove());
+        if (!plot.querySelector(".fc-empty")) {
+          const d = document.createElement("div");
+          d.className = "fc-empty";
+          d.innerHTML = `이 종목의 ${fcTfLabel()}봉 데이터를 아직 모으지 못했어요.<br>다음 갱신 때 함께 채웁니다.`;
+          plot.appendChild(d);
+        }
+        document.getElementById("fc-legend").innerHTML = "";
+        document.getElementById("fc-readout").textContent = "";
+        fcGeo = null;
+        return;
+      }
+      const empty = plot.querySelector(".fc-empty");
+      if (empty) empty.remove();
+
+      const count = Math.min(Math.max(8, Math.round(fcState.count) || 90), total);
+      const end = Math.min(Math.max(count - 1, Math.round(fcState.end)), total - 1);
+      fcState.count = count;
+      fcState.end = end;
+      const start = end - count + 1;
+
+      const W = Math.max(240, Math.round(plot.clientWidth || 340));
+      const H = Math.max(190, Math.round(plot.clientHeight || 300));
+      const padL = 4, padR = 52, padT = 8, padB = 18;
+      const volH = Math.max(26, Math.round(H * 0.15));
+      const gapV = 12;
+      const priceH = Math.max(60, H - padT - padB - volH - gapV);
+      const step = (W - padL - padR) / count;
+      const bw = Math.max(1, Math.min(step * 0.66, 13));
+      const xOf = (i) => padL + step * (i - start) + step / 2;
+      const pTop = padT, pBot = padT + priceH;
+      const vTop = pBot + gapV, vBot = vTop + volH;
+
+      let lo = Infinity, hi = -Infinity;
+      for (let i = start; i <= end; i++) {
+        const r = rows[i];
+        if (r[3] < lo) lo = r[3];
+        if (r[2] > hi) hi = r[2];
+      }
+      FC_MA.forEach(m => {
+        if (!fcState.ma[m.p]) return;
+        const arr = mas[m.p];
+        for (let i = start; i <= end; i++) {
+          const v = arr[i];
+          if (v === null || v === undefined) continue;
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+      });
+      if (!isFinite(lo) || !isFinite(hi) || hi <= lo) {
+        hi = (isFinite(hi) ? hi : 1) * 1.01;
+        lo = (isFinite(lo) ? lo : 1) * 0.99;
+      }
+      const padP = (hi - lo) * 0.06;
+      const hiP = hi + padP, loP = lo - padP;
+      const yOf = (p) => pTop + ((hiP - p) / (hiP - loP)) * priceH;
+
+      let maxVol = 0;
+      for (let i = start; i <= end; i++) maxVol = Math.max(maxVol, rows[i][5] || 0);
+      maxVol = maxVol || 1;
+
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;font-family:inherit;">`;
+      for (let t = 0; t <= 4; t++) {
+        const p = loP + (hiP - loP) * t / 4;
+        const y = yOf(p);
+        s += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#eef1f4" stroke-width="1"/>`;
+        s += `<text x="${W - padR + 5}" y="${(y + 3).toFixed(1)}" font-size="9.5" fill="#8b95a1">${fmtAxisPrice(p)}</text>`;
+      }
+      s += `<line x1="${padL}" y1="${vBot}" x2="${W - padR}" y2="${vBot}" stroke="#eef1f4" stroke-width="1"/>`;
+      s += `<text x="${padL + 1}" y="${vTop - 3}" font-size="8.5" fill="#b0b8c1">거래량</text>`;
+
+      // 돌파일 표시(일봉)
+      let breakIdx = -1;
+      if (fcState.tf === "day" && fcState.breakDate) {
+        const bd = parseInt(String(fcState.breakDate).replace(/[^0-9]/g, ""), 10);
+        breakIdx = rows.findIndex(r => Number(r[0]) === bd);
+      }
+      if (breakIdx >= start && breakIdx <= end) {
+        const bx = xOf(breakIdx);
+        s += `<rect x="${(bx - step / 2).toFixed(1)}" y="${pTop}" width="${step.toFixed(1)}" height="${vBot - pTop}" fill="#f04452" opacity="0.09"/>`;
+      }
+
+      for (let i = start; i <= end; i++) {
+        const r = rows[i];
+        const up = r[4] >= r[1];
+        const col = up ? "#f04452" : "#3182f6";
+        const cx = xOf(i);
+        const yO = yOf(r[1]), yC = yOf(r[4]);
+        const top = Math.min(yO, yC);
+        const hgt = Math.max(Math.abs(yC - yO), 1);
+        const prev = i > 0 ? rows[i - 1][4] : r[1];
+        const rate = prev ? (r[4] / prev - 1) * 100 : 0;
+        const info = `${fcDateLabel(r[0], fcState.tf, true)} · 시 ${fcN(r[1])} 고 ${fcN(r[2])} 저 ${fcN(r[3])} 종 ${fcN(r[4])} (${rate >= 0 ? "+" : ""}${rate.toFixed(2)}%) · 거래량 ${fcN(r[5])}`;
+        s += `<g><title>${info.replace(/"/g, "&quot;")}</title>`;
+        s += `<line x1="${cx.toFixed(1)}" y1="${yOf(r[2]).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yOf(r[3]).toFixed(1)}" stroke="${col}" stroke-width="1"/>`;
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${col}"/>`;
+        const vh = Math.max(1, ((r[5] || 0) / maxVol) * volH);
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(vBot - vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${col}" opacity="0.32"/>`;
+        s += "</g>";
+      }
+
+      FC_MA.forEach(m => {
+        if (!fcState.ma[m.p]) return;
+        const arr = mas[m.p];
+        let d = "", pen = false;
+        for (let i = start; i <= end; i++) {
+          const v = arr[i];
+          if (v === null || v === undefined) { pen = false; continue; }
+          d += (pen ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(v).toFixed(1) + " ";
+          pen = true;
+        }
+        if (d) s += `<path d="${d}" fill="none" stroke="${m.color}" stroke-width="${m.p === 5 ? 1.1 : 1.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      });
+
+      const every = Math.max(1, Math.ceil(count / 5));
+      for (let i = start; i <= end; i++) {
+        if ((end - i) % every !== 0) continue;
+        s += `<text x="${xOf(i).toFixed(1)}" y="${H - 4}" font-size="9" fill="#8b95a1" text-anchor="middle">${fcDateLabel(rows[i][0], fcState.tf, false)}</text>`;
+      }
+      if (breakIdx >= start && breakIdx <= end) {
+        const tx = Math.min(Math.max(xOf(breakIdx), 16), W - padR - 16);
+        s += `<text x="${tx.toFixed(1)}" y="${pTop + 10}" font-size="8.5" font-weight="700" fill="#f04452" text-anchor="middle" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">돌파</text>`;
+        s += `<text x="${tx.toFixed(1)}" y="${pTop + 10}" font-size="8.5" font-weight="700" fill="#f04452" text-anchor="middle">돌파</text>`;
+      }
+      s += "</svg>";
+
+      const old = plot.querySelector("svg");
+      if (old) old.remove();
+      plot.insertAdjacentHTML("afterbegin", s);
+
+      fcGeo = { W, H, padL, padR, step, start, end, pTop, pBot, priceH, vTop, vBot, hiP, loP };
+      fcRenderLegend(mas, end);
+      fcReadout(rows, mas, end);
+    }
+
+    function fcHideCross() {
+      ["fc-cross-v", "fc-cross-h", "fc-tag-date", "fc-tag-price"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+    }
+
+    function fcShowCross(clientX, clientY) {
+      const g = fcGeo;
+      const plot = document.getElementById("fc-plot");
+      if (!g || !plot) return;
+      const rect = plot.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x < g.padL || x > g.W - g.padR || y < 0 || y > g.vBot) { fcHideCross(); return; }
+      let i = g.start + Math.floor((x - g.padL) / g.step);
+      i = Math.max(g.start, Math.min(g.end, i));
+      const cx = g.padL + g.step * (i - g.start) + g.step / 2;
+      const v = document.getElementById("fc-cross-v");
+      v.style.display = "block";
+      v.style.left = cx.toFixed(1) + "px";
+      const hz = document.getElementById("fc-cross-h");
+      hz.style.display = "block";
+      hz.style.top = y.toFixed(1) + "px";
+
+      const { rows, mas } = fcSeries(fcState.code, fcState.tf);
+      fcReadout(rows, mas, i);
+      fcRenderLegend(mas, i);
+
+      const dTag = document.getElementById("fc-tag-date");
+      dTag.textContent = fcDateLabel(rows[i][0], fcState.tf, true);
+      dTag.style.display = "block";
+      dTag.style.left = Math.min(Math.max(cx - 46, 2), g.W - 100).toFixed(1) + "px";
+      dTag.style.top = (g.H - 16).toFixed(1) + "px";
+
+      if (y <= g.pBot) {
+        const price = g.hiP - ((y - g.pTop) / g.priceH) * (g.hiP - g.loP);
+        const pTag = document.getElementById("fc-tag-price");
+        pTag.textContent = fcN(Math.round(price));
+        pTag.style.display = "block";
+        pTag.style.left = (g.W - g.padR + 2) + "px";
+        pTag.style.top = Math.min(Math.max(y - 8, 0), g.H - 18).toFixed(1) + "px";
+      } else {
+        document.getElementById("fc-tag-price").style.display = "none";
+      }
+    }
+
+    function fcSwitchTf(tf) {
+      if (fcState.tf === tf) return;
+      fcState.tf = tf;
+      const rows = fcSeries(fcState.code, tf).rows;
+      fcState.end = rows.length - 1;
+      fcState.count = Math.min(rows.length || 20, tf === "hour" ? 100 : 90);
+      fcHideCross();
+      fcRenderTabs();
+      fcRender();
+    }
+
+    function fcZoom(dir) {
+      const total = fcSeries(fcState.code, fcState.tf).rows.length;
+      if (!total) return;
+      if (dir === "reset") {
+        fcState.count = Math.min(total, fcState.tf === "hour" ? 100 : 90);
+        fcState.end = total - 1;
+      } else {
+        const factor = dir === "in" ? 0.72 : 1.4;
+        const next = Math.round(fcState.count * factor);
+        fcState.count = Math.max(Math.min(8, total), Math.min(next, total));
+        if (fcState.count >= total) fcState.end = total - 1;
+      }
+      fcHideCross();
+      fcRender();
+    }
+
+    function fcOpen(code) {
+      if (!code) return;
+      const rows = fcSeries(code, "day").rows;
+      fcState.code = code;
+      fcState.tf = "day";
+      fcState.breakDate = (fcFindItem(code) || {}).breakDate || "";
+      fcState.end = Math.max(0, rows.length - 1);
+      fcState.count = Math.min(rows.length || 90, 90);
+      fcUpdateHead();
+      fcRenderTabs();
+      document.getElementById("fc-overlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      fcHideCross();
+      requestAnimationFrame(fcRender);
+    }
+
+    function fcClose() {
+      const ov = document.getElementById("fc-overlay");
+      if (ov) ov.classList.add("hidden");
+      document.body.style.overflow = "";
+      fcHideCross();
+    }
+
+    // 모달 조작
+    document.getElementById("fc-close").addEventListener("click", fcClose);
+    document.getElementById("fc-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "fc-overlay") fcClose();
+      const tab = e.target.closest("[data-fc-tf]");
+      if (tab) { fcSwitchTf(tab.getAttribute("data-fc-tf")); return; }
+      const ma = e.target.closest("[data-fc-ma]");
+      if (ma) { const p = Number(ma.getAttribute("data-fc-ma")); fcState.ma[p] = !fcState.ma[p]; fcRender(); return; }
+      const zm = e.target.closest("[data-fc-zoom]");
+      if (zm) { fcZoom(zm.getAttribute("data-fc-zoom")); return; }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fcClose();
+    });
+    window.addEventListener("resize", () => { if (fcGeo) fcRender(); });
+
+    // 차트 제스처: 좌우 이동 · 핀치 확대 · 커서 읽기
+    (function fcBindPlot() {
+      const plot = document.getElementById("fc-plot");
+      let touch = null;
+      let mouseDrag = null;
+
+      const dist = (e) => {
+        const a = e.touches[0], b = e.touches[1];
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      };
+
+      plot.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          touch = { mode: "tap", x: e.touches[0].clientX, startEnd: fcState.end, moved: false };
+          fcShowCross(e.touches[0].clientX, e.touches[0].clientY);
+        } else if (e.touches.length === 2) {
+          touch = { mode: "pinch", dist: dist(e), count: fcState.count };
+          fcHideCross();
+        }
+        e.preventDefault();
+      }, { passive: false });
+
+      plot.addEventListener("touchmove", (e) => {
+        if (!touch) return;
+        if (touch.mode === "pinch" && e.touches.length === 2) {
+          const d = dist(e);
+          if (touch.dist > 12 && d > 12) {
+            const total = fcSeries(fcState.code, fcState.tf).rows.length;
+            const next = Math.round(touch.count * (touch.dist / d));
+            fcState.count = Math.max(Math.min(8, total), Math.min(next, total));
+            if (fcState.count >= total) fcState.end = total - 1;
+            fcRender();
+          }
+        } else if (e.touches.length === 1) {
+          const dx = e.touches[0].clientX - touch.x;
+          if (!touch.moved && Math.abs(dx) > 7) { touch.moved = true; fcHideCross(); }
+          if (touch.moved) {
+            const g = fcGeo;
+            if (g) {
+              fcState.end = touch.startEnd - Math.round(dx / g.step);
+              fcRender();
+            }
+          } else {
+            fcShowCross(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }
+        e.preventDefault();
+      }, { passive: false });
+
+      plot.addEventListener("touchend", (e) => {
+        if (touch && touch.mode === "tap" && !touch.moved && e.changedTouches && e.changedTouches[0]) {
+          fcShowCross(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        touch = null;
+      });
+
+      plot.addEventListener("mousemove", (e) => {
+        if (mouseDrag) {
+          const g = fcGeo;
+          if (g) {
+            fcState.end = mouseDrag.startEnd - Math.round((e.clientX - mouseDrag.x) / g.step);
+            fcRender();
+          }
+          return;
+        }
+        fcShowCross(e.clientX, e.clientY);
+      });
+      plot.addEventListener("mouseleave", fcHideCross);
+      plot.addEventListener("mousedown", (e) => {
+        mouseDrag = { x: e.clientX, startEnd: fcState.end };
+        e.preventDefault();
+      });
+      window.addEventListener("mouseup", () => { mouseDrag = null; });
+      plot.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        fcZoom(e.deltaY < 0 ? "in" : "out");
+      }, { passive: false });
+    })();
+
+    // 카드의 '전체 차트 ⛶' 버튼 / 차트 더블탭 → 모달
+    let fcLastTap = { code: "", at: 0 };
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-fc-full]");
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        fcOpen(btn.getAttribute("data-fc-full"));
+        return;
+      }
+      const card = e.target.closest(".chart-card[data-fc-src]");
+      if (card && e.target.closest("svg")) {
+        const code = card.getAttribute("data-fc-src");
+        const now = Date.now();
+        if (fcLastTap.code === code && now - fcLastTap.at < 350) {
+          fcLastTap = { code: "", at: 0 };
+          fcOpen(code);
+          return;
+        }
+        fcLastTap = { code, at: now };
+      }
+    }, true);
 
     // 목록 카드에서 클릭 전에 보이는 테마 배지 (테마가 없으면 업종으로 대체)
     function themeChips(it, opt) {
@@ -2235,7 +2893,7 @@
       const mode = state.boFinMode || "quarter";
       const gap = boNum(it.ma20Gap);
       const pull = boNum(it.pullbackPct);
-      const ch = ((state.data && state.data.charts) || {})[it.code];
+      const ch = chartFor(it.code);
       return `
         ${bizBox(it, { hideThemes: true })}
         <div class="item-sub" style="margin:9px 2px 0;line-height:1.5;">${it.breakDate} 20일선 돌파 (${boNum(it.breakDaysAgo)}거래일 전) · 고점 ${won(it.peakPrice)} (${it.peakDate})</div>
@@ -2453,6 +3111,7 @@
       const finBtn = e.target.closest(".bo-expand .toggle-btn[data-fin]");
       if (finBtn) { e.stopPropagation(); applyBoFinMode(finBtn); return; }
       if (e.target.closest("a")) { e.stopPropagation(); return; }
+      if (e.target.closest("[data-fc-full]")) { e.stopPropagation(); return; } // 전체 차트 버튼
       if (e.target.closest("[data-cinfo]")) return; // 캔들 탭 읽기는 문서 핸들러가 처리
       if (e.target.closest(".bo-expand")) { e.stopPropagation(); return; }
       const row = e.target.closest(".bo-row");
@@ -2478,6 +3137,7 @@
     // 기관·외국인 수급 탭: 카드 클릭 → 인라인 일봉 차트 펼치기
     document.getElementById("stocks-list").addEventListener("click", (e) => {
       if (e.target.closest("a")) return; // '수급 상세' 링크는 그대로
+      if (e.target.closest("[data-fc-full]")) return; // '전체 차트' 버튼은 펼침 토글이 아님
       if (e.target.closest("[data-cinfo]")) return; // 캔들 탭(읽기)은 펼침 토글이 아님
       const card = e.target.closest("[data-stock]");
       if (!card) return;
@@ -2495,7 +3155,7 @@
       if (open) return;
       const it = (((state.data || {}).stocks || {}).items || []).find(x => x.code === code);
       if (!it) return;
-      const ch = ((state.data && state.data.charts) || {})[code];
+      const ch = chartFor(code);
       const ex = document.createElement("div");
       ex.className = "stock-expand";
       ex.innerHTML = bizBox(it, { hideThemes: true }) + candleChartCard(ch, it, { inset: true });
@@ -2545,7 +3205,7 @@
 
     fetch("./data.json?t=" + Date.now())
       .then(r => r.ok ? r.json() : DEFAULT_DATA)
-      .then(json => { state.data = json; render(); })
+      .then(json => { state.data = json; fcCache.clear(); render(); })
       .catch(() => render());
   </script>
 </body>

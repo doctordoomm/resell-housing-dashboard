@@ -22,21 +22,18 @@ import update_realestate as re_mod  # noqa: E402
 import stock_meta  # noqa: E402
 import update_stocks as stock_mod  # noqa: E402
 import update_breakout as breakout_mod  # noqa: E402
+import update_full_charts as fullcharts_mod  # noqa: E402
 
 
 def sync_breakout(data):
     try:
         breakout, charts = breakout_mod.collect(quiet=True)
         data["breakout"] = breakout
-        merged = data.get("charts") or {}
-        merged.update(charts or {})
-        data["charts"] = merged
         s = breakout["summary"]
         print(
             f"[ok] breakout synced: total={s['totalCount']} "
             f"(fullInv={s['fullInvCount']}, bothFlow={s['bothFlowCount']}), "
-            f"scanned={s['scannedCount']}, baseDate={breakout['baseDate']}, "
-            f"charts={len(charts or {})}"
+            f"scanned={s['scannedCount']}, baseDate={breakout['baseDate']}"
         )
     except Exception as e:
         print(f"[warn] breakout sync failed, keeping previous: {e}")
@@ -46,33 +43,38 @@ def sync_stocks(data):
     try:
         stocks, charts = stock_mod.collect_stocks(quiet=True)
         data["stocks"] = stocks
-        merged = data.get("charts") or {}
-        merged.update(charts or {})
-        data["charts"] = merged
         s = stocks["summary"]
         print(
             f"[ok] stocks synced: total={s['totalCount']} "
-            f"(org={s['orgCount']}, frgn={s['frgnCount']}, both={s['bothCount']}), "
-            f"charts={len(charts or {})}"
+            f"(org={s['orgCount']}, frgn={s['frgnCount']}, both={s['bothCount']})"
         )
     except Exception as e:
         print(f"[warn] stocks sync failed, keeping previous: {e}")
 
 
-def prune_charts(data):
-    """차트는 두 탭에 실제로 남은 종목만 보관한다(당일 탈락 종목 누적 방지)."""
-    charts = data.get("charts") or {}
+def prune_full_charts(data):
+    """전체 차트(chartsFull)는 두 탭에 실제로 남은 종목만 보관한다."""
+    full = data.get("chartsFull") or {}
     keep = set()
     for key in ("breakout", "stocks"):
         for it in ((data.get(key) or {}).get("items") or []):
             code = it.get("code")
             if code:
                 keep.add(code)
-    pruned = {k: v for k, v in charts.items() if k in keep}
-    data["charts"] = pruned
-    if len(pruned) != len(charts):
-        print(f"[info] charts pruned: {len(charts)} → {len(pruned)}")
+    pruned = {k: v for k, v in full.items() if k in keep}
+    data["chartsFull"] = pruned
+    if len(pruned) != len(full):
+        print(f"[info] chartsFull pruned: {len(full)} → {len(pruned)}")
     return pruned
+
+
+def sync_full_charts(data):
+    try:
+        full = fullcharts_mod.collect_full(data, quiet=True)
+        print(f"[ok] chartsFull synced: {len(full)}종목 "
+              f"({sum(len(v) for v in full.values())}개 시계열)")
+    except Exception as e:
+        print(f"[warn] chartsFull sync failed, keeping previous: {e}")
 
 
 def sync_realestate(data, re_json_path):
@@ -189,6 +191,7 @@ def main():
     ap.add_argument("--skip-housing", action="store_true")
     ap.add_argument("--skip-stocks", action="store_true")
     ap.add_argument("--skip-breakout", action="store_true")
+    ap.add_argument("--skip-full-charts", action="store_true")
     args = ap.parse_args()
 
     if not args.skip_housing:
@@ -201,7 +204,10 @@ def main():
         sync_stocks(data)
     if not args.skip_breakout:
         sync_breakout(data)
-    prune_charts(data)
+    prune_full_charts(data)
+    if not args.skip_full_charts:
+        sync_full_charts(data)
+    data.pop("charts", None)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
     stock_meta.dump_data(data, DATA_PATH)
