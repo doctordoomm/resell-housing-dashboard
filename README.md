@@ -7,7 +7,8 @@ GitHub Pages로 정적 호스팅하고, GitHub Actions로 데이터를 자동 �
 
 | 탭 | 데이터 | 갱신 방식 |
 | --- | --- | --- |
-| 🔥 쿠팡 반품·리셀 | `data.json` → `resell` | 수동/피클이 갱신 (Actions 러너에서는 쿠팡이 403 Access Denied — 2026-11-30 확인) |
+| 📈 기관·외국인 수급 | `data.json` → `stocks` | `scripts/update_stocks.py` (네이버 증권 공개 API, 기관·외국인 5일 연속 순매수) |
+| 🔄 역배열 20일선 돌파·조정 | `data.json` → `breakout` | `scripts/update_breakout.py` (KOSPI·KOSDAQ 일반주식 전 종목 스캔, 종목별 매출·영업이익 + 외인·기관 수급 그래프 포함) |
 | 🏢 청약 (경기 무주택) | `data.json` → `housing` | 매일 09:00·17:00 KST, `scripts/update_housing.py` (청약홈 공개 웹 파싱 + 공고문 접수자격 필터) |
 | 🏠 부동산 급매·저가 | `data.json` → `realEstate` | 한국 IP 환경에서만 `scripts/update_realestate.py` 실행 |
 
@@ -21,6 +22,16 @@ scripts/update_realestate.py   네이버 부동산 매매 매물 중 급매 + �
 .github/workflows/update.yml   매일 09:00·17:00 KST 청약 갱신 + 커밋/푸시 (UTC cron '0 0,8 * * *'), 쿠팡 접근 테스트 job 포함
 .github/workflows/update_realestate.yml  수동 실행 전용(자동 크론 주석 처리)
 ```
+
+## 역배열 20일선 돌파·조정 탭
+
+- `scripts/update_breakout.py`가 KOSPI·KOSDAQ **일반주식 전 종목**(ETF·ETN·스팩·우선주 제외, 약 2,600종목)의 일봉을 받아 아래 조건을 모두 만족하는 종목을 찾습니다.
+  1. 돌파 직전 **20일선 < 60일선**(역배열), 60일선 < 120일선이면 `완전역배열`로 표기
+  2. 최근 15거래일 안에 **20일선 상향 돌파 + 양봉**, 등락률 **+5% 이상**, 몸통이 캔들 전체의 **40% 이상**, 거래량이 직전 20일 평균의 **2배 이상**
+  3. 돌파 이후 고점 대비 **1~15% 조정** 중이고 현재가가 20일선 **-4% 이내**(추세 유지)
+  4. 20일 평균 거래대금 **2억원 이상**
+- 종목을 누르면 아래에 **매출·영업이익 추세**(연간/분기 전환)와 **외국인·기관 일별 순매수**(최근 20거래일) 그래프가 그려집니다.
+- 임계값은 `scripts/update_breakout.py`의 `CRITERIA`와 `CRITERIA_TEXT`에 있고, 화면의 `포착 기준 보기`에도 같은 문구가 나옵니다.
 
 ## 부동산 탭: 급매 + 시세 대비 저가 호가
 
