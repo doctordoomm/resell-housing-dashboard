@@ -12,6 +12,7 @@
 
 import concurrent.futures
 import json
+import math
 import os
 import re
 import sys
@@ -39,6 +40,22 @@ CRITERIA = {
     "ma20SupportRatio": 0.96,        # 현재가 >= 20일선 × 0.96
     "minTurnoverEok": 2.0,           # 20일 평균 거래대금 2억원 이상
 }
+# 테마 자금 유입(🔥) 판정 기준 — 전 종목 일봉 거래대금으로만 계산한다(추가 호출 없음).
+FLOW = {
+    "windowDays": 5,        # 최근 5거래일 평균 거래대금
+    "baseDays": 20,         # 직전 20거래일 평균 거래대금과 비교
+    "minMembers": 5,        # 테마 구성 종목이 5개 미만이면 노이즈로 제외
+    "surgeRatio": 2.0,      # 개별 종목 '돈 몰림': 최근 5일 평균 / 직전 20일 평균 ≥ 2.0배
+    "minSurgeStocks": 3,    # 테마 내 급증 종목 최소 3개
+    "minBreadth": 0.30,     # 테마 구성 종목 중 급증 종목 비율 30% 이상
+    "minTurnoverRatio": 1.5,  # 테마 전체 평균 거래대금 1.5배 이상
+    "maxThemes": 12,        # 상위 12개 테마만 노출
+}
+FLOW_TEXT = (
+    "🔥 테마 자금 유입 = 네이버 증권 일봉의 (종가 × 거래량)으로 테마 구성 종목의 "
+    "최근 5거래일 평균 거래대금이 직전 20거래일 평균 대비 2배 이상 늘어난 종목(급증 종목)을 세고, "
+    "테마 전체 평균 거래대금 배수 1.5배 이상 · 급증 종목 3개 이상 · 급증 종목 비율 30% 이상인 테마를 포착"
+)
 CRITERIA_TEXT = (
     "① 돌파 직전 20일선 < 60일선(역배열) · 60일선 < 120일선이면 '완전역배열' "
     "② 최근 15거래일 내 20일선 상향 돌파 + 양봉, 등락률 +5% 이상, 몸통 40% 이상, "
@@ -223,6 +240,8 @@ def analyze(st, rows):
         "pullbackPct": round(pull, 2),
         "pullbackDays": (n - 1) - peak_idx,
         "turnoverEok": round(turnover / 1e8, 1),
+        "stock5d": round((c[-1] / c[-6] - 1) * 100, 2) if len(c) >= 6 and c[-6] else 0.0,
+        "sinceBreak": round((cur / c[i] - 1) * 100, 2) if c[i] else 0.0,
         "url": f"https://stock.naver.com/domestic/stock/{st['code']}/total",
         "lastDate": dates[-1],
     }
@@ -305,6 +324,185 @@ def fetch_finance(code):
     return out
 
 
+def flow_stat(rows, end, intraday_cut):
+    """테마 자금 유입 판정용 종목별 거래대금 지표(호출 추가 없음, 받은 일봉만 사용).
+
+    turnover5    : 최근 5거래일 평균 거래대금(억원)
+    turnoverBase : 직전 20거래일 평균 거래대금(억원)
+    ratio        : turnover5 / turnoverBase
+    chg5         : 최근 5거래일 등락률(%)
+    """
+    rows = [r for r in rows if r.get("closePrice") and r.get("localDate")]
+    if intraday_cut and rows and rows[-1].get("localDate") == end:
+        rows = rows[:-1]           # 장중 미완성 봉은 거래대금이 작아 배수를 왜곡시킨다
+    if len(rows) < 30:
+        return None
+    c = [float(r["closePrice"]) for r in rows]
+    tr = [c[k] * float(rows[k].get("accumulatedTradingVolume") or 0) for k in range(len(rows))]
+    recent = tr[-FLOW["windowDays"]:]
+    base = tr[-(FLOW["windowDays"] + FLOW["baseDays"]):-FLOW["windowDays"]]
+    if len(base) < FLOW["baseDays"]:
+        return None
+    t5 = sum(recent) / len(recent)
+    tb = sum(base) / len(base)
+    if tb <= 0 or t5 <= 0:
+        return None
+    return {
+        "turnover5": t5 / 1e8,
+        "turnoverBase": tb / 1e8,
+        "ratio": t5 / tb,
+        "chg5": (c[-1] / c[-6] - 1) * 100 if len(c) >= 6 and c[-6] else 0.0,
+    }
+
+
+def fetch_index_series(start, end):
+    """KOSPI·KOSDAQ 지수 일봉(종가) — 지수 대비 상대강도 계산용."""
+    out = {}
+    for mkt in ("KOSPI", "KOSDAQ"):
+        try:
+            rows = fetch_json(
+                f"https://m.stock.naver.com/api/chart/domestic/index/{mkt}/day"
+                f"?startDateTime={start}&endDateTime={end}"
+            )
+        except Exception:
+            rows = []
+        if not isinstance(rows, list):
+            rows = []
+        out[mkt] = [{"d": str(r.get("localDate")), "c": float(r.get("closePrice") or 0)}
+                    for r in rows if r.get("localDate") and r.get("closePrice")]
+    return out
+
+
+def index_close_on(series, date8):
+    for row in reversed(series or []):
+        if row["d"] <= date8:
+            return row["c"]
+    return None
+
+
+def add_relative_strength(items, indices):
+    """종목 최근 5일·돌파 이후 수익률을 속한 시장 지수와 비교해 초과수익(%p)을 저장.
+
+    isMarketBeat: 최근 5거래일 초과수익 +3%p 이상이면서 돌파 이후에도 지수보다 앞선 종목
+    """
+    idx5 = {}
+    for mkt, series in indices.items():
+        idx5[mkt] = round((series[-1]["c"] / series[-6]["c"] - 1) * 100, 2) \
+            if len(series) >= 6 and series[-6]["c"] else None
+    beat = 0
+    for it in items:
+        series = indices.get(it.get("market")) or []
+        sidx5 = idx5.get(it.get("market"))
+        s5 = it.get("stock5d") or 0.0
+        if sidx5 is None:
+            continue
+        rs5 = s5 - sidx5
+        bclose = index_close_on(series, (it.get("breakDate") or "").replace("-", ""))
+        ibreak = round((series[-1]["c"] / bclose - 1) * 100, 2) if bclose else None
+        rs_break = round(it.get("sinceBreak", 0.0) - ibreak, 2) if ibreak is not None else None
+        it["index5d"] = sidx5
+        it["rs5d"] = round(rs5, 2)
+        it["indexSinceBreak"] = ibreak
+        it["rsSinceBreak"] = rs_break
+        strong_trend = rs_break is None or rs_break >= 0
+        it["isMarketBeat"] = bool(rs5 >= 3.0 and strong_trend)
+        it["beatStrong"] = bool(rs5 >= 5.0 and strong_trend)
+        if it["isMarketBeat"]:
+            beat += 1
+            it["beatLabel"] = "역행 강세" if (s5 > 0 and sidx5 < 0) else "지수 대비 강세"
+    return beat
+
+
+def theme_flow(stats, theme_map, items, base_date):
+    """테마별 거래대금 급증(자금 유입) 판정 → 핫 테마 목록 + 종목별 표시 정보."""
+    names = {code: st["name"] for code, st in stats.items()}
+    agg = {}
+    for code, st in stats.items():
+        for name in (theme_map.get(code) or []):
+            a = agg.get(name)
+            if a is None:
+                a = agg[name] = {"members": 0, "surging": 0, "t5": 0.0, "tb": 0.0,
+                                 "chg": [], "stocks": []}
+            a["members"] += 1
+            a["t5"] += st["turnover5"]
+            a["tb"] += st["turnoverBase"]
+            a["chg"].append(st["chg5"])
+            if st["ratio"] >= FLOW["surgeRatio"]:
+                a["surging"] += 1
+            a["stocks"].append((code, st["ratio"], st["chg5"]))
+
+    # 테마 안에서 이 탭에 포착된(돌파 후 조정) 종목과 그 수급 — 테마맵 전체 기준
+    theme_items = {}
+    for it in items:
+        for name in (theme_map.get(it["code"]) or []):
+            theme_items.setdefault(name, []).append(it)
+
+    hot = []
+    for name, a in agg.items():
+        if a["members"] < FLOW["minMembers"] or not a["tb"]:
+            continue
+        ratio = a["t5"] / a["tb"]
+        breadth = a["surging"] / a["members"]
+        if ratio < FLOW["minTurnoverRatio"]:
+            continue
+        if a["surging"] < FLOW["minSurgeStocks"] or breadth < FLOW["minBreadth"]:
+            continue
+        picked = theme_items.get(name, [])
+        flow_eok = sum((it.get("supplySummary") or {}).get("frgn5", 0)
+                       + (it.get("supplySummary") or {}).get("org5", 0) for it in picked)
+        chg5 = sum(a["chg"]) / len(a["chg"])
+        # 단일 종목 급등이 테마 순위를 독차지하지 않도록 배수는 log로 눌러 반영한다
+        score = (1 + math.log2(max(ratio, 1.0))) * (0.5 + breadth) \
+            + 0.15 * len(picked) + max(0.0, chg5) * 0.02
+        top = sorted(a["stocks"], key=lambda x: -x[1])[:3]
+        hot.append({
+            "name": name,
+            "short": name if len(name) <= 14 else name[:13].rstrip() + "…",
+            "members": a["members"],
+            "surging": a["surging"],
+            "breadth": round(breadth * 100),
+            "turnoverRatio": round(ratio, 2),
+            "turnover5Eok": round(a["t5"], 0),
+            "avgChg5": round(chg5, 2),
+            "breakouts": len(picked),
+            "breakoutNames": [it["name"] for it in picked][:4],
+            "supply5Eok": round(flow_eok, 1),
+            "score": round(score, 2),
+            "topStocks": [{"name": names.get(c, c), "code": c,
+                           "ratio": round(r, 2), "chg5": round(g, 2)} for c, r, g in top],
+        })
+    hot.sort(key=lambda x: -x["score"])
+    hot = hot[:FLOW["maxThemes"]]
+    # 상위 테마 안에서조차 순위 경쟁 → 종목은 자기 테마 순위를 안다
+    for rank, t in enumerate(hot, 1):
+        t["rank"] = rank
+
+    by_name = {t["name"]: t for t in hot}
+    for it in items:
+        hits = [by_name[name] for name in (theme_map.get(it["code"]) or []) if name in by_name]
+        hits.sort(key=lambda t: t["rank"])          # 가장 강한(순위 높은) 핫 테마를 배지로
+        if not hits:
+            continue
+        it["hotThemes"] = [{
+            "name": t["short"], "full": t["name"], "rank": t["rank"],
+            "turnoverRatio": t["turnoverRatio"], "breadth": t["breadth"],
+            "surging": t["surging"], "members": t["members"],
+            "avgChg5": t["avgChg5"], "breakouts": t["breakouts"],
+            "supply5Eok": t["supply5Eok"], "turnover5Eok": t["turnover5Eok"],
+        } for t in hits[:2]]
+
+    return {
+        "updatedAt": None,
+        "baseDate": base_date,
+        "windowDays": FLOW["windowDays"],
+        "baseDays": FLOW["baseDays"],
+        "surgeRatio": FLOW["surgeRatio"],
+        "ruleText": FLOW_TEXT,
+        "coverage": len(stats),
+        "themes": hot,
+    }
+
+
 def flow_badge(sup):
     if not sup:
         return ("-", "수급 정보 없음", "gray", 0)
@@ -318,17 +516,25 @@ def flow_badge(sup):
     return ("", "수급 중립·이탈", "gray", 0)
 
 
-def inspect(st, start, end, theme_map=None):
+def inspect(st, start, end, theme_map=None, end_day=None, intraday_cut=False):
     try:
         rows = fetch_chart(st["code"], start, end)
     except Exception:
         return None
+    stat = None
+    try:
+        stat = flow_stat(rows, end_day or end, intraday_cut)
+    except Exception:
+        stat = None
+    if stat is not None:
+        stat["name"] = st["name"]
+        stat["code"] = st["code"]
     try:
         item = analyze(st, rows)
     except Exception:
-        return None
+        item = None
     if not item:
-        return None
+        return {"item": None, "chart": None, "stat": stat}
     chart = item.pop("_chart", None)
     series, sup = fetch_supply(st["code"])
     fin = fetch_finance(st["code"])
@@ -348,7 +554,7 @@ def inspect(st, start, end, theme_map=None):
         + (1.5 if item["invType"] == "완전역배열" else 0) \
         + (1.0 if 0 <= item["ma20Gap"] <= 8 else 0)
     item["score"] = round(score, 2)
-    return item, chart
+    return {"item": item, "chart": chart, "stat": stat}
 
 
 def collect(quiet=False):
@@ -361,26 +567,40 @@ def collect(quiet=False):
         print(f"[info] 일반주식 {len(stocks)}종목 스캔 시작 ({start}~{end})")
 
     theme_map = stock_meta.load_theme_map(verbose=not quiet)
+    intraday_clock = (now.hour, now.minute) < (15, 35)
     items = []
     charts = {}
+    stats = {}
     errors = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-        for res in ex.map(lambda s: inspect(s, start, end, theme_map), stocks):
+        for res in ex.map(lambda s: inspect(s, start, end, theme_map, end, intraday_clock), stocks):
             if res is None:
                 errors += 1
                 continue
-            item, chart = res
+            if res["stat"]:
+                stats[res["stat"]["code"]] = res["stat"]
+            item = res["item"]
+            if not item:
+                continue
             items.append(item)
-            if chart:
-                charts[item["code"]] = chart
+            if res["chart"]:
+                charts[item["code"]] = res["chart"]
 
     items.sort(key=lambda x: (-x["flowWeight"], 0 if x["invType"] == "완전역배열" else 1,
                               -x["score"]))
 
     latest = max((i["breakDate"] for i in items), default="")
     last_raw = max((i["lastDate"] for i in items), default=end)
-    intraday = last_raw == end and (now.hour, now.minute) < (15, 35)
+    intraday = last_raw == end and intraday_clock
     base_date = f"{last_raw[:4]}-{last_raw[4:6]}-{last_raw[6:]}"
+
+    tf = theme_flow(stats, theme_map, items, base_date)
+    tf["updatedAt"] = now.strftime("%Y-%m-%d %H:%M")
+    hot_names = {t["name"] for t in tf["themes"]}
+    hot_item_count = sum(1 for i in items if i.get("hotThemes"))
+
+    indices = fetch_index_series((now - timedelta(days=120)).strftime("%Y%m%d"), end)
+    beat_count = add_relative_strength(items, indices)
 
     summary = {
         "totalCount": len(items),
@@ -392,13 +612,19 @@ def collect(quiet=False):
         "scannedCount": len(stocks),
         "latestBreakDate": latest,
         "intraday": intraday,
+        "hotThemeCount": len(hot_names),
+        "hotThemeStockCount": hot_item_count,
+        "marketBeatCount": beat_count,
+        "index5d": {mkt: (round((s[-1]["c"] / s[-6]["c"] - 1) * 100, 2)
+                          if len(s) >= 6 and s[-6]["c"] else None) for mkt, s in indices.items()},
     }
     payload = {
         "updatedAt": now.strftime("%Y-%m-%d %H:%M"),
         "baseDate": base_date,
         "intraday": intraday,
-        "criteria": {"text": CRITERIA_TEXT, **CRITERIA},
+        "criteria": {"text": CRITERIA_TEXT, "flow": FLOW_TEXT, **CRITERIA},
         "summary": summary,
+        "themeFlow": tf,
         "items": items,
         "log": log,
     }
@@ -419,6 +645,11 @@ def main():
     s = data_out["summary"]
     print(f"[ok] breakout updated: {s['totalCount']}종목 / 스캔 {s['scannedCount']}종목 "
           f"(완전역배열 {s['fullInvCount']}, 쌍끌이 {s['bothFlowCount']}), 기준일 {data_out['baseDate']}")
+    idx5 = s.get("index5d") or {}
+    print(f"[ok] 지수 대비 강세 {s['marketBeatCount']}종목 · "
+          + " ".join(f"{m} 5일 {v:+.2f}%" for m, v in idx5.items() if v is not None))
+    print(f"[ok] 테마 자금 유입 {s['hotThemeCount']}개 테마 / 해당 종목 {s['hotThemeStockCount']}개: "
+          + ", ".join(f"{t['name']}(×{t['turnoverRatio']})" for t in data_out["themeFlow"]["themes"][:6]))
 
 
 if __name__ == "__main__":

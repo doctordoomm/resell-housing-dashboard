@@ -228,6 +228,160 @@
       color: var(--primary);
     }
 
+    .chip.active::before { content: "✓ "; font-size: 10.5px; }
+    .chip[data-filter="all"].active::before { content: ""; }
+
+    /* 필터 다중 선택 — 테마 자금 유입 / 지수 대비 강세 */
+    .chip.chip-hot.active { border-color: #ff2d55; background: #ffe9ee; color: #d61f45; }
+    .chip.chip-beat.active { border-color: #2563eb; background: #e8f1ff; color: #1d4ed8; }
+
+    .bo-filter-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: -2px 0 10px 2px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .bo-filter-note[hidden] { display: none; }
+    .bo-filter-count { font-weight: 800; color: #d61f45; }
+    .bo-filter-hint { color: var(--text-muted); }
+    .bo-filter-reset {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .bo-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+
+    .bo-quick span {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: #fff7ed;
+      color: #b45309;
+      border: 1px solid #fed7aa;
+      white-space: nowrap;
+    }
+
+    .bo-quick span.beat { background: #eef6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .bo-quick span.gray { background: #f8f9fb; color: var(--text-sub); border-color: var(--border); }
+
+    /* 테마 자금 유입 패널 */
+    .tflow-box {
+      background: linear-gradient(180deg, #fff8f3 0%, #ffffff 70%);
+      border: 1px solid #ffd9c2;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .tflow-box summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #c2410c;
+      line-height: 1.4;
+    }
+
+    .tflow-rule { margin: 8px 0 0; font-size: 11px; line-height: 1.55; color: var(--text-muted); }
+    .tflow-list { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+
+    .tflow-row {
+      background: #ffffff;
+      border: 1px solid #f3e3d8;
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .tflow-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; min-width: 0; }
+
+    .tflow-rank {
+      flex: 0 0 auto;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 6px;
+      background: #ffede3;
+      color: #c2410c;
+      font-size: 10.5px;
+      line-height: 17px;
+      text-align: center;
+    }
+
+    .tflow-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tflow-mul { flex: 0 0 auto; color: #d61f45; font-weight: 800; font-size: 11.5px; }
+    .tflow-meta { font-size: 11px; color: var(--text-sub); margin-top: 3px; line-height: 1.5; }
+    .tflow-stocks { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.5; }
+
+    /* 카드 첫 화면 배지 — 테마 자금 유입 / 지수 대비 강세 */
+    .bo-flags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+    .tflow-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff7a18 0%, #ff2d55 100%);
+      box-shadow: 0 2px 6px rgba(255, 45, 85, 0.22);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .beat-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #eef6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .beat-badge.strong { background: #e0edff; color: #0b3fc7; border-color: #93c5fd; }
+
+    .bo-rs-box {
+      background: #f7faff;
+      border: 1px solid #dbeafe;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin: 9px 0 8px;
+    }
+
+    .bo-rs-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      padding: 3px 0;
+      line-height: 1.45;
+    }
+
+    .bo-rs-row b { font-weight: 800; }
+
     /* Cards */
     .card-list {
       display: flex;
@@ -611,6 +765,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       vertical-align: middle;
+    }
+
+    .theme-chip.hot {
+      background: linear-gradient(135deg, #fff0e6 0%, #ffe3ea 100%);
+      color: #c81e4a;
+      box-shadow: inset 0 0 0 1px #ffc9d6;
     }
 
     .bo-row-top {
@@ -1143,12 +1303,23 @@
         <details class="crit-box" id="bo-criteria-box">
           <summary>포착 기준 보기</summary>
           <p id="bo-criteria-text"></p>
+          <p id="bo-flow-text" style="color:#c2410c;font-size:11.5px;"></p>
           <p id="bo-scan-note" style="color:var(--text-muted);font-size:11.5px;"></p>
+        </details>
+
+        <div class="bo-quick" id="bo-quick"></div>
+
+        <details class="tflow-box" id="bo-tflow-box">
+          <summary id="bo-tflow-summary">🔥 테마 자금 유입</summary>
+          <p class="tflow-rule" id="bo-tflow-rule"></p>
+          <div class="tflow-list" id="bo-tflow-list"></div>
         </details>
 
         <div class="filter-row">
           <div class="chips" id="bo-filters">
             <button class="chip active" data-filter="all">전체</button>
+            <button class="chip chip-hot" data-filter="hot">🔥 테마 자금 유입</button>
+            <button class="chip chip-beat" data-filter="beat">💪 지수 대비 강세</button>
             <button class="chip" data-filter="both">🔥 외인+기관</button>
             <button class="chip" data-filter="frgn">🌍 외국인</button>
             <button class="chip" data-filter="org">🏦 기관</button>
@@ -1157,6 +1328,7 @@
             <button class="chip" data-filter="KOSDAQ">KOSDAQ</button>
           </div>
         </div>
+        <div class="bo-filter-note" id="bo-filter-note" hidden></div>
 
         <div class="section-head" style="margin-top:2px;">
           <div class="section-title">🔄 돌파 후 눌림목 종목</div>
@@ -1918,7 +2090,7 @@
       showAllSectors: false,
       housingFilter: "all",
       reFilter: "all",
-      boFilter: "all",
+      boFilters: [],
       boSelected: "",
       boFinMode: "quarter"
     };
@@ -3586,8 +3758,11 @@
         if (fallback) out.push(fallback);
       }
       if (!out.length) return "";
+      const hotList = it.hotThemes || [];
+      const isHot = (t) => hotList.some(h =>
+        h.full === t || h.name === t || (h.full && t && h.full.indexOf(String(t).replace("…", "")) === 0));
       return '<span class="bo-themes"><span class="theme-kicker">🎯</span>' +
-        out.map(t => `<span class="theme-chip" title="${escHtml(t)}">${escHtml(t)}</span>`).join("") + "</span>";
+        out.map(t => `<span class="theme-chip${isHot(t) ? ' hot' : ''}" title="${escHtml(t)}${isHot(t) ? ' · 테마 자금 유입' : ''}">${escHtml(t)}</span>`).join("") + "</span>";
     }
 
     // 업종·테마·기업개요
@@ -3655,17 +3830,156 @@
       `;
     }
 
+    // ------------------------------------------------ 역배열 돌파 탭: 다중 필터
+    // 같은 축(묶음) 안에서는 OR, 서로 다른 축끼리는 AND
+    const BO_AXES = {
+      signal: ["hot", "beat"],
+      flow: ["both", "frgn", "org"],
+      inv: ["full"],
+      market: ["KOSPI", "KOSDAQ"]
+    };
+
+    const BO_FILTER_NAMES = {
+      hot: "🔥 테마 자금 유입", beat: "💪 지수 대비 강세", both: "🔥 외인+기관",
+      frgn: "🌍 외국인", org: "🏦 기관", full: "📉 완전역배열",
+      KOSPI: "KOSPI", KOSDAQ: "KOSDAQ"
+    };
+
+    function boMatch(it, key) {
+      const sup = it.supplySummary || {};
+      switch (key) {
+        case "hot": return !!(it.hotThemes && it.hotThemes.length);
+        case "beat": return !!it.isMarketBeat;
+        case "both": return it.flowWeight === 2;
+        case "frgn": return boNum(sup.frgn5) > 0;
+        case "org": return boNum(sup.org5) > 0;
+        case "full": return it.invType === "완전역배열";
+        case "KOSPI":
+        case "KOSDAQ": return it.market === key;
+        default: return true;
+      }
+    }
+
+    function boPct(v, digits) {
+      const n = boNum(v);
+      return (n >= 0 ? "+" : "") + n.toFixed(digits === undefined ? 2 : digits) + "%";
+    }
+
+    // 인라인 상세 — 테마 자금 유입 근거
+    function boThemeFlowHTML(it) {
+      const list = it.hotThemes || [];
+      if (!list.length) return "";
+      return `<div class="bo-rs-box" style="background:linear-gradient(180deg,#fff8f3 0%,#ffffff 80%);border-color:#ffd9c2;">
+        <div class="bo-rs-row" style="font-weight:800;color:#c2410c;"><span>🔥 테마 자금 유입 근거</span><span>최근 ${boNum((((state.data || {}).breakout || {}).themeFlow || {}).windowDays || 5)}일 거래대금</span></div>
+        ${list.map(t => `
+          <div class="bo-rs-row" style="align-items:flex-start;">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(t.full)}</span>
+            <b style="white-space:nowrap;">×${boNum(t.turnoverRatio).toFixed(2)}</b>
+          </div>
+          <div class="bo-rs-row" style="color:var(--text-sub);font-size:11px;padding-top:0;">
+            <span>급증 ${boNum(t.surging)}/${boNum(t.members)}종목(${boNum(t.breadth)}%) · 평균 ${boPct(t.avgChg5, 1)}</span>
+            <span>포착 ${boNum(t.breakouts)}종목${boNum(t.supply5Eok) ? " · 수급 " + boSignedEok(boNum(t.supply5Eok)) : ""}</span>
+          </div>`).join("")}
+      </div>`;
+    }
+
+    // 인라인 상세 — 지수 대비 상대강도
+    function boRelStrengthHTML(it) {
+      if (it.rs5d === undefined || it.rs5d === null) return "";
+      const rs = boNum(it.rs5d);
+      const rsB = it.rsSinceBreak === null || it.rsSinceBreak === undefined ? null : boNum(it.rsSinceBreak);
+      const tone = rs >= 0 ? "color:var(--red);" : "color:var(--primary);";
+      return `<div class="bo-rs-box">
+        <div class="bo-rs-row" style="font-weight:800;color:#1d4ed8;"><span>💪 ${escHtml(it.market)} 지수 대비 상대강도</span><span>${it.beatLabel && it.isMarketBeat ? escHtml(it.beatLabel) : ""}</span></div>
+        <div class="bo-rs-row"><span>최근 5거래일 종목</span><b style="${tone}">${boPct(it.stock5d)}</b></div>
+        <div class="bo-rs-row"><span>${escHtml(it.market)} 지수 5거래일</span><b>${boPct(it.index5d)}</b></div>
+        <div class="bo-rs-row"><span>초과수익 (상대강도)</span><b style="${tone}">${rs >= 0 ? "+" : ""}${rs.toFixed(2)}%p</b></div>
+        <div class="bo-rs-row"><span>돌파 이후 종목 (${escHtml(it.breakDate || "")})</span><b style="${boNum(it.sinceBreak) >= 0 ? 'color:var(--red);' : 'color:var(--primary);'}">${boPct(it.sinceBreak)}</b></div>
+        <div class="bo-rs-row"><span>돌파 이후 ${escHtml(it.market)} 지수</span><b>${it.indexSinceBreak === null || it.indexSinceBreak === undefined ? '-' : boPct(it.indexSinceBreak)}</b></div>
+        <div class="bo-rs-row"><span>돌파 이후 초과수익</span><b style="${(rsB === null || rsB >= 0) ? 'color:var(--red);' : 'color:var(--primary);'}">${rsB === null ? '-' : (rsB >= 0 ? "+" : "") + rsB.toFixed(2) + "%p"}</b></div>
+      </div>`;
+    }
+
     function boFiltered(items) {
-      const f = state.boFilter;
-      return items.filter(it => {
-        const sup = it.supplySummary || {};
-        if (f === "both") return it.flowWeight === 2;
-        if (f === "frgn") return boNum(sup.frgn5) > 0;
-        if (f === "org") return boNum(sup.org5) > 0;
-        if (f === "full") return it.invType === "완전역배열";
-        if (f === "KOSPI" || f === "KOSDAQ") return it.market === f;
-        return true;
+      const sel = state.boFilters || [];
+      if (!sel.length) return items;
+      const active = {};
+      Object.keys(BO_AXES).forEach(ax => {
+        const picked = BO_AXES[ax].filter(k => sel.indexOf(k) !== -1);
+        if (picked.length) active[ax] = picked;
       });
+      const axes = Object.keys(active);
+      if (!axes.length) return items;
+      return items.filter(it => axes.every(ax => active[ax].some(k => boMatch(it, k))));
+    }
+
+    function syncBoChips() {
+      const sel = state.boFilters || [];
+      document.querySelectorAll("#bo-filters .chip").forEach(c => {
+        const k = c.getAttribute("data-filter");
+        c.classList.toggle("active", k === "all" ? sel.length === 0 : sel.indexOf(k) !== -1);
+      });
+      const note = document.getElementById("bo-filter-note");
+      if (!note) return;
+      if (!sel.length) {
+        note.hidden = true;
+        note.innerHTML = "";
+        return;
+      }
+      note.hidden = false;
+      note.innerHTML =
+        '<span class="bo-filter-count">필터 ' + sel.length + '개 적용</span>' +
+        '<span class="bo-filter-hint">같은 묶음(시장·수급·신호)은 OR · 다른 묶음끼리는 AND</span>' +
+        '<button type="button" class="bo-filter-reset" id="bo-filter-reset">초기화</button>';
+    }
+
+    function renderThemeFlow(bo) {
+      const tf = (bo && bo.themeFlow) || {};
+      const themes = tf.themes || [];
+      const items = (bo && bo.items) || [];
+      const sumEl = document.getElementById("bo-tflow-summary");
+      const ruleEl = document.getElementById("bo-tflow-rule");
+      const listEl = document.getElementById("bo-tflow-list");
+      if (!sumEl || !listEl) return;
+      const hotStocks = items.filter(it => (it.hotThemes || []).length).length;
+      sumEl.textContent = themes.length
+        ? "🔥 테마 자금 유입 상위 " + themes.length + "개 테마 · 해당 포착 종목 " + hotStocks + "개"
+        : "🔥 테마 자금 유입 테마 없음 (오늘은 테마 단위 거래대금 급증이 없어요)";
+      if (ruleEl) ruleEl.textContent = tf.ruleText || "";
+      listEl.innerHTML = themes.map(t => {
+        const chg = boNum(t.avgChg5);
+        const supply = boNum(t.supply5Eok);
+        const tops = (t.topStocks || []).map(s =>
+          escHtml(s.name) + " ×" + boNum(s.ratio).toFixed(1) +
+          (boNum(s.chg5) ? "(" + (boNum(s.chg5) >= 0 ? "+" : "") + boNum(s.chg5).toFixed(0) + "%)" : "")
+        ).join(" · ");
+        return `<div class="tflow-row">
+          <div class="tflow-head">
+            <span class="tflow-rank">${boNum(t.rank)}</span>
+            <span class="tflow-name" title="${escHtml(t.name)}">${escHtml(t.name)}</span>
+            <span class="tflow-mul">거래대금 ×${boNum(t.turnoverRatio).toFixed(2)}</span>
+          </div>
+          <div class="tflow-meta">급증 ${boNum(t.surging)}/${boNum(t.members)}종목(${boNum(t.breadth)}%) · 5일 평균 ${chg >= 0 ? "+" : ""}${chg.toFixed(1)}% · 포착 ${boNum(t.breakouts)}종목${supply ? " · 수급 " + boSignedEok(supply) : ""}</div>
+          ${tops ? `<div class="tflow-stocks">급증 상위: ${tops}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    function boQuickStats(bo) {
+      const el = document.getElementById("bo-quick");
+      if (!el) return;
+      const s = (bo && bo.summary) || {};
+      const idx = s.index5d || {};
+      const parts = [];
+      if (s.hotThemeCount) parts.push(`<span>🔥 테마 자금 유입 ${boNum(s.hotThemeCount)}개 테마</span>`);
+      if (s.marketBeatCount !== undefined)
+        parts.push(`<span class="beat">💪 지수 대비 강세 ${boNum(s.marketBeatCount)}종목</span>`);
+      const idxTxt = Object.keys(idx)
+        .filter(k => idx[k] !== null && idx[k] !== undefined)
+        .map(k => k + " 5일 " + (boNum(idx[k]) >= 0 ? "+" : "") + boNum(idx[k]).toFixed(2) + "%")
+        .join(" · ");
+      if (idxTxt) parts.push(`<span class="gray">📈 ${idxTxt}</span>`);
+      el.innerHTML = parts.join("");
     }
 
     function boDetailHTML(it) {
@@ -3679,6 +3993,8 @@
       return `
         ${bizBox(it, { hideThemes: true })}
         <div class="item-sub" style="margin:9px 2px 0;line-height:1.5;">${it.breakDate} 20일선 돌파 (${boNum(it.breakDaysAgo)}거래일 전) · 고점 ${won(it.peakPrice)} (${it.peakDate})</div>
+        ${boThemeFlowHTML(it)}
+        ${boRelStrengthHTML(it)}
         <div class="bo-metric-grid">
           <div>
             <div class="price-col-label">돌파봉 등락률</div>
@@ -3757,6 +4073,8 @@
 
       const ct = document.getElementById("bo-criteria-text");
       if (ct) ct.textContent = (bo.criteria && bo.criteria.text) || "";
+      const ft = document.getElementById("bo-flow-text");
+      if (ft) ft.textContent = (bo.criteria && bo.criteria.flow) || "";
       const note = document.getElementById("bo-scan-note");
       if (note) {
         note.textContent = [
@@ -3765,6 +4083,10 @@
           sum.latestBreakDate ? `최근 돌파일 ${sum.latestBreakDate}` : ""
         ].filter(Boolean).join(" · ");
       }
+
+      boQuickStats(bo);
+      renderThemeFlow(bo);
+      syncBoChips();
 
       const list = boFiltered(items);
       const cntEl = document.getElementById("bo-filtered-count");
@@ -3780,6 +4102,16 @@
         const rateStr = (rate >= 0 ? "+" : "") + rate.toFixed(2) + "%";
         const gap = boNum(it.ma20Gap);
         const opened = it.code === state.boSelected;
+        const hot = (it.hotThemes || [])[0];
+        const hotBadge = hot
+          ? `<span class="tflow-badge" title="${escHtml(hot.full)} · 최근 5일 평균 거래대금 직전 20일 대비 ×${boNum(hot.turnoverRatio)} (급증 ${boNum(hot.surging)}/${boNum(hot.members)}종목)">🔥 ${escHtml(hot.name)} 자금 유입 ×${boNum(hot.turnoverRatio).toFixed(1)}</span>`
+          : "";
+        const beatBadge = it.isMarketBeat
+          ? `<span class="beat-badge ${it.beatStrong ? 'strong' : ''}" title="최근 5일 종목 ${boNum(it.stock5d) >= 0 ? '+' : ''}${boNum(it.stock5d).toFixed(1)}% vs ${it.market} ${boNum(it.index5d) >= 0 ? '+' : ''}${boNum(it.index5d).toFixed(1)}%">💪 ${escHtml(it.beatLabel || '지수 대비 강세')} (+${boNum(it.rs5d).toFixed(1)}%p)</span>`
+          : "";
+        const flags = (hotBadge || beatBadge)
+          ? `<span class="bo-flags">${hotBadge}${beatBadge}</span>`
+          : "";
         return `
           <article class="bo-item ${opened ? 'expanded active' : ''}" data-code="${it.code}">
             <button type="button" class="bo-row" data-code="${it.code}" aria-expanded="${opened ? 'true' : 'false'}">
@@ -3787,6 +4119,7 @@
                 <span class="bo-name">${it.name}<span class="code">${it.code}</span></span>
                 <span class="bo-price">${won(it.price)} <span class="${rateCls}" style="font-size:11.5px;">${rateStr}</span></span>
               </span>
+              ${flags}
               <span class="bo-meta">
                 <span class="mini-badge ${it.invType === '완전역배열' ? 'badge-red' : 'badge-gold'}">${it.invType === '완전역배열' ? '📉 완전역배열' : '📊 단기역배열'}</span>
                 <span class="mini-badge badge-blue">돌파 D-${boNum(it.breakDaysAgo)} · +${boNum(it.breakReturn).toFixed(1)}%</span>
@@ -3807,8 +4140,8 @@
         `;
       }).join("") : `
         <article class="ext-card">
-          <div class="item-title">조건에 맞는 종목이 없어요</div>
-          <p class="item-sub" style="margin-top:6px;">필터를 전체로 바꾸면 포착 종목을 모두 볼 수 있어요.</p>
+          <div class="item-title">${(state.boFilters || []).length ? '선택한 필터 조합에 맞는 종목이 없어요' : '조건에 맞는 종목이 없어요'}</div>
+          <p class="item-sub" style="margin-top:6px;">${(state.boFilters || []).length ? '필터를 줄이거나 초기화하면 더 볼 수 있어요.' : '필터를 전체로 바꾸면 포착 종목을 모두 볼 수 있어요.'}</p>
         </article>`;
     }
 
@@ -3829,13 +4162,26 @@
       window.scrollTo({ top: 0, behavior: "auto" });
     });
 
-    // 역배열 돌파 탭: 필터
+    // 역배열 돌파 탭: 필터 (다중 선택 토글)
     document.getElementById("bo-filters").addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
       if (!chip) return;
-      document.querySelectorAll("#bo-filters .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      state.boFilter = chip.dataset.filter;
+      const key = chip.getAttribute("data-filter");
+      const sel = (state.boFilters || []).slice();
+      if (key === "all") {
+        state.boFilters = [];
+      } else if (sel.indexOf(key) !== -1) {
+        state.boFilters = sel.filter(k => k !== key);
+      } else {
+        state.boFilters = sel.concat(key);
+      }
+      state.boSelected = "";
+      renderBreakout(state.data);
+    });
+
+    document.getElementById("bo-filter-note").addEventListener("click", (e) => {
+      if (!e.target.closest("#bo-filter-reset")) return;
+      state.boFilters = [];
       state.boSelected = "";
       renderBreakout(state.data);
     });
