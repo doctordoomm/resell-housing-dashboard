@@ -3833,7 +3833,8 @@
     // ------------------------------------------------ 역배열 돌파 탭: 다중 필터
     // 같은 축(묶음) 안에서는 OR, 서로 다른 축끼리는 AND
     const BO_AXES = {
-      signal: ["hot", "beat"],
+      hot: ["hot"],
+      beat: ["beat"],
       flow: ["both", "frgn", "org"],
       inv: ["full"],
       market: ["KOSPI", "KOSDAQ"]
@@ -3929,7 +3930,7 @@
       note.hidden = false;
       note.innerHTML =
         '<span class="bo-filter-count">필터 ' + sel.length + '개 적용</span>' +
-        '<span class="bo-filter-hint">같은 묶음(시장·수급·신호)은 OR · 다른 묶음끼리는 AND</span>' +
+        '<span class="bo-filter-hint">같은 묶음(시장·수급)은 OR · 묶음끼리는 AND</span>' +
         '<button type="button" class="bo-filter-reset" id="bo-filter-reset">초기화</button>';
     }
 
