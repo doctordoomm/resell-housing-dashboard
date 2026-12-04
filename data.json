@@ -1,24 +1,10 @@
 {
-  "updatedAt": "2026-12-04 17:54",
+  "updatedAt": "2026-12-04 17:59",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
     ],
     "items": [
-      {
-        "pbno": "2026940266",
-        "name": "금정역 개성로니엘(5차)",
-        "star": false,
-        "region": "경기 군포시",
-        "type": "임의공급",
-        "applyDate": "2026-12-02 ~ 2026-12-04",
-        "dDay": "D-Day",
-        "price": "공급금액 7억 1,185만원~",
-        "margin": "계산상 +2.3~4.0억 (단, 실거래 6.5억 · 모텔블록 주의)",
-        "badge": "오늘 마감 · 52세대 · 입주 2026.12",
-        "eligibility": "전국(국내) 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
       {
         "pbno": "2026910312",
         "name": "아크메르 동탄 95",
@@ -146,7 +132,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-04 16:04",
+    "updatedAt": "2026-12-04 17:59",
     "excluded": [
       {
         "name": "e편한세상 시흥장현 퍼스트베뉴",
