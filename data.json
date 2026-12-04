@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04 09:14",
+  "updatedAt": "2026-12-04 11:00",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
@@ -118,6 +118,20 @@
         "url": "https://www.applyhome.co.kr"
       },
       {
+        "pbno": "2026000595",
+        "name": "용인반도체클러스터 라온프라이빗 파크원",
+        "star": false,
+        "region": "경기 용인시 처인구",
+        "type": "민영분양",
+        "applyDate": "2026-12-14 ~ 2026-12-17",
+        "dDay": "D-10",
+        "price": "분양가상한제 · 공급금액 4억 3,000만원~",
+        "margin": "시세 미분석 (공고 확인)",
+        "badge": "10일 뒤 접수 시작 · 564세대 · 입주 2029.08",
+        "eligibility": "전국 거주 무주택세대구성원 · 청약통장 필요",
+        "url": "https://www.applyhome.co.kr"
+      },
+      {
         "pbno": "2026000618",
         "name": "의왕역 한신더휴(조합원 취소분)",
         "star": false,
@@ -132,7 +146,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-04 09:11",
+    "updatedAt": "2026-12-04 11:00",
     "excluded": [
       {
         "name": "e편한세상 시흥장현 퍼스트베뉴",
