@@ -7,7 +7,9 @@
 최근 일봉 61개를 data.json 에 가볍게 남겨 두는 용도다.
 
 - 종목: finviz.com/crypto/charts?p=d 의 40종목 (전부 {SYM}USDT 로 거래 중)
-- 저장: [YYYYMMDD, 시, 고, 저, 종, 거래대금(USDT)] × 61봉 × 40종목 ≈ 130~160KB
+- 저장: [YYYYMMDD, 시, 고, 저, 종, 거래대금(USDT), 시장가매수대금(USDT)] × 61봉 × 40종목 ≈ 150~180KB
+  (7번째 값 = 바이낸스 klines k[10] taker buy quote volume → 화면의 고래/세력 순매수 추이에 쓴다.
+   기존 6원소 캐시·스냅샷도 읽을 수 있게 화면은 r[6] 유무를 확인해서 처리한다.)
 - 압축: 종목당 한 줄로 써서 data.json diff 가 종목 단위로만 잡히게 한다
   (stock_meta.dump_data 참고)
 """
@@ -65,6 +67,7 @@ def fetch_coin(sym):
             round(float(k[1]), 8), round(float(k[2]), 8),
             round(float(k[3]), 8), round(float(k[4]), 8),
             round(float(k[7])),          # 거래대금(USDT)
+            round(float(k[10])),         # 시장가 매수대금(USDT, taker buy quote volume)
         ])
     return out
 
