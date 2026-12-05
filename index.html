@@ -2775,7 +2775,9 @@
         const rawVals = rows.map(r => r.dropPct).filter(v => typeof v === "number" && !isNaN(v));
         let pct = rawVals.length ? rawVals.reduce((a, b) => a + b, 0) / rawVals.length
           : (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
-        return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct, label: groups[k].label, count: rows.length };
+        const guLabel = (g) => String(g || "기타").replace(/^.*?시\s+/, "").slice(0, 6);
+        return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct,
+                 label: view === "gu" ? guLabel(groups[k].label) : groups[k].label, count: rows.length };
       });
 
       if (ops.length) {
