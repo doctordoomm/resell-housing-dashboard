@@ -3365,8 +3365,8 @@
     //   일별 순매수 = 2 × 테이커매수대금 − 전체 거래대금, 오늘 진행 중인 봉은 비교에서 뺀다.
     const CG_KR_API = "https://api.bithumb.com/public";
     const CG_FX_LATEST = "https://open.er-api.com/v6/latest/USD";
-    const CG_KR_CACHE_KEY = "cgKrw_v1";
-    const CG_KR_BARS = 16;                    // 5일 전 종가 + 5일 추이에 필요한 만큼만 저장
+    const CG_KR_CACHE_KEY = "cgKrw_v2";
+    const CG_KR_BARS = 150;                   // 6일치 시간봉 — 바이낸스 일봉 마감 시각(KST 09:00) 가격을 뽑아 쓴다
     const CG_KR_CANDLE_TTL = 6 * 3600 * 1000; // 일봉 종가는 하루 1~2번만 새로 받는다
     const CG_FX_TTL = 30 * 60 * 1000;
 
@@ -3389,6 +3389,34 @@
     }
     const cgMd = (d) => { const s = String(d); return s.slice(4, 6) + "." + s.slice(6, 8); };
 
+    // 바이낸스 일봉은 00:00 UTC(= KST 09:00)에 마감한다. 그 순간의 빗썸 가격은
+    // 1시간봉 중 "마감 시각(KST) = 다음날 09:00" 인 봉의 종가다 → 키를 YYYYMMDDHH 로 맞춘다.
+    function cgKrHourKey(ms) {
+      const d = new Date(Number(ms) + 10 * 3600 * 1000); // 봉 시작 + 1시간(마감) + 9시간(KST)
+      return d.getUTCFullYear() * 1000000 + (d.getUTCMonth() + 1) * 10000 +
+        d.getUTCDate() * 100 + d.getUTCHours();
+    }
+    function cgNextDay(d) {
+      const y = Math.floor(d / 10000), m = Math.floor(d / 100) % 100, dd = d % 100;
+      const t = new Date(Date.UTC(y, m - 1, dd));
+      t.setUTCDate(t.getUTCDate() + 1);
+      return t.getUTCFullYear() * 10000 + (t.getUTCMonth() + 1) * 100 + t.getUTCDate();
+    }
+    // 일봉 라벨(KST 날짜) → 그 봉이 마감되는 순간의 빗썸 가격
+    function cgDailyKrwKey(dayLabel) { return cgNextDay(dayLabel) * 100 + 9; }
+
+    function cgKrAt(sym, key) {
+      const arr = cgKr.candles[sym];
+      if (!arr || !arr.length) return null;
+      let best = null;
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i][0] === key) return arr[i][1];
+        if (arr[i][0] < key) best = arr[i][1];
+        else break;
+      }
+      return best;
+    }
+
     // 해당 날짜의 원/달러 — 주말·공휴일은 직전 영업일 값으로 메운다
     function cgFxFor(dateNum) {
       const key = String(dateNum);
@@ -3408,7 +3436,7 @@
       try {
         const from = cgKstDateStr(Date.now() - 16 * 86400000);
         const to = cgKstDateStr(Date.now());
-        const j = await cgGetJSON("https://api.frankfurter.app/" + from + ".." + to + "?from=USD&to=KRW");
+        const j = await cgGetJSON("https://api.frankfurter.dev/v1/" + from + ".." + to + "?from=USD&to=KRW");
         const rates = (j && j.rates) || {};
         Object.keys(rates).forEach(k => {
           const v = Number(rates[k] && rates[k].KRW);
@@ -3452,15 +3480,15 @@
       } catch (e) { return 0; }
     }
 
-    // 5일 전 종가를 계산하려면 그 날짜의 빗썸 일봉이 캐시에 있어야 한다
+    // 5일 전 김프를 계산하려면 그 봉이 마감되는 시각(KST 09:00)의 빗썸 시간봉이 캐시에 있어야 한다
     function cgKrNeedsCandles(sym) {
       const arr = cgKr.candles[sym];
       if (!arr || !arr.length) return true;
       if (Date.now() - (cgKr.cAt[sym] || 0) > CG_KR_CANDLE_TTL) return true;
       const rows = (cgState.items[sym] || {}).rows || [];
       if (rows.length >= 6) {
-        const base = rows[rows.length - 6][0];
-        if (!arr.some(x => x[0] === base)) return true;
+        const key = cgDailyKrwKey(rows[rows.length - 6][0]);
+        if (!arr.some(x => x[0] === key)) return true;
       }
       return false;
     }
@@ -3475,10 +3503,10 @@
         while (idx < todo.length) {
           const s = todo[idx++];
           try {
-            const j = await cgGetJSON(CG_KR_API + "/candlestick/" + s + "_KRW/24h");
+            const j = await cgGetJSON(CG_KR_API + "/candlestick/" + s + "_KRW/1h");
             if (!j || j.status !== "0000" || !Array.isArray(j.data) || !j.data.length) continue;
-            // 빗썸 일봉: [시각, 시가, 종가, 고가, 저가, 거래량] → 종가는 index 2
-            cgKr.candles[s] = j.data.slice(-CG_KR_BARS).map(r => [cgKrLabel(r[0]), Number(r[2])]);
+            // 빗썸 시간봉: [시각, 시가, 종가, 고가, 저가, 거래량] → 종가 index 2
+            cgKr.candles[s] = j.data.slice(-CG_KR_BARS).map(r => [cgKrHourKey(r[0]), Number(r[2])]);
             cgKr.cAt[s] = Date.now();
           } catch (e) { /* 한 종목 실패는 다음 갱신에서 다시 시도 */ }
         }
@@ -3530,20 +3558,19 @@
       if (!(priceNow > 0)) return null;
       const now = (krwNow / (priceNow * fxNow) - 1) * 100;
 
-      const krwMap = {};
-      candles.forEach(c => { krwMap[c[0]] = c[1]; });
+      // 과거 값은 빗썸·바이낸스 모두 "그 일봉이 마감되는 순간(KST 09:00)" 가격으로 맞춘다
+      const histKimp = (r) => {
+        const krw = cgKrAt(sym, cgDailyKrwKey(r[0]));
+        const fx = cgFxFor(r[0]);
+        return (krw && fx && r[4] > 0) ? (krw / (r[4] * fx) - 1) * 100 : null;
+      };
       const baseRow = rows[n - 6];
-      const krwBase = krwMap[baseRow[0]];
-      const fxBase = cgFxFor(baseRow[0]);
-      const base = (krwBase && fxBase && baseRow[4] > 0)
-        ? (krwBase / (baseRow[4] * fxBase) - 1) * 100 : null;
+      const base = histKimp(baseRow);
 
       const series = [];
       for (let i = Math.max(0, n - 5); i < n; i++) {
-        const r = rows[i];
-        const kr = (i === n - 1) ? krwNow : krwMap[r[0]]; // 오늘은 실시간 빗썸 현재가
-        const fx = cgFxFor(r[0]);
-        if (kr && fx && r[4] > 0) series.push([r[0], (kr / (r[4] * fx) - 1) * 100]);
+        const v = (i === n - 1) ? now : histKimp(rows[i]);
+        if (v !== null) series.push([rows[i][0], v]);
       }
       return {
         now, base, series,
@@ -3956,7 +3983,7 @@
           "미니 차트는 최근 60일 일봉(점선 = 5일 전 종가, 주황선 = 20일선)이고, 카드의 작은 태그는 그 코인의 대표 테마(AI·밈·DeFi·RWA 등)입니다." +
           "<br><br>" +
           "<b>김프(김치프리미엄)</b> — 빗썸 원화 현재가 ÷ (바이낸스 USDT 현재가 × 원/달러 환율) − 1. " +
-          "카드의 <b>5일 +0.42%p</b>는 5일 전 김프(그날 빗썸 종가 ÷ 바이낸스 종가 × 그날 환율)와의 차이입니다. " +
+          "카드의 <b>5일 +0.42%p</b>는 5일 전 김프와의 차이입니다. 과거 값은 양쪽을 같은 시각(그 일봉이 마감되는 KST 09:00) 가격으로 맞춥니다 — 빗썸 1시간봉 종가 ÷ 바이낸스 일봉 종가 × 그날 환율. " +
           "빗썸 원화마켓에 없는 ZEC·LTC 2종목은 <b>국내 미상장</b>으로 표기합니다." +
           "<br><br>" +
           "<b>수급(고래·대형 세력)</b> — 온체인 지갑 보유량은 무료 API로 40종목 전부를 볼 수 없어, " +
