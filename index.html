@@ -290,6 +290,7 @@
       border: 1px solid var(--border); touch-action: pan-y;
     }
     .re-map .leaflet-container { background: #eef2f7; font-family: inherit; }
+    .re-map .leaflet-tile-pane { filter: saturate(.45) brightness(1.06) contrast(.95); }
     .re-map-legend { display: flex; flex-wrap: wrap; gap: 5px 11px; margin: 8px 2px 2px; font-size: 10.5px; color: var(--text-sub); }
     .re-map-legend span { display: inline-flex; align-items: center; gap: 4px; }
     .re-map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -302,6 +303,7 @@
       letter-spacing: -.4px;
     }
     .re-bub small { display: block; font-size: 8.5px; font-weight: 700; opacity: .93; margin-top: 1px; letter-spacing: -.3px; }
+    .re-bub.gu { width: 50px; height: 50px; font-size: 10.5px; }
     .re-bub.apt { width: 44px; height: 44px; font-size: 9.5px; }
     .re-bub.apt small { font-size: 8px; }
     .re-bub.hot { outline: 2px dashed #f97316; outline-offset: 2px; }
@@ -2496,9 +2498,9 @@
       if (!el || typeof L === "undefined") return false;
       if (!reMap) {
         reMap = L.map(el, { scrollWheelZoom: false, attributionControl: true }).setView([37.49, 127.05], 10);
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-          maxZoom: 19, subdomains: "abcd",
-          attribution: "© OpenStreetMap · © CARTO"
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "© OpenStreetMap contributors"
         }).addTo(reMap);
         reLayer = L.layerGroup().addTo(reMap);
       }
@@ -2567,10 +2569,16 @@
       if (view === "gu") {
         const groups = {};
         scope.forEach(r => { const k = r.gu || "기타"; (groups[k] = groups[k] || []).push(r); });
+        // 중심점에서 살짝 밖으로 밀어 버블이 겹치지 않게 한다
+        const mids = Object.keys(groups).map(k => reMid(groups[k]));
+        const cLat = mids.reduce((a, p) => a + p[0], 0) / (mids.length || 1);
+        const cLng = mids.reduce((a, p) => a + p[1], 0) / (mids.length || 1);
         Object.keys(groups).forEach(k => {
           const rows = groups[k];
-          const [lat, lng] = reMid(rows);
-          const m = reBubbleMarker(lat, lng, reShortName(k, 6), reAvg(rows), rows.length, "");
+          const mid = reMid(rows);
+          const lat = mid[0] + (mid[0] - cLat) * 0.55;
+          const lng = mid[1] + (mid[1] - cLng) * 0.55;
+          const m = reBubbleMarker(lat, lng, reShortName(k, 6), reAvg(rows), rows.length, "gu");
           m.on("click", () => {
             state.reMapGu = k; state.reMapDong = ""; state.reMapView = "dong";
             reRenderMap();
@@ -2643,7 +2651,7 @@
       if (bounds.length) {
         reMap.fitBounds(L.latLngBounds(bounds).pad(0.25), {
           animate: true,
-          maxZoom: view === "apt" ? 15 : (view === "dong" ? 13 : 11)
+          maxZoom: view === "apt" ? 15 : (view === "dong" ? 13 : 12)
         });
       } else {
         reMap.setView([37.49, 127.05], 10);
