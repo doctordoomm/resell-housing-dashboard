@@ -2603,12 +2603,11 @@
 
     // 라벨(폭 boxW·높이 boxH)이 서로 겹치지 않도록 원래 위치에서 위·아래로만 살짝 밀어 배치한다
     function reLayoutLabels(ops, boxW, boxH) {
-      const zoom = reMap.getZoom();
       const size = reMap.getSize();
       const minX = boxW / 2 + 3, maxX = size.x - boxW / 2 - 3;
       const minY = boxH / 2 + 4, maxY = size.y - boxH / 2 - 4;
       const arr = ops.map(o => {
-        const p = reMap.project(L.latLng(o.lat, o.lng), zoom);
+        const p = reMap.latLngToContainerPoint(L.latLng(o.lat, o.lng));
         return { o: o, ax: p.x, ay: p.y, x: p.x, y: p.y };
       }).sort((a, b) => (a.ay - b.ay) || (a.ax - b.ax));
 
@@ -2632,7 +2631,7 @@
       });
       return placed.map(v => ({
         o: v.o,
-        latlng: reMap.unproject(L.point(v.x, v.y), zoom),
+        latlng: reMap.containerPointToLatLng(L.point(v.x, v.y)),
         moved: Math.abs(v.x - v.ax) + Math.abs(v.y - v.ay) > 2
       }));
     }
