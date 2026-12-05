@@ -2728,11 +2728,11 @@
           const g = p.o;
           const color = reColor(g.pct);
           L.circleMarker([g.lat, g.lng], {
-            radius: 5, color: "#fff", weight: 1.6, fillColor: color, fillOpacity: 1
+            radius: 6, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1
           }).addTo(reLineLayer);
           if (p.moved) {
             L.polyline([[g.lat, g.lng], p.latlng], {
-              color: "#94a3b8", weight: 1, opacity: .85, dashArray: "2,3"
+              color: "#475569", weight: 1.5, opacity: .85, dashArray: "3,3"
             }).addTo(reLineLayer);
           }
           const icon = L.divIcon({
