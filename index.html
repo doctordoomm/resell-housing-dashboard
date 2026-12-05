@@ -285,8 +285,20 @@
     .re-map-crumb b { color: var(--primary); }
     .re-map-crumb .seg { cursor: pointer; }
     .re-map-hint { font-size: 10.5px; color: var(--text-muted); }
+    .re-quick { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+    .re-quick::-webkit-scrollbar { display: none; }
+    .re-q {
+      flex: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+      padding: 4px 9px; font-size: 11px; font-weight: 700; color: var(--text-sub);
+      font-family: inherit; white-space: nowrap;
+    }
+    .re-q b { color: var(--text); font-weight: 800; letter-spacing: -.3px; }
+    .re-q i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #64748b); display: inline-block; }
+    .re-q em { font-style: normal; font-weight: 800; color: var(--c, #64748b); }
+    .re-q.on { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 1px var(--primary) inset; }
     .re-map {
-      height: 330px; border-radius: 12px; overflow: hidden; background: #eef2f7;
+      height: 540px; border-radius: 12px; overflow: hidden; background: #eef2f7;
       border: 1px solid var(--border); touch-action: pan-y;
     }
     .re-map .leaflet-container { background: #eef2f7; font-family: inherit; }
@@ -306,13 +318,24 @@
     .re-bub.gu { width: 50px; height: 50px; font-size: 10.5px; }
     .re-bub.apt { width: 44px; height: 44px; font-size: 9.5px; }
     .re-bub.apt small { font-size: 8px; }
-    .re-bub.hot { outline: 2px dashed #f97316; outline-offset: 2px; }
+    .re-lab-wrap { background: none; border: none; }
+    .re-lab {
+      display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px;
+      border-radius: 999px; background: #fff; border: 1.5px solid var(--c, #64748b);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, .16); white-space: nowrap;
+      font-size: 11px; font-weight: 800; color: #0f172a; letter-spacing: -.35px; cursor: pointer;
+    }
+    .re-lab b { font-weight: 800; max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+    .re-lab span { color: #334155; font-weight: 800; }
+    .re-lab em { font-style: normal; font-weight: 900; color: var(--c, #64748b); }
+    .re-lab.on { background: var(--c, #64748b); border-color: var(--c, #64748b); color: #fff; }
+    .re-lab.on span, .re-lab.on em, .re-lab.on b { color: #fff; }
+    .re-dot { background: none; border: none; }
+    .re-dot i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #64748b); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15,23,42,.35); }
     .re-pop b { font-size: 12.5px; }
     .re-pop .r { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; margin-top: 3px; }
     .re-pop .r span { color: #64748b; }
     .re-pop a { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #1d4ed8; }
-    .re-hot-card { border: 1px solid #fed7aa; background: linear-gradient(180deg, #fff8f2 0%, #fff 60%); }
-    .re-hot-card .item-title { color: #c2410c; }
     .re-chip-note { display: inline-flex; align-items: center; gap: 6px; }
     .re-hit { animation: reHit 1.4s ease; }
     @keyframes reHit {
@@ -320,9 +343,11 @@
       100% { box-shadow: 0 0 0 16px rgba(29, 78, 216, 0); }
     }
     @media (max-width: 429px) {
-      .re-map { height: 290px; }
+      .re-map { height: 480px; }
       .re-map-tag { min-width: 26px; }
-      .re-bub { width: 48px; height: 48px; font-size: 10px; }
+      .re-bub { width: 46px; height: 46px; font-size: 9.5px; }
+      .re-lab { font-size: 10px; height: 24px; padding: 0 7px; }
+      .re-lab b { max-width: 72px; }
     }
 
     .bo-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
@@ -1498,25 +1523,26 @@
             <div class="summary-value" style="color:var(--red);" id="re-count">0건</div>
           </div>
           <div class="summary-card">
-            <div class="summary-label">SNS·실거래 핫딜</div>
-            <div class="summary-value" style="color:#ea580c; font-size:19px;" id="re-hot-count">0건</div>
+            <div class="summary-label">네이버 실측</div>
+            <div class="summary-value" style="color:#0f766e; font-size:16px;" id="re-cover-count">0곳</div>
           </div>
         </div>
 
-        <!-- 🗺️ 지역별 시세 대비 하락 지도 (구 → 동 → 아파트) -->
+        <!-- 🗺️ 9개 단지 한눈에 지도 -->
         <div class="re-map-card">
           <div class="re-map-head">
-            <div class="re-map-title">🗺️ 지역별 시세 대비 하락 지도</div>
+            <div class="re-map-title">🗺️ 단지별 시세 대비 하락 지도</div>
             <div class="re-map-views" id="re-map-views">
-              <button type="button" class="chip active" data-view="gu">구별</button>
+              <button type="button" class="chip active" data-view="all">전체 단지 한눈에</button>
+              <button type="button" class="chip" data-view="gu">구별</button>
               <button type="button" class="chip" data-view="dong">동별</button>
-              <button type="button" class="chip" data-view="apt">아파트별</button>
             </div>
           </div>
+          <div class="re-quick" id="re-quick"></div>
           <div class="re-map-nav">
-            <button type="button" class="re-map-back" id="re-map-back" hidden>← 전체 구로</button>
-            <div class="re-map-crumb" id="re-map-crumb">전체 구</div>
-            <span class="re-map-hint" id="re-map-hint">버블을 누르면 구 → 동 → 아파트로 내려갑니다</span>
+            <button type="button" class="re-map-back" id="re-map-back" hidden>← 전체 단지로</button>
+            <div class="re-map-crumb" id="re-map-crumb">전체 단지</div>
+            <span class="re-map-hint" id="re-map-hint">단지명 · 최저 호가 · 시세 대비 %가 한눈에 보입니다</span>
           </div>
           <div class="re-map" id="re-map"></div>
           <div class="re-map-legend" id="re-map-legend"></div>
@@ -1529,7 +1555,6 @@
             <button type="button" class="chip" data-filter="below">시세 대비 저가</button>
             <button type="button" class="chip" data-filter="urgent">급매</button>
             <button type="button" class="chip" data-filter="cheapest">최저 호가</button>
-            <button type="button" class="chip chip-hot" data-filter="hot">SNS·실거래 핫딜</button>
           </div>
         </div>
 
@@ -1547,8 +1572,6 @@
             <button type="button" class="chip" data-filter="과천">과천</button>
             <button type="button" class="chip" data-filter="철산">철산</button>
             <button type="button" class="chip" data-filter="분당">분당</button>
-            <button type="button" class="chip" data-filter="가락">가락</button>
-            <button type="button" class="chip" data-filter="강일">강일</button>
           </div>
         </div>
 
@@ -2261,7 +2284,7 @@
       reTypeSel: [],
       reRegionSel: [],
       reChip: "",
-      reMapView: "gu",
+      reMapView: "all",
       reMapGu: "",
       reMapDong: "",
       boFilters: [],
@@ -2324,21 +2347,17 @@
       `).join("");
     }
 
-    // ------------------------------------------------ 부동산 급매 탭: 다중 필터 + 하락 지도
+    // ------------------------------------------------ 부동산 급매 탭: 다중 필터 + 9단지 한눈에 지도
     // 같은 묶음(유형·지역) 안에서는 OR, 묶음끼리는 AND
-    const RE_TYPE_NAMES = { below: "시세 대비 저가", urgent: "급매", cheapest: "최저 호가", hot: "SNS·실거래 핫딜" };
+    const RE_TYPE_NAMES = { below: "시세 대비 저가", urgent: "급매", cheapest: "최저 호가" };
     const RE_REGION_NAMES = {
       mine: "내 지역", "감일동": "감일동", "상일동": "상일동", "광교 더리브": "광교 더리브",
-      "잠실": "잠실", "강남": "강남", "서초": "서초", "과천": "과천", "철산": "철산",
-      "분당": "분당", "가락": "가락", "강일": "강일"
+      "잠실": "잠실", "강남": "강남", "서초": "서초", "과천": "과천", "철산": "철산", "분당": "분당"
     };
-    const RE_COLOR_STOPS = [
-      { max: -10, color: "#1d4ed8", label: "-10% 이하" },
-      { max: -5, color: "#2563eb", label: "-5~-10%" },
-      { max: -3, color: "#0ea5e9", label: "-3~-5%" },
-      { max: 1, color: "#64748b", label: "-3~+1%" },
-      { max: 999, color: "#ef4444", label: "+1% 이상" }
-    ];
+    const RE_SHORT = {
+      "136150": "감일금강", "121977": "고덕자이", "136913": "광교더리브", "22627": "잠실엘스",
+      "236": "은마", "142155": "원베일리", "125930": "과천자이", "25902": "철산래미안", "3621": "분당파크뷰"
+    };
 
     function reColor(pct) {
       if (pct === null || pct === undefined || isNaN(pct)) return "#64748b";
@@ -2351,34 +2370,35 @@
     function rePctText(p) {
       return (p === null || p === undefined || isNaN(p)) ? "—" : (p > 0 ? "+" : "") + Number(p).toFixed(1) + "%";
     }
+    function reEok(man) {
+      const e = Math.floor(man / 10000), r = man % 10000;
+      if (e && r) return e + "억 " + r.toLocaleString("ko-KR");
+      if (e) return e + "억";
+      return r.toLocaleString("ko-KR") + "만";
+    }
+    function reEokShort(man) {
+      if (!man) return "-";
+      const v = man / 10000;
+      const s = v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString();
+      return s + "억";
+    }
+    function reShort(name, complexNo) {
+      return RE_SHORT[complexNo] || (String(name || "").length > 8 ? String(name).slice(0, 7) + "…" : String(name || ""));
+    }
 
-    // 실측 매물(items)과 SNS·실거래 핫딜(hotDrops)을 같은 모양으로 합친다
+    // 네이버 실측 매물만 쓴다(핫딜·SNS 매물 없음)
     function reRows() {
       const re = (state.data && state.data.realEstate) || {};
       const items = (re.items || []).map(it => Object.assign({}, it, {
         kind: "item",
         dropPct: (typeof it.gapPct === "number") ? it.gapPct : null
       }));
-      const hots = (re.hotDrops || []).map(h => Object.assign({}, h, {
-        kind: "hot",
-        category: "sns_hot",
-        urgent: false,
-        badge: "SNS·실거래 핫딜",
-        group: h.group || "",
-        priceText: h.priceText,
-        gapText: rePctText(h.dropPct),
-        gapTone: h.dropPct < 0 ? "down" : (h.dropPct > 0 ? "up" : "flat"),
-        refLabel: h.refText || "",
-        refRangeText: "",
-        reason: h.headline || ""
-      }));
-      return { re: re, items: items, hots: hots };
+      return { re: re, items: items };
     }
 
     function reMatchType(r, sel) {
       if (!sel.length) return true;
       return sel.some(k => {
-        if (k === "hot") return r.kind === "hot";
         if (k === "below") return r.dropPct !== null && r.dropPct <= -3;
         if (k === "urgent") return !!(r.urgent || r.category === "urgent" || r.badge === "급매");
         if (k === "cheapest") return r.category === "cheapest";
@@ -2391,50 +2411,12 @@
     }
     // 지도·카드가 같은 데이터로 움직이도록 필터는 한 곳에서만 적용한다
     function reFilteredRows() {
-      const { items, hots } = reRows();
+      const { items } = reRows();
       const ts = state.reTypeSel || [], rs = state.reRegionSel || [];
-      return items.concat(hots).filter(r => reMatchType(r, ts) && reMatchRegion(r, rs));
+      return items.filter(r => reMatchType(r, ts) && reMatchRegion(r, rs));
     }
 
-    function reCardHTML(r) {
-      if (r.kind === "hot") {
-        return `
-          <article class="item-card re-hot-card">
-            <div class="badge-row">
-              <span class="badge badge-orange">${escHtml(r.area)}</span>
-              <span class="badge badge-red">SNS·실거래 핫딜</span>
-              <span class="badge badge-gray">${escHtml((r.gu || "") + " " + (r.dong || ""))}</span>
-              <span class="badge badge-gray">${escHtml(r.typeLabel || "")}</span>
-            </div>
-            <div class="item-title">${escHtml(r.complex)} <span style="color:#ea580c;">${escHtml(r.priceText)}</span></div>
-            <div class="item-sub">${escHtml(r.headline || "")}</div>
-            <div class="price-box cols4">
-              <div>
-                <div class="price-col-label">핫딜 가격</div>
-                <div class="price-col-val highlight">${escHtml(r.priceText)}</div>
-              </div>
-              <div>
-                <div class="price-col-label">기준 시세</div>
-                <div class="price-col-val" style="font-size:12.5px;">${escHtml(r.refText || "-")}</div>
-              </div>
-              <div>
-                <div class="price-col-label">시세 대비</div>
-                <div class="price-col-val ${r.gapTone === "down" ? "gap-down" : (r.gapTone === "up" ? "gap-up" : "gap-flat")}" style="font-size:13px;">${escHtml(r.gapText)}</div>
-              </div>
-              <div>
-                <div class="price-col-label">출처</div>
-                <div class="price-col-val" style="font-size:12px;">${escHtml(r.sourceName || "")}</div>
-              </div>
-            </div>
-            <p class="item-sub" style="margin:6px 2px 0;">${escHtml(r.detail || "")}</p>
-            <div class="card-footer">
-              <div class="note-text">⚠ ${escHtml(r.caution || "")}</div>
-              <a class="action-btn" href="${escHtml(r.sourceUrl || r.url)}" target="_blank" rel="noopener">근거</a>
-              <a class="action-btn" href="${escHtml(r.url)}" target="_blank" rel="noopener">네이버 부동산</a>
-            </div>
-          </article>`;
-      }
-      const item = r;
+    function reCardHTML(item) {
       const toneOf = (it) => it.gapTone === "down" ? "gap-down"
         : it.gapTone === "up" ? "gap-up" : "gap-flat";
       const styleOf = (it) => {
@@ -2445,6 +2427,8 @@
         return "badge-gray";
       };
       const marked = it => (it.dropPct !== null && it.dropPct <= -3);
+      const srcChip = item.refSource === "KB일반" ? "KB일반"
+        : item.refSource === "최근실거래" ? "최근실거래" : (item.refSource || "");
       return `
         <article class="item-card ${marked(item) ? 'starred' : ''}" data-complex="${escHtml(item.complexNo || '')}">
           <div class="badge-row">
@@ -2457,16 +2441,18 @@
           <div class="item-sub">${escHtml(item.area2)} · ${escHtml(item.floor)} · ${escHtml(item.dir)}${item.confirmDate ? ` · 확인 ${escHtml(item.confirmDate)}` : ''}</div>
           <div class="price-box cols4">
             <div>
-              <div class="price-col-label">호가</div>
+              <div class="price-col-label">최저 호가</div>
               <div class="price-col-val highlight">${escHtml(item.priceText)}</div>
+              ${item.urgent ? '<div class="price-col-label" style="margin-top:2px;color:#dc2626;">급매 표기 매물</div>' : ''}
             </div>
             <div>
-              <div class="price-col-label">기준 시세</div>
-              <div class="price-col-val" style="font-size:12.5px;">${escHtml(item.refRangeText || item.refLabel || '-')}</div>
-              ${item.refLabel ? `<div class="price-col-label" style="margin-top:2px;">${escHtml(item.refLabel)} · ${escHtml(item.refSource || '')} ${escHtml(item.refAsOf || '')}</div>` : ''}
+              <div class="price-col-label">기준가 · ${escHtml(srcChip)}</div>
+              <div class="price-col-val" style="font-size:14px;">${escHtml(item.refPriceText || '-')}</div>
+              ${item.refRangeText ? `<div class="price-col-label" style="margin-top:2px;">${escHtml(item.refRangeText)} · ${escHtml(item.refAsOf || '')}</div>` : ''}
+              ${item.refNote ? `<div class="price-col-label" style="margin-top:1px;color:#b45309;">${escHtml(item.refNote)}</div>` : ''}
             </div>
             <div>
-              <div class="price-col-label">시세 대비</div>
+              <div class="price-col-label">기준가 대비</div>
               <div class="price-col-val ${toneOf(item)}" style="font-size:13px;">${escHtml(item.gapText || '-')}</div>
             </div>
             <div>
@@ -2484,7 +2470,7 @@
 
     function renderRealEstate(d) {
       reRenderLegend();
-      const { re, items, hots } = reRows();
+      const { re, items } = reRows();
       const el = document.getElementById("re-list");
       const fAll = reFilteredRows();
       let list = fAll.slice();
@@ -2498,15 +2484,19 @@
         return x - y;
       });
 
-      const isBelow = r => r.kind === "item" && r.dropPct !== null && r.dropPct <= -3;
+      const isBelow = r => r.dropPct !== null && r.dropPct <= -3;
       const isUrgent = r => !!(r.urgent || r.category === "urgent" || r.badge === "급매");
 
-      document.getElementById("count-realestate").textContent = items.length + hots.length;
+      document.getElementById("count-realestate").textContent = items.length;
       document.getElementById("re-count").textContent = items.filter(isUrgent).length + "건";
       const belowEl = document.getElementById("re-below-count");
       if (belowEl) belowEl.textContent = items.filter(isBelow).length + "건";
-      const hotEl = document.getElementById("re-hot-count");
-      if (hotEl) hotEl.textContent = hots.length + "건";
+      const coverEl = document.getElementById("re-cover-count");
+      if (coverEl) {
+        const complexes = new Set(items.map(i => i.complexNo));
+        const types = new Set(items.map(i => i.complexNo + "|" + i.typeLabel));
+        coverEl.textContent = complexes.size + "곳 · " + types.size + "평형";
+      }
 
       el.innerHTML = list.length ? list.map(reCardHTML).join("") : `
         <article class="ext-card">
@@ -2518,7 +2508,7 @@
       if (crit) {
         crit.textContent = (re.criteria && re.criteria.description)
           ? re.criteria.description
-          : "급매 표기 매물과, 호가가 시세 일반가보다 낮은 매물을 함께 보여줍니다.";
+          : "호가가 기준가(KB 일반평균가 → 최근 실거래가 → 부동산원 일반가)보다 낮은 매물을 보여줍니다.";
       }
 
       // 필터 상태 안내
@@ -2530,7 +2520,7 @@
         if (rs.length) parts.push("지역 " + rs.map(k => RE_REGION_NAMES[k] || k).join("·"));
         if (state.reMapGu) parts.push("지도 " + state.reMapGu + (state.reMapDong ? " › " + state.reMapDong : ""));
         if (state.reChip) {
-          const hit = (items.concat(hots)).find(r => r.complexNo === state.reChip);
+          const hit = items.find(r => r.complexNo === state.reChip);
           parts.push("단지 " + (hit ? hit.complex : state.reChip));
         }
         if (parts.length) {
@@ -2549,11 +2539,12 @@
         (re.source ? "자료: " + re.source : "") +
         (re.updatedAt ? " · 최근 확인 " + re.updatedAt : "");
 
+      reRenderQuick();
       if (!state.reSkipMap) reRenderMap();
     }
 
-    // ------------------------------------------------ 지도 (Leaflet · 구 → 동 → 아파트)
-    let reMap = null, reLayer = null;
+    // ------------------------------------------------ 지도: 전체 단지 한눈에 / 구별 / 동별
+    let reMap = null, reLayer = null, reLineLayer = null;
 
     function reEnsureMap() {
       const el = document.getElementById("re-map");
@@ -2564,18 +2555,115 @@
           maxZoom: 19,
           attribution: "© OpenStreetMap contributors"
         }).addTo(reMap);
+        reLineLayer = L.layerGroup().addTo(reMap);
         reLayer = L.layerGroup().addTo(reMap);
       }
       return true;
     }
 
-    function reBubbleMarker(lat, lng, label, pct, count, cls) {
+    // 단지별 묶음: 최저 호가 매물의 가격·기준가 대비 %를 대표값으로 쓴다
+    function reComplexGroups(rows) {
+      const g = {};
+      rows.forEach(r => {
+        if (!Number(r.lat) || !Number(r.lng)) return;
+        const k = r.complexNo || r.complex;
+        if (!g[k]) {
+          g[k] = { complexNo: r.complexNo, complex: r.complex, gu: r.gu, dong: r.dong,
+                   lat: Number(r.lat), lng: Number(r.lng), rows: [] };
+        }
+        g[k].rows.push(r);
+      });
+      return Object.keys(g).map(k => {
+        const o = g[k];
+        const cheap = o.rows.slice().sort((a, b) => (a.price || 0) - (b.price || 0))[0];
+        o.cheap = cheap;
+        o.price = cheap.price;
+        o.pct = cheap.dropPct;
+        return o;
+      });
+    }
+
+    function reLabelHTML(g, on) {
+      return '<div class="re-lab' + (on ? ' on' : '') + '" style="--c:' + reColor(g.pct) + '">' +
+        '<b>' + escHtml(reShort(g.complex, g.complexNo)) + '</b>' +
+        '<span>' + escHtml(reEokShort(g.price)) + '</span>' +
+        '<em>' + rePctText(g.pct) + '</em></div>';
+    }
+
+    function rePopHTML(g) {
+      const c = g.cheap;
+      return '<div class="re-pop"><b>' + escHtml(g.complex) + '</b>' +
+        '<div class="r"><span>위치</span><b>' + escHtml((g.gu || "") + " " + (g.dong || "")) + '</b></div>' +
+        '<div class="r"><span>최저 호가</span><b>' + escHtml(c.priceText || reEok(g.price)) + ' · ' + escHtml(c.typeLabel || '') + '</b></div>' +
+        (c.refPriceText ? '<div class="r"><span>기준가</span><b>' + escHtml(c.refSource || '') + ' ' + escHtml(c.refPriceText) + '</b></div>' : '') +
+        '<div class="r"><span>기준가 대비</span><b style="color:' + reColor(g.pct) + '">' + rePctText(g.pct) + '</b></div>' +
+        (c.tradeText ? '<div class="r"><span>최근 실거래</span><b>' + escHtml(c.tradeText) + '</b></div>' : '') +
+        '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener">네이버 부동산 열기 →</a></div>';
+    }
+
+    // 라벨(폭 boxW·높이 boxH)이 서로 겹치지 않도록 픽셀 좌표에서 밀어낸다
+    function reLayoutLabels(ops, boxW, boxH) {
+      const zoom = reMap.getZoom();
+      const size = reMap.getSize();
+      const arr = ops.map(o => {
+        const p = reMap.project(L.latLng(o.lat, o.lng), zoom);
+        return { o: o, ax: p.x, ay: p.y, x: p.x, y: p.y };
+      });
+      for (let iter = 0; iter < 90; iter++) {
+        let moved = false;
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            const a = arr[i], b = arr[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const ox = boxW - Math.abs(dx), oy = boxH - Math.abs(dy);
+            if (ox > 0 && oy > 0) {
+              moved = true;
+              if (ox <= oy) {
+                const push = (ox / 2 + 1) * (dx < 0 ? -1 : 1);
+                a.x -= push; b.x += push;
+              } else {
+                const push = (oy / 2 + 1) * (dy < 0 ? -1 : 1);
+                a.y -= push; b.y += push;
+              }
+            }
+          }
+        }
+        if (!moved) break;
+      }
+      arr.forEach(v => {
+        v.x = Math.max(boxW / 2 + 3, Math.min(size.x - boxW / 2 - 3, v.x));
+        v.y = Math.max(boxH / 2 + 4, Math.min(size.y - boxH / 2 - 4, v.y));
+      });
+      return arr.map(v => ({
+        o: v.o,
+        latlng: reMap.unproject(L.point(v.x, v.y), zoom),
+        moved: Math.abs(v.x - v.ax) + Math.abs(v.y - v.ay) > 2
+      }));
+    }
+
+    function reFocusComplex(g) {
+      state.reChip = g.complexNo;
+      state.reSkipMap = true;
+      renderRealEstate(state.data);
+      state.reSkipMap = false;
+      reRenderMap();
+      setTimeout(() => {
+        const card = document.querySelector('#re-list [data-complex="' + g.complexNo + '"]');
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("re-hit");
+          setTimeout(() => card.classList.remove("re-hit"), 1600);
+        }
+      }, 140);
+    }
+
+    function reBubbleMarker(lat, lng, label, pct, count) {
       const color = reColor(pct);
       const icon = L.divIcon({
         className: "re-bub-wrap",
-        html: '<div class="re-bub ' + (cls || '') + '" style="--c:' + color + '">' +
+        html: '<div class="re-bub" style="--c:' + color + '">' +
           escHtml(label) + (count ? '<small>' + count + '건 ' + rePctText(pct) + '</small>' : '') + '</div>',
-        iconSize: [54, 54], iconAnchor: [27, 27]
+        iconSize: [50, 50], iconAnchor: [25, 25]
       });
       return L.marker([lat, lng], { icon: icon, riseOnHover: true, keyboard: false });
     }
@@ -2590,29 +2678,26 @@
       const lng = rows.reduce((a, r) => a + Number(r.lng), 0) / rows.length;
       return [lat, lng];
     }
-    function reShortName(s, n) {
-      s = String(s || "");
-      return s.length > (n || 5) ? s.slice(0, (n || 5)) + "…" : s;
-    }
 
     function reRenderCrumb() {
       const crumb = document.getElementById("re-map-crumb");
       const back = document.getElementById("re-map-back");
       const hint = document.getElementById("re-map-hint");
       if (!crumb) return;
+      const view = state.reMapView || "all";
       const gu = state.reMapGu, dong = state.reMapDong;
-      let html = '<span class="seg" data-lv="gu" style="' + (gu ? "" : "color:var(--primary);") + '">전체 구</span>';
-      if (gu) html += ' › <span class="seg" data-lv="dong" style="' + (dong ? "" : "color:var(--primary);") + '">' + escHtml(gu) + '</span>';
+      let html = '<span class="seg" data-lv="all" style="' + (view === "all" ? "color:var(--primary);" : "") + '">전체 단지</span>';
+      if (gu) html += ' › <span class="seg" data-lv="gu" style="' + (view === "gu" ? "color:var(--primary);" : "") + '">' + escHtml(gu) + '</span>';
       if (gu && dong) html += ' › <b>' + escHtml(dong) + '</b>';
       crumb.innerHTML = html;
       if (back) {
-        back.hidden = !gu;
-        back.textContent = dong ? "← " + gu + " 동별로" : "← 전체 구로";
+        back.hidden = view === "all";
+        back.textContent = view === "dong" ? "← " + (gu || "전체") + " 구별로" : "← 전체 단지로";
       }
       if (hint) {
-        hint.textContent = !gu
-          ? "버블을 누르면 구 → 동 → 아파트로 내려갑니다"
-          : (dong ? "아파트 버블을 누르면 아래 카드가 그 단지로 좁혀집니다" : "동 버블을 누르면 그 동 아파트만 보입니다");
+        hint.textContent = view === "all"
+          ? "단지명 · 최저 호가 · 기준가 대비 %가 한눈에 보입니다"
+          : (view === "gu" ? "구 버블을 누르면 그 구의 동별로 좁혀집니다" : "동 버블을 누르면 그 단지 카드로 이동합니다");
       }
     }
 
@@ -2624,139 +2709,93 @@
       reRenderMap();
     }
 
-    // 버블이 서로 겹치지 않도록 픽셀 좌표에서 서로 밀어낸다(좌표는 그대로, 라벨만 이동)
-    function reDeoverlap(ops, minPx) {
-      const zoom = reMap.getZoom();
-      const arr = ops.map(o => {
-        const px = reMap.project(L.latLng(o.lat, o.lng), zoom);
-        return { o: o, x: px.x, y: px.y, ox: px.x, oy: px.y };
-      });
-      for (let iter = 0; iter < 30; iter++) {
-        let moved = false;
-        for (let i = 0; i < arr.length; i++) {
-          for (let j = i + 1; j < arr.length; j++) {
-            const a = arr[i], b = arr[j];
-            let dx = b.x - a.x, dy = b.y - a.y;
-            let d = Math.sqrt(dx * dx + dy * dy);
-            if (d === 0) { dx = 0.01; dy = 0; d = 0.01; }
-            if (d < minPx) {
-              const push = (minPx - d) / 2 + 0.6;
-              const ux = dx / d, uy = dy / d;
-              a.x -= ux * push; a.y -= uy * push;
-              b.x += ux * push; b.y += uy * push;
-              moved = true;
-            }
-          }
-        }
-        if (!moved) break;
-      }
-      arr.forEach(v => { v.o.dx = v.x - v.ox; v.o.dy = v.y - v.oy; });
-      return ops;
-    }
-
     function reRenderMap() {
       if (!reEnsureMap()) return;
       const base = reFilteredRows().filter(r => Number(r.lat) && Number(r.lng));
-      const view = state.reMapView || "gu";
+      const view = state.reMapView || "all";
       const gu = state.reMapGu, dong = state.reMapDong;
+      reLayer.clearLayers();
+      reLineLayer.clearLayers();
+
+      if (view === "all") {
+        const groups = reComplexGroups(base);
+        if (groups.length) {
+          reMap.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lng])).pad(0.16), { animate: false, maxZoom: 11 });
+        } else {
+          reMap.setView([37.49, 127.05], 10);
+        }
+        const placed = reLayoutLabels(groups, 122, 30);
+        placed.forEach(p => {
+          const g = p.o;
+          const color = reColor(g.pct);
+          L.circleMarker([g.lat, g.lng], {
+            radius: 5, color: "#fff", weight: 1.6, fillColor: color, fillOpacity: 1
+          }).addTo(reLineLayer);
+          if (p.moved) {
+            L.polyline([[g.lat, g.lng], p.latlng], {
+              color: "#94a3b8", weight: 1, opacity: .85, dashArray: "2,3"
+            }).addTo(reLineLayer);
+          }
+          const icon = L.divIcon({
+            className: "re-lab-wrap",
+            html: reLabelHTML(g, state.reChip === g.complexNo),
+            iconSize: [122, 30], iconAnchor: [61, 15]
+          });
+          const m = L.marker(p.latlng, { icon: icon, riseOnHover: true, keyboard: false });
+          m.bindPopup(rePopHTML(g), { maxWidth: 260 });
+          m.on("click", () => reFocusComplex(g));
+          m.addTo(reLayer);
+        });
+        reRenderCrumb();
+        setTimeout(() => { if (reMap) reMap.invalidateSize(); }, 80);
+        return;
+      }
+
       let scope = base;
-      if (view !== "gu" && gu) scope = scope.filter(r => r.gu === gu);
-      if (view === "apt" && dong) scope = scope.filter(r => r.dong === dong);
+      if (gu) scope = scope.filter(r => r.gu === gu);
+      if (view === "dong" && dong) scope = scope.filter(r => r.dong === dong);
 
       const groups = {};
       scope.forEach(r => {
-        let k, label;
-        if (view === "gu") { k = r.gu || "기타"; label = reShortName(k, 6); }
-        else if (view === "dong") { k = (r.gu || "") + "|" + (r.dong || "기타"); label = reShortName(r.dong || "기타", 5); }
-        else { k = r.complexNo || r.complex; label = reShortName(r.complex, 5); }
-        if (!groups[k]) groups[k] = { label: label, rows: [] };
+        const k = view === "gu" ? (r.gu || "기타") : ((r.gu || "") + "|" + (r.dong || "기타"));
+        if (!groups[k]) groups[k] = { label: view === "gu" ? (r.gu || "기타") : (r.dong || "기타"), rows: [] };
         groups[k].rows.push(r);
       });
 
       const ops = Object.keys(groups).map(k => {
         const rows = groups[k].rows;
         const mid = reMid(rows);
-        let pct = null, cls = view === "apt" ? "apt" : "gu";
-        if (view === "apt") {
-          const vals = rows.map(r => (r.dropPct === null ? 999 : r.dropPct));
-          const minv = Math.min.apply(null, vals);
-          pct = minv === 999 ? null : minv;
-          if (rows.some(r => r.kind === "hot")) cls += " hot";
-        } else {
-          pct = reAvg(rows);
-        }
-        return { rows: rows, lat: mid[0], lng: mid[1], pct: pct, cls: cls, label: groups[k].label, count: rows.length };
+        const cg = reComplexGroups(rows);
+        const pct = view === "gu" ? reAvg(cg) : (cg[0] ? cg[0].pct : reAvg(cg));
+        return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct, label: groups[k].label, count: cg.length };
       });
 
-      // 줌을 먼저 맞춘 뒤, 그 줌에서 버블이 겹치지 않도록 픽셀 단위로 밀어낸다
       if (ops.length) {
-        reMap.fitBounds(L.latLngBounds(ops.map(o => [o.lat, o.lng])).pad(0.28), {
-          animate: true,
-          maxZoom: view === "apt" ? 15 : (view === "dong" ? 13 : 11)
+        reMap.fitBounds(L.latLngBounds(ops.map(o => [o.lat, o.lng])).pad(0.45), {
+          animate: false, maxZoom: view === "gu" ? 11 : 14
         });
       } else {
         reMap.setView([37.49, 127.05], 10);
       }
 
-      reLayer.clearLayers();
-      const size = view === "apt" ? 44 : 50;
-      reDeoverlap(ops, size + 6).forEach(o => {
-        const icon = L.divIcon({
-          className: "re-bub-wrap",
-          html: '<div class="re-bub ' + o.cls + '" style="--c:' + reColor(o.pct) + '">' +
-            escHtml(o.label) + (o.count ? '<small>' + o.count + '건 ' + rePctText(o.pct) + '</small>' : '') + '</div>',
-          iconSize: [size, size], iconAnchor: [size / 2 - (o.dx || 0), size / 2 - (o.dy || 0)]
-        });
-        const m = L.marker([o.lat, o.lng], { icon: icon, riseOnHover: true, keyboard: false });
-
+      ops.forEach(o => {
+        const m = reBubbleMarker(o.lat, o.lng, o.label, o.pct, o.count);
         if (view === "gu") {
           m.on("click", () => {
             state.reMapGu = o.rows[0].gu || "";
             state.reMapDong = "";
             state.reMapView = "dong";
             state.reChip = "";
-            document.querySelectorAll("#re-map-views .chip").forEach(c =>
-              c.classList.toggle("active", c.getAttribute("data-view") === "dong"));
-            reApplyScope();
-          });
-        } else if (view === "dong") {
-          m.on("click", () => {
-            state.reMapDong = o.rows[0].dong || "";
-            state.reMapView = "apt";
-            state.reChip = "";
-            document.querySelectorAll("#re-map-views .chip").forEach(c =>
-              c.classList.toggle("active", c.getAttribute("data-view") === "apt"));
+            syncViewChips();
             reApplyScope();
           });
         } else {
-          const item = o.rows.find(r => r.kind === "item") || o.rows[0];
-          const prices = o.rows.map(r => r.price || r.priceMan || 0).filter(Boolean);
-          const lowPrice = prices.length ? Math.min.apply(null, prices) : null;
-          const eok = lowPrice ? reEok(lowPrice) : "-";
-          m.bindPopup(
-            '<div class="re-pop"><b>' + escHtml(o.rows[0].complex) + '</b>' +
-            '<div class="r"><span>위치</span><b>' + escHtml((o.rows[0].gu || "") + " " + (o.rows[0].dong || "")) + '</b></div>' +
-            '<div class="r"><span>최저 ' + (item.kind === "hot" ? "핫딜가" : "호가") + '</span><b>' + escHtml(eok) + '</b></div>' +
-            (item.refRangeText || item.refText ? '<div class="r"><span>기준 시세</span><b>' + escHtml(item.refRangeText || item.refText) + '</b></div>' : '') +
-            '<div class="r"><span>시세 대비</span><b style="color:' + reColor(o.pct) + '">' + rePctText(o.pct) + '</b></div>' +
-            (item.tradeText ? '<div class="r"><span>최근 실거래</span><b>' + escHtml(item.tradeText) + '</b></div>' : '') +
-            (item.headline ? '<div class="r"><span>핫딜</span><b>' + escHtml(item.headline) + '</b></div>' : '') +
-            '<a href="' + escHtml(item.url) + '" target="_blank" rel="noopener">네이버 부동산 열기 →</a></div>',
-            { maxWidth: 250 }
-          );
           m.on("click", () => {
-            state.reChip = o.rows[0].complexNo;
-            state.reSkipMap = true;
-            renderRealEstate(state.data);
-            state.reSkipMap = false;
-            setTimeout(() => {
-              const card = document.querySelector('#re-list [data-complex="' + o.rows[0].complexNo + '"]');
-              if (card) {
-                card.scrollIntoView({ behavior: "smooth", block: "center" });
-                card.classList.add("re-hit");
-                setTimeout(() => card.classList.remove("re-hit"), 1600);
-              }
-            }, 90);
+            const g = o.groups[0];
+            state.reMapGu = o.rows[0].gu || "";
+            state.reMapDong = o.rows[0].dong || "";
+            if (g) reFocusComplex(g);
+            else { syncViewChips(); reApplyScope(); }
           });
         }
         m.addTo(reLayer);
@@ -2766,11 +2805,27 @@
       setTimeout(() => { if (reMap) reMap.invalidateSize(); }, 80);
     }
 
-    function reEok(man) {
-      const e = Math.floor(man / 10000), r = man % 10000;
-      if (e && r) return e + "억 " + r.toLocaleString("ko-KR");
-      if (e) return e + "억";
-      return r.toLocaleString("ko-KR") + "만";
+    function syncViewChips() {
+      document.querySelectorAll("#re-map-views .chip").forEach(c =>
+        c.classList.toggle("active", c.getAttribute("data-view") === (state.reMapView || "all")));
+    }
+
+    // 9개 단지 퀵 요약 바
+    function reRenderQuick() {
+      const el = document.getElementById("re-quick");
+      if (!el) return;
+      const { items } = reRows();
+      const groups = reComplexGroups(items);
+      groups.sort((a, b) => {
+        const x = a.pct === null ? 999 : a.pct, y = b.pct === null ? 999 : b.pct;
+        return x - y;
+      });
+      el.innerHTML = groups.map(g =>
+        '<button type="button" class="re-q' + (state.reChip === g.complexNo ? " on" : "") + '"' +
+        ' data-no="' + escHtml(g.complexNo) + '" style="--c:' + reColor(g.pct) + '">' +
+        '<i></i><b>' + escHtml(reShort(g.complex, g.complexNo)) + '</b>' +
+        escHtml(reEokShort(g.price)) + ' <em>' + rePctText(g.pct) + '</em></button>'
+      ).join("");
     }
 
     function reRenderLegend() {
@@ -2786,7 +2841,7 @@
       ];
       el.innerHTML = legend.map(l =>
         '<span><i style="background:' + l.color + '"></i>' + escHtml(l.label) + '</span>'
-      ).join("") + '<span style="color:#94a3b8;">점선 테두리 = SNS·실거래 핫딜</span>';
+      ).join("");
     }
 
     function renderStocks(d) {
@@ -5310,26 +5365,24 @@
       const note = e.target.closest("#re-filter-reset");
       if (!note) return;
       state.reTypeSel = []; state.reRegionSel = []; state.reChip = "";
-      state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "gu";
-      document.querySelectorAll("#re-map-views .chip").forEach(c =>
-        c.classList.toggle("active", c.getAttribute("data-view") === "gu"));
+      state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "all";
+      syncViewChips();
       document.querySelectorAll("#re-type-filters .chip, #re-region-filters .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-filter") === "all");
       });
       renderRealEstate(state.data);
     });
 
-    // 지도: 구별 / 동별 / 아파트별 전환 + 브레드크럼
+    // 지도: 전체 단지 한눈에 / 구별 / 동별 전환 + 브레드크럼
     document.getElementById("re-map-views").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       const v = btn.getAttribute("data-view");
       state.reMapView = v;
+      if (v === "all") { state.reMapGu = ""; state.reMapDong = ""; }
       if (v === "gu") { state.reMapGu = ""; state.reMapDong = ""; }
       if (v === "dong") { state.reMapDong = ""; }
-      document.querySelectorAll("#re-map-views .chip").forEach(c => {
-        c.classList.toggle("active", c.getAttribute("data-view") === v);
-      });
+      syncViewChips();
       reApplyScope();
     });
 
@@ -5337,21 +5390,35 @@
       const seg = e.target.closest(".seg");
       if (!seg) return;
       const lv = seg.getAttribute("data-lv");
-      if (lv === "gu") { state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "gu"; }
-      if (lv === "dong") { state.reMapDong = ""; state.reMapView = "dong"; }
-      document.querySelectorAll("#re-map-views .chip").forEach(c => {
-        c.classList.toggle("active", c.getAttribute("data-view") === (state.reMapView || "gu"));
-      });
+      if (lv === "all") { state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "all"; }
+      if (lv === "gu") { state.reMapDong = ""; state.reMapView = "gu"; }
+      syncViewChips();
       reApplyScope();
     });
 
     document.getElementById("re-map-back").addEventListener("click", () => {
-      if (state.reMapDong) { state.reMapDong = ""; state.reMapView = "dong"; }
-      else { state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "gu"; }
-      document.querySelectorAll("#re-map-views .chip").forEach(c => {
-        c.classList.toggle("active", c.getAttribute("data-view") === state.reMapView);
-      });
+      if (state.reMapView === "dong") { state.reMapDong = ""; state.reMapView = "gu"; }
+      else { state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "all"; }
+      syncViewChips();
       reApplyScope();
+    });
+
+    // 단지 퀵 요약 바
+    document.getElementById("re-quick").addEventListener("click", (e) => {
+      const btn = e.target.closest(".re-q");
+      if (!btn) return;
+      const { items } = reRows();
+      const g = reComplexGroups(items).find(x => String(x.complexNo) === btn.getAttribute("data-no"));
+      if (!g) return;
+      if (state.reChip === g.complexNo) {          // 같은 칩을 다시 누르면 해제
+        state.reChip = "";
+        state.reSkipMap = true;
+        renderRealEstate(state.data);
+        state.reSkipMap = false;
+        reRenderMap();
+        return;
+      }
+      reFocusComplex(g);
     });
 
     document.getElementById("housing-filters").addEventListener("click", (e) => {

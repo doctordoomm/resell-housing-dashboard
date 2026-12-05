@@ -2,19 +2,20 @@
 """네이버 부동산에서 관심 단지 + 주요 인기지역 대장 단지의 매매 매물을 받아
 '급매'와 '시세 대비 저가 호가'를 골라 data.json의 realEstate를 갱신한다.
 
+기준가(refPrice) 규칙
+  1순위 : KB부동산 일반평균가 (네이버 부동산 '시세/실거래가 → KB부동산')
+  2순위 : 최근 6개월 실거래가 (국토교통부)
+          단, KB 일반평균가가 있어도 최근 실거래가가 그보다 높으면(=KB 시세가
+          최근 거래를 못 따라간 경우) 실거래가를 기준가로 쓴다.
+  3순위 : 한국부동산원 시세 일반가
+
 분류 기준
-  · 시세 대비 저가 (below_market) : 호가가 기준 시세(시세 일반가)보다
-        3% 이상 또는 5,000만 원 이상 낮은 매물. '급매' 문구가 없어도 잡는다.
+  · 시세 대비 저가 (below_market) : 호가가 기준가보다 3% 이상 또는 5,000만 원 이상 낮은 매물.
   · 급매 (urgent)                : 매물 설명/태그에 '급매'가 있는 매물.
   · 최저 호가 (cheapest)          : 같은 평형(전용면적)에서 수집된 매물 중 가장 싼 호가.
   · 관심 (interest)              : 그 외.
 
-기준 시세는 MARKET_REF에 단지·평형별로 기록한다(네이버 부동산 시세/실거래가 화면의
-한국부동산원 시세 또는 KB부동산 시세, 국토교통부 실거래가). 네이버 화면에서 값을 확인하면
-MARKET_REF를 갱신하면 된다.
-
 지도용 좌표(lat/lng)·구(gu)·동(dong)은 네이버 부동산 단지검색 API에서 확인한 값을 쓴다.
-HOTDROPS는 실거래/호가 실측 + 언론·커뮤니티에서 화제가 된 저가 사례로, 지도와 카드에 함께 나온다.
 
 ※ 네이버 부동산은 해외 클라우드 IP(GitHub Actions 기본 러너 등)에서 접속이 막힌다.
    그래서 이 스크립트는 실패해도 종료코드 0으로 끝나고 data.json을 건드리지 않는다.
@@ -63,15 +64,19 @@ TARGETS = [
      "lat": 37.375122, "lng": 127.106989},
 ]
 
-# 단지·평형별 기준 시세(만원). low/general/high + 출처/기준일 + 최근 실거래.
+# 단지·평형별 시세. 모두 2026-12-05 네이버 부동산 화면(시세/실거래가)에서 확인한 값.
+#   kb   : KB부동산 시세(하위/일반/상위) — 없으면 생략
+#   kab  : 한국부동산원 시세(하한/상한 + 일반평균가) — 없으면 생략
+#   trades : 국토교통부 실거래(최신순). trades[0]이 가장 최근 거래.
+#   asking : 2026-12-05 네이버 부동산 매물 최저 호가(참고용, 수집 실패 시 표시용)
 MARKET_REF = {
     "136150": {
-        "provider": "한국부동산원 시세 (네이버 부동산)",
-        "asOf": "2026-11-23",
+        "provider": "KB부동산 시세 (네이버 부동산)",
+        "asOf": "2026-11-30",
         "types": {
             "74": {
                 "label": "103H/74㎡",
-                "low": 121500, "general": 124000, "high": 127000,
+                "kb": {"low": 123000, "general": 125500, "high": 128500, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-05", "price": 130000, "floor": "1층"},
                     {"date": "2026-04-18", "price": 127000, "floor": "13층"},
@@ -80,36 +85,33 @@ MARKET_REF = {
             },
             "84": {
                 "label": "116D/84㎡",
-                "low": 128000, "general": 131000, "high": 134000,
+                "kb": {"low": 128000, "general": 131000, "high": 134000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-24", "price": 138100, "floor": "12층"},
                     {"date": "2026-08-12", "price": 138900, "floor": "20층"},
-                    {"date": "2026-05-09", "price": 127500, "floor": "-"},
+                    {"date": "2026-05-18", "price": 127500, "floor": "8층"},
                 ],
             },
         },
     },
     "121977": {
-        "provider": "KB부동산 / 한국부동산원 시세 (네이버 부동산)",
-        "asOf": "2026-11-23",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
+        "asOf": "2026-11-30",
         "types": {
-            "52": {
-                "label": "73/52㎡",
-                "low": 120000, "general": 125000, "high": 135000, "provider": "KB부동산",
-                "trades": [{"date": "2026-06-20", "price": 130000, "floor": "13층"}],
-            },
             "59": {
                 "label": "83A/59㎡",
-                "low": 167500, "general": 175000, "high": 180000, "provider": "KB부동산",
+                "kb": {"low": 167500, "general": 175000, "high": 180000, "asOf": "2026-11-30"},
+                "kab": {"low": 165000, "general": 175000, "high": 185000, "asOf": "2026-11-30"},
                 "trades": [
+                    {"date": "2026-11-12", "price": 180000, "floor": "5층"},
                     {"date": "2026-10-24", "price": 175000, "floor": "2층"},
                     {"date": "2026-07-04", "price": 179500, "floor": "5층"},
-                    {"date": "2026-05-09", "price": 171800, "floor": "16층"},
                 ],
             },
             "84": {
                 "label": "109A/84㎡",
-                "low": 192000, "general": 202000, "high": 212000, "provider": "한국부동산원",
+                "kb": {"low": 192500, "general": 200000, "high": 211000, "asOf": "2026-11-30"},
+                "kab": {"low": 192000, "general": 202000, "high": 212000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-10-01", "price": 212000, "floor": "7층"},
                     {"date": "2026-09-05", "price": 209000, "floor": "28층"},
@@ -119,21 +121,23 @@ MARKET_REF = {
         },
     },
     "136913": {
-        "provider": "한국부동산원 시세 (네이버 부동산)",
-        "asOf": "2026-11-23",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
+        "asOf": "2026-11-30",
         "types": {
             "84": {
                 "label": "112E/84㎡",
-                "low": 141000, "general": 149000, "high": 157000,
+                "kb": {"low": 152500, "general": 159000, "high": 165000, "asOf": "2026-11-30"},
+                "kab": {"low": 141000, "general": 149000, "high": 157000, "asOf": "2026-11-30"},
                 "trades": [
+                    {"date": "2026-11-28", "price": 153000, "floor": "18층"},
                     {"date": "2026-11-13", "price": 149000, "floor": "24층"},
-                    {"date": "2026-10-23", "price": 160000, "floor": "18층"},
-                    {"date": "2026-09-30", "price": 158000, "floor": "22층"},
+                    {"date": "2026-10-23", "price": 163000, "floor": "11층"},
                 ],
             },
             "99": {
                 "label": "99A/99㎡",
-                "low": 122000, "general": 128500, "high": 135000,
+                "kb": {"low": 129000, "general": 134500, "high": 138500, "asOf": "2026-11-30"},
+                "kab": {"low": 122000, "general": 128500, "high": 135000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-06-17", "price": 130000, "floor": "19층"},
                     {"date": "2026-06-10", "price": 132000, "floor": "17층"},
@@ -142,16 +146,14 @@ MARKET_REF = {
             },
         },
     },
-
-    # ── 2026-12-05 원격 브라우저(KR) 실측 ──────────────────────────────
     "22627": {
-        "provider": "한국부동산원 · KB부동산 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "59": {
                 "label": "84/59㎡",
-                "low": 270000, "general": 287500, "high": 300000,
-                "provider": "KB부동산 일반 28억7,500 / 한국부동산원 27억~30억",
+                "kb": {"low": 272500, "general": 287500, "high": 295000, "asOf": "2026-11-30"},
+                "kab": {"low": 270000, "general": 285000, "high": 300000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-10-30", "price": 288000, "floor": "21층"},
                     {"date": "2026-10-23", "price": 271000, "floor": "2층"},
@@ -161,8 +163,8 @@ MARKET_REF = {
             },
             "84": {
                 "label": "111C/84㎡",
-                "low": 310000, "general": 327500, "high": 345000,
-                "provider": "한국부동산원 31억~34억5,000",
+                "kb": {"low": 307500, "general": 320000, "high": 335000, "asOf": "2026-11-30"},
+                "kab": {"low": 310000, "general": 327500, "high": 345000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-11", "price": 315000, "floor": "9층"},
                     {"date": "2026-11-10", "price": 328000, "floor": "15층"},
@@ -173,13 +175,13 @@ MARKET_REF = {
         },
     },
     "236": {
-        "provider": "한국부동산원 · KB부동산 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "76": {
                 "label": "101/76㎡",
-                "low": 315000, "general": 301700, "high": 335000,
-                "provider": "KB부동산 일반 30억1,700 / 한국부동산원 31억5,000~33억5,000",
+                "kb": {"low": 293300, "general": 301700, "high": 306700, "asOf": "2026-11-30"},
+                "kab": {"low": 315000, "general": 325000, "high": 335000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-16", "price": 308500, "floor": "12층"},
                     {"date": "2026-11-13", "price": 312000, "floor": "14층"},
@@ -189,8 +191,8 @@ MARKET_REF = {
             },
             "84": {
                 "label": "115/84㎡",
-                "low": 355000, "general": 370000, "high": 385000,
-                "provider": "한국부동산원 35억5,000~38억5,000",
+                "kb": {"low": 326700, "general": 335000, "high": 343300, "asOf": "2026-11-30"},
+                "kab": {"low": 355000, "general": 370000, "high": 385000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-20", "price": 340000, "floor": "5층"},
                     {"date": "2026-11-07", "price": 350000, "floor": "8층"},
@@ -201,13 +203,13 @@ MARKET_REF = {
         },
     },
     "142155": {
-        "provider": "한국부동산원 · KB부동산 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "59": {
                 "label": "80A/59㎡",
-                "low": 422500, "general": 460000, "high": 487500,
-                "provider": "KB부동산 하위 42억2,500 / 일반 46억 / 상위 48억7,500",
+                "kb": {"low": 422500, "general": 460000, "high": 487500, "asOf": "2026-11-30"},
+                "kab": {"low": 420000, "general": 450000, "high": 480000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-09-12", "price": 485000, "floor": "9층"},
                     {"date": "2026-09-05", "price": 480000, "floor": "9층"},
@@ -217,8 +219,8 @@ MARKET_REF = {
             },
             "84": {
                 "label": "113N/84㎡",
-                "low": 600000, "general": 635000, "high": 670000,
-                "provider": "한국부동산원 60억~67억",
+                "kb": {"low": 520000, "general": 565000, "high": 680000, "asOf": "2026-11-30"},
+                "kab": {"low": 600000, "general": 635000, "high": 670000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-24", "price": 535000, "floor": "8층"},
                     {"date": "2026-11-24", "price": 669000, "floor": "9층"},
@@ -229,38 +231,39 @@ MARKET_REF = {
         },
     },
     "125930": {
-        "provider": "한국부동산원 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "59": {
                 "label": "83A/59㎡",
-                "low": 195000, "general": 203500, "high": 212000,
+                "kb": {"low": 203700, "general": 213300, "high": 218300, "asOf": "2026-11-30"},
+                "kab": {"low": 195000, "general": 203500, "high": 212000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-09-05", "price": 210000, "floor": "7층"},
                     {"date": "2026-08-24", "price": 221500, "floor": "19층"},
                     {"date": "2026-08-17", "price": 214000, "floor": "13층"},
-                    {"date": "2026-07-20", "price": 220000, "floor": "21층"},
                 ],
             },
             "84": {
                 "label": "110A/84㎡",
-                "low": 235000, "general": 246500, "high": 258000,
+                "kb": {"low": 236700, "general": 247700, "high": 258300, "asOf": "2026-11-30"},
+                "kab": {"low": 235000, "general": 246500, "high": 258000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-11-07", "price": 261500, "floor": "32층"},
                     {"date": "2026-10-17", "price": 255000, "floor": "25층"},
                     {"date": "2026-08-29", "price": 259000, "floor": "28층"},
-                    {"date": "2026-07-06", "price": 229500, "floor": "1층"},
                 ],
             },
         },
     },
     "25902": {
-        "provider": "한국부동산원 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "59": {
                 "label": "84A/59㎡",
-                "low": 109000, "general": 117500, "high": 126000,
+                "kb": {"low": 121500, "general": 126000, "high": 131000, "asOf": "2026-11-30"},
+                "kab": {"low": 109000, "general": 117500, "high": 126000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-08-14", "price": 130000, "floor": "4층"},
                     {"date": "2026-06-13", "price": 125000, "floor": "8층"},
@@ -271,116 +274,34 @@ MARKET_REF = {
         },
     },
     "3621": {
-        "provider": "한국부동산원 시세 (네이버 부동산)",
+        "provider": "KB부동산 · 한국부동산원 시세 (네이버 부동산)",
         "asOf": "2026-11-30",
         "types": {
             "84": {
                 "label": "108/84㎡",
-                "low": 247000, "general": 256000, "high": 265000,
+                "kb": {"low": 245000, "general": 255000, "high": 264000, "asOf": "2026-11-30"},
+                "kab": {"low": 247000, "general": 256000, "high": 265000, "asOf": "2026-11-30"},
                 "trades": [
                     {"date": "2026-06-20", "price": 264000, "floor": "20층"},
                     {"date": "2026-05-28", "price": 248000, "floor": "28층"},
                     {"date": "2026-05-04", "price": 244000, "floor": "12층"},
-                    {"date": "2026-04-29", "price": 265000, "floor": "26층"},
                 ],
             },
         },
     },
 }
 
-# 실거래/호가 + 언론·커뮤니티에서 화제가 된 '너무 싸게 나온' 사례.
-# 가격은 2026-12-05 네이버 부동산·국토부 실거래로 확인한 값만 넣는다.
-HOTDROPS = [
-    {
-        "id": "hot-142155-84",
-        "complex": "래미안원베일리", "complexNo": "142155",
-        "gu": "서초구", "dong": "반포동", "area": "서초",
-        "lat": 37.5068, "lng": 126.998185,
-        "typeLabel": "84.98㎡", "priceMan": 535000, "priceText": "53억 5,000",
-        "refMan": 635000, "refText": "시세 60억~67억 · 일반 63억 5,000",
-        "dropPct": -15.7,
-        "headline": "같은 날 9층 66.9억 vs 8층 53.5억 — 13.4억 차이",
-        "detail": "2026-11-24 국토부 실거래로 8층 53.5억과 9층 66.9억이 나란히 신고됐습니다. 59㎡ 최저 호가도 40억까지 내려와 KB 일반시세 46억 대비 -13%입니다.",
-        "caution": "8층 저가 거래는 층·특수관계 여부 확인 필요. 59㎡ 40억 매물은 '하락' 표기 급매입니다.",
-        "sourceName": "국토교통부 실거래(2026.11.24) · 매일경제 2026.11.30",
-        "sourceUrl": "https://www.mk.co.kr/news/realestate/12221815",
-        "publishedAt": "2026-11-30",
-        "url": "https://new.land.naver.com/complexes/142155",
-    },
-    {
-        "id": "hot-22627-84",
-        "complex": "잠실엘스", "complexNo": "22627",
-        "gu": "송파구", "dong": "잠실동", "area": "잠실",
-        "lat": 37.513348, "lng": 127.081556,
-        "typeLabel": "111C/84㎡", "priceMan": 290000, "priceText": "29억",
-        "refMan": 327500, "refText": "시세 31억~34억 5,000 · 일반 32억 7,500",
-        "dropPct": -11.5,
-        "headline": "30억선 붕괴 — 11/9 실거래 31억, 호가는 29억",
-        "detail": "전용 84㎡ 최저 호가 29억(102동 저층), 109A는 28.5억. 전용 59㎡는 26.8억까지 나왔습니다. 11월 9일 같은 평형 실거래는 31억이었습니다.",
-        "caution": "저층·전세 낀 매물(전용59 26.8억은 전세 10.1억 안고) 포함. 매경·뉴시스가 28.5억 매물을 보도했습니다.",
-        "sourceName": "네이버 부동산 실측 · 매일경제 2026.11.30 · 뉴시스 2026.12.02",
-        "sourceUrl": "https://www.newsis.com/view/NISX20261202_0003892969",
-        "publishedAt": "2026-12-02",
-        "url": "https://new.land.naver.com/complexes/22627",
-    },
-    {
-        "id": "hot-236-76",
-        "complex": "은마아파트", "complexNo": "236",
-        "gu": "강남구", "dong": "대치동", "area": "강남",
-        "lat": 37.49764, "lng": 127.065056,
-        "typeLabel": "101/76㎡", "priceMan": 279000, "priceText": "27억 9,000",
-        "refMan": 301700, "refText": "시세 31억 5,000~33억 5,000 · KB 일반 30억 1,700",
-        "dropPct": -7.5,
-        "headline": "'강남 블프' — 30억선 깨진 재건축 대장",
-        "detail": "전용 76㎡ 최저 호가 27.9억(18동 저층, 조합원 지위양도). 11월 실거래는 30.35억~31.8억으로 호가가 실거래보다 2~3억 낮습니다.",
-        "caution": "재건축 조합원 지위양도·전세 낀 매물이 섞여 있습니다. 11/30 매경은 27억 매물로 보도.",
-        "sourceName": "네이버 부동산 실측 · 매일경제 2026.11.30",
-        "sourceUrl": "https://www.mk.co.kr/news/realestate/12221815",
-        "publishedAt": "2026-11-30",
-        "url": "https://new.land.naver.com/complexes/236",
-    },
-    {
-        "id": "hot-22809-59",
-        "complex": "래미안파크팰리스", "complexNo": "22809",
-        "gu": "송파구", "dong": "가락동", "area": "가락",
-        "lat": 37.498181, "lng": 127.132407,
-        "typeLabel": "86/59㎡", "priceMan": 210000, "priceText": "21억",
-        "refMan": 212500, "refText": "시세 20억 5,000~22억",
-        "dropPct": -1.2,
-        "headline": "로얄층 12층이 21억 — 9월 실거래 22.9억보다 낮게",
-        "detail": "101동 12층(16층 중) 남동향이 21억에 나왔습니다. 2026년 9월 같은 평형 6층 실거래는 22.9억, 5층은 21.9억이었습니다.",
-        "caution": "시세 대비로는 보합(-1%). 실거래 대비로는 1~2억 낮은 '저가 급매' 성격입니다.",
-        "sourceName": "네이버 부동산 실측 2026.12.05 (커뮤니티 '로얄층 급매' 화제)",
-        "sourceUrl": "https://new.land.naver.com/complexes/22809",
-        "publishedAt": "2026-12-05",
-        "url": "https://new.land.naver.com/complexes/22809",
-    },
-    {
-        "id": "hot-27482-84",
-        "complex": "강일리버파크10단지", "complexNo": "27482",
-        "gu": "강동구", "dong": "강일동", "area": "강일",
-        "lat": 37.560728, "lng": 127.181055,
-        "typeLabel": "110/84㎡", "priceMan": 68000, "priceText": "6억 8,000 (실거래)",
-        "refMan": 135000, "refText": "부동산뱅크 일반 13억 5,000",
-        "dropPct": -49.6,
-        "headline": "실거래 6.8억 — 시세의 절반, 서울 급락 1위로 화제",
-        "detail": "2026-09-30 13층 110㎡가 6.8억에 신고됐습니다. 직전 같은 평형 실거래는 2025-10 11.5억, 현재 최저 호가는 12.95억입니다.",
-        "caution": "직거래·특수관계·경매 등 특수거래 가능성이 큽니다. 시세 판단 근거로 쓰지 말고 '확인 필요' 사례로 보세요.",
-        "sourceName": "국토교통부 실거래(2026.09.30) · 급락 순위 커뮤니티 확산",
-        "sourceUrl": "https://new.land.naver.com/complexes/27482",
-        "publishedAt": "2026-09-30",
-        "url": "https://new.land.naver.com/complexes/27482",
-    },
-]
-
 CRITERIA = {
-    "basis": "시세 일반가",
+    "basis": "KB일반 → 최근실거래 → 부동산원",
     "belowMarketPct": 3.0,
     "belowMarketMan": 5000,
+    "tradeWindowDays": 180,
     "description": (
-        "급매 표기 매물과 함께, 호가가 기준 시세(한국부동산원 시세 범위의 일반가, KB부동산이 있으면 일반평균가)"
-        "보다 3% 이상 또는 5,000만 원 이상 낮은 매물을 '시세 대비 저가'로 표시합니다. "
-        "'급매' 문구가 없어도 가격이 낮으면 잡힙니다. 지도 색은 같은 기준(일반 시세 대비)으로 칠합니다."
+        "기준가는 KB부동산 일반평균가를 먼저 쓰고, 최근 6개월 실거래가가 그보다 높으면 "
+        "(시세가 최근 거래를 못 따라간 경우) 그 실거래가를 기준가로 씁니다. KB 시세가 없으면 "
+        "최근 실거래가 → 한국부동산원 일반가 순입니다. 호가가 기준가보다 3% 이상 또는 5,000만 원 "
+        "이상 낮으면 '시세 대비 저가', 매물에 '급매' 표기가 있으면 '급매'로 표시합니다. "
+        "카드의 최근 실거래·호가 대비 %도 함께 보세요."
     ),
 }
 
@@ -392,6 +313,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 PER_COMPLEX = 6
 PAGES_PER_TYPE = 2
+TRADE_WINDOW_DAYS = CRITERIA["tradeWindowDays"]
 
 
 def log(msg):
@@ -445,6 +367,17 @@ def short_date(ymd):
     return f"{m.group(1)[2:]}.{m.group(2)}.{m.group(3)}" if m else str(ymd or "")
 
 
+def days_since(ymd):
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(ymd or ""))
+    if not m:
+        return 9999
+    try:
+        d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=KST)
+    except ValueError:
+        return 9999
+    return (datetime.now(KST) - d).days
+
+
 def area_key(area2):
     """'84㎡' / '84m²' / '74.5' → '84' (전용면적 정수부)"""
     m = re.search(r"(\d+(?:\.\d+)?)", str(area2 or ""))
@@ -457,6 +390,44 @@ def in_area_range(area2, target):
         return False
     v = float(m.group(1))
     return target - 1.0 <= v <= target + 2.5
+
+
+def pick_ref(type_ref):
+    """기준가 결정: KB일반 → (KB보다 높은) 최근실거래 → 최근실거래 → 부동산원 일반."""
+    kb = type_ref.get("kb") or {}
+    kab = type_ref.get("kab") or {}
+    trades = type_ref.get("trades") or []
+    latest = trades[0] if trades else None
+    latest_recent = latest if (latest and days_since(latest.get("date")) <= TRADE_WINDOW_DAYS) else None
+
+    if kb.get("general"):
+        if latest_recent and latest_recent["price"] > kb["general"]:
+            return {
+                "price": latest_recent["price"], "source": "최근실거래", "sourceKey": "trade",
+                "asOf": latest_recent.get("date", ""), "low": kb.get("low"), "high": kb.get("high"),
+                "rangeLabel": "KB",
+                "why": "KB 일반시세보다 최근 실거래가 높아 실거래를 기준으로",
+            }
+        return {
+            "price": kb["general"], "source": "KB일반", "sourceKey": "kb",
+            "asOf": kb.get("asOf") or "", "low": kb.get("low"), "high": kb.get("high"),
+            "rangeLabel": "KB", "why": "",
+        }
+    if latest_recent:
+        return {
+            "price": latest_recent["price"], "source": "최근실거래", "sourceKey": "trade",
+            "asOf": latest_recent.get("date", ""),
+            "low": (kab or {}).get("low"), "high": (kab or {}).get("high"),
+            "rangeLabel": "부동산원", "why": "KB 시세 없음",
+        }
+    if kab.get("general"):
+        return {
+            "price": kab["general"], "source": "부동산원", "sourceKey": "kab",
+            "asOf": kab.get("asOf") or "", "low": kab.get("low"), "high": kab.get("high"),
+            "rangeLabel": "부동산원", "why": "KB 시세·최근 실거래 없음",
+        }
+    return {"price": None, "source": "", "sourceKey": "", "asOf": "",
+            "low": None, "high": None, "rangeLabel": "", "why": "시세 미확인"}
 
 
 def fetch_articles(complex_no, area, page=1, order="price"):
@@ -527,9 +498,8 @@ def build_items(target, ref):
             log(f"[info] {target['area']} {type_ref['label']}: 매물 없음")
             continue
         cheapest = min(rows, key=lambda r: r["man"])
-        ref_price = type_ref.get("general") or type_ref.get("high")
-        provider = type_ref.get("provider") or complex_ref.get("provider", "")
-        as_of = complex_ref.get("asOf", "")
+        ref_info = pick_ref(type_ref)
+        ref_price = ref_info["price"]
         trades = type_ref.get("trades") or []
         latest = trades[0] if trades else None
 
@@ -543,15 +513,17 @@ def build_items(target, ref):
                 t_gap = r["man"] - latest["price"]
                 trade_gap_text = f"{signed_man(t_gap)} ({t_gap / latest['price'] * 100:+.1f}%)"
 
-            out.append(_item(target, complex_ref, type_ref, ref_price, provider, as_of,
-                             r, category, badge, style, gap_man, gap_pct, urgent,
-                             trade_text, trade_gap_text, now))
+            out.append(_item(target, complex_ref, type_ref, ref_info, r, category, badge, style,
+                             gap_man, gap_pct, urgent, trade_text, trade_gap_text, now))
 
     return _pick(out)
 
 
-def _item(target, complex_ref, type_ref, ref_price, provider, as_of, r, category, badge,
-          style, gap_man, gap_pct, urgent, trade_text, trade_gap_text, now, **extra):
+def _item(target, complex_ref, type_ref, ref_info, r, category, badge, style,
+          gap_man, gap_pct, urgent, trade_text, trade_gap_text, now, **extra):
+    ref_price = ref_info.get("price")
+    src = ref_info.get("source", "")
+    low, high = ref_info.get("low"), ref_info.get("high")
     item = {
         "id": f"{target['complexNo']}-{type_ref['label']}-{r['man']}-{str(r['floor']).replace('/', '_')}",
         "area": target["area"],
@@ -571,13 +543,19 @@ def _item(target, complex_ref, type_ref, ref_price, provider, as_of, r, category
         "dir": r["dir"],
         "refPrice": ref_price,
         "refPriceText": eok_text(ref_price) if ref_price else "",
-        "refLow": type_ref.get("low"),
-        "refHigh": type_ref.get("high"),
-        "refRangeText": (f"{eok_text(type_ref['low'])} ~ {eok_text(type_ref['high'])}"
-                         if type_ref.get("low") and type_ref.get("high") else ""),
-        "refLabel": f"시세 일반 {eok_text(ref_price)}" if ref_price else "",
-        "refSource": provider,
-        "refAsOf": short_date(as_of),
+        "refSource": src,
+        "refSourceFull": {
+            "KB일반": "KB부동산 일반평균가",
+            "최근실거래": "최근 실거래가",
+            "부동산원": "한국부동산원 일반가",
+        }.get(src, ""),
+        "refAsOf": short_date(ref_info.get("asOf")),
+        "refLabel": f"{src} {eok_text(ref_price)}" if ref_price else "",
+        "refLow": low,
+        "refHigh": high,
+        "refRangeText": (f"{ref_info.get('rangeLabel', '')} {eok_text(low)} ~ {eok_text(high)}".strip()
+                         if low and high else ""),
+        "refNote": ref_info.get("why", ""),
         "gapMan": gap_man,
         "gapPct": round(gap_pct, 1),
         "gapText": f"{signed_man(gap_man)} ({gap_pct:+.1f}%)" if ref_price else "",
@@ -636,7 +614,7 @@ def main():
             log(f"[info] {t['area']}/{t['complex']}: {len(got)}건")
             for it in got:
                 log(f"       · {it['badge']:8s} {it['typeLabel']:12s} {it['priceText']:>10s} "
-                    f"({it['gapText']}) {it['floor']} {it['dir']}")
+                    f"({it['gapText']} · {it['refLabel']}) {it['floor']} {it['dir']}")
             items.extend(got)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] {t['area']} 수집 실패: {e}")
@@ -658,10 +636,40 @@ def main():
 
 
 def build_payload(items, now):
-    """data.json의 realEstate 블록(지도·핫딜 포함)을 만든다."""
+    """data.json의 realEstate 블록을 만든다(핫딜 없음)."""
+    refs = []
+    for t in TARGETS:
+        ref = MARKET_REF.get(t["complexNo"])
+        if not ref:
+            continue
+        types = []
+        for key, v in ref.get("types", {}).items():
+            info = pick_ref(v)
+            types.append({
+                "key": key,
+                "label": v["label"],
+                "refPrice": info["price"],
+                "refSource": info["source"],
+                "refAsOf": short_date(info.get("asOf")),
+                "refRangeText": (f"{info.get('rangeLabel', '')} {eok_text(info['low'])} ~ {eok_text(info['high'])}".strip()
+                                 if info.get("low") and info.get("high") else ""),
+                "kb": v.get("kb"),
+                "kab": v.get("kab"),
+                "trades": (v.get("trades") or [])[:4],
+            })
+        refs.append({
+            "complex": t["complex"],
+            "complexNo": t["complexNo"],
+            "area": t["area"],
+            "gu": t.get("gu", ""),
+            "dong": t.get("dong", ""),
+            "provider": ref.get("provider", ""),
+            "asOf": ref.get("asOf", ""),
+            "types": types,
+        })
+
     return {
         "items": items,
-        "hotDrops": HOTDROPS,
         "targets": [
             {
                 "label": t["area"],
@@ -677,10 +685,10 @@ def build_payload(items, now):
             for t in TARGETS
         ],
         "updatedAt": now,
-        "source": "네이버 부동산 (new.land.naver.com) · 시세는 한국부동산원/KB부동산, 실거래는 국토교통부",
+        "source": "네이버 부동산 (new.land.naver.com) · 시세는 KB부동산/한국부동산원, 실거래는 국토교통부",
         "autoUpdate": True,
-        "note": ("한국 IP 환경에서만 자동 갱신됩니다. 호가가 기준 시세(일반가)보다 낮으면 '급매' 표기가 없어도 "
-                 "'시세 대비 저가'로 표시합니다. 주요 인기지역은 대장 단지 1곳씩, 최저 호가 위주로 실측합니다."),
+        "note": ("한국 IP 환경에서만 자동 갱신됩니다. 기준가는 KB 일반평균가 → 최근 실거래가 → "
+                 "한국부동산원 일반가 순으로 잡고, 최근 6개월 실거래가가 KB 일반보다 높으면 실거래가를 씁니다."),
         "criteria": CRITERIA,
         "map": {
             "center": [37.49, 127.05],
@@ -694,29 +702,7 @@ def build_payload(items, now):
                 {"id": "over", "label": "+1% 이상 (시세 이상)", "color": "#ef4444", "max": 999},
             ],
         },
-        "marketRef": [
-            {
-                "complex": t["complex"],
-                "complexNo": t["complexNo"],
-                "area": t["area"],
-                "gu": t.get("gu", ""),
-                "dong": t.get("dong", ""),
-                "provider": MARKET_REF[t["complexNo"]].get("provider", ""),
-                "asOf": MARKET_REF[t["complexNo"]].get("asOf", ""),
-                "types": [
-                    {
-                        "label": v["label"],
-                        "low": v.get("low"),
-                        "general": v.get("general"),
-                        "high": v.get("high"),
-                        "provider": v.get("provider") or MARKET_REF[t["complexNo"]].get("provider", ""),
-                        "trades": (v.get("trades") or [])[:4],
-                    }
-                    for v in MARKET_REF[t["complexNo"]].get("types", {}).values()
-                ],
-            }
-            for t in TARGETS if t["complexNo"] in MARKET_REF
-        ],
+        "marketRef": refs,
     }
 
 

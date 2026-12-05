@@ -112,9 +112,8 @@ def sync_realestate(data, re_json_path):
             if not matched:
                 continue
             cheapest = min(matched, key=lambda r: r["man"])
-            ref_price = type_ref.get("general") or type_ref.get("high")
-            provider = type_ref.get("provider") or complex_ref.get("provider", "")
-            as_of = complex_ref.get("asOf", "")
+            ref_info = re_mod.pick_ref(type_ref)
+            ref_price = ref_info.get("price")
             trades = type_ref.get("trades") or []
             latest = trades[0] if trades else None
 
@@ -134,7 +133,7 @@ def sync_realestate(data, re_json_path):
                     trade_gap_text = f"{re_mod.signed_man(t_gap)} ({t_gap / latest['price'] * 100:+.1f}%)"
 
                 out.append(re_mod._item(
-                    t, complex_ref, type_ref, ref_price, provider, as_of,
+                    t, complex_ref, type_ref, ref_info,
                     {"man": r["man"], "area2": r.get("area2", ""),
                      "floor": r.get("floor", ""), "dir": r.get("dir", ""),
                      "feat": rows_feat, "tags": rows_tags,
@@ -157,7 +156,7 @@ def sync_realestate(data, re_json_path):
         re_prev = data.get("realEstate") or {}
         re_prev.update(re_mod.build_payload(items, now))
         data["realEstate"] = re_prev
-        print(f"[ok] realEstate updated: {len(items)} items / {len(re_mod.HOTDROPS)} hotDrops ({now})")
+        print(f"[ok] realEstate updated: {len(items)} items ({now})")
 
 
 def main():
