@@ -2779,8 +2779,19 @@
         reMap.setView([37.49, 127.05], 10);
       }
 
-      ops.forEach(o => {
-        const m = reBubbleMarker(o.lat, o.lng, o.label, o.pct, o.count);
+      const placed = reLayoutLabels(ops, 54, 54);
+      placed.forEach(pp => {
+        const o = pp.o;
+        const color = reColor(o.pct);
+        L.circleMarker([o.lat, o.lng], {
+          radius: 6, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1
+        }).addTo(reLineLayer);
+        if (pp.moved) {
+          L.polyline([[o.lat, o.lng], pp.latlng], {
+            color: "#475569", weight: 1.5, opacity: .85, dashArray: "3,3"
+          }).addTo(reLineLayer);
+        }
+        const m = reBubbleMarker(pp.latlng.lat, pp.latlng.lng, o.label, o.pct, o.count);
         if (view === "gu") {
           m.on("click", () => {
             state.reMapGu = o.rows[0].gu || "";
