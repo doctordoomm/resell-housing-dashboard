@@ -1162,7 +1162,9 @@
     .fc-cgx-box {
       border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px 7px;
       background: var(--surface); min-width: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
+    .fc-cgx-chart { margin: 2px 0; }
     .fc-cgx-t { font-size: 10.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
     .fc-cgx-row {
       display: flex; align-items: center; gap: 5px;
@@ -3501,7 +3503,7 @@
         if (isFinite(r) && r > 0) { cgKr.fxNow = r; got = true; }
       } catch (e) { /* 실시간 환율이 막히면 마지막 값 유지 */ }
       try {
-        const from = cgKstDateStr(Date.now() - 16 * 86400000);
+        const from = cgKstDateStr(Date.now() - 30 * 86400000);
         const to = cgKstDateStr(Date.now());
         const j = await cgGetJSON("https://api.frankfurter.dev/v1/" + from + ".." + to + "?from=USD&to=KRW");
         const rates = (j && j.rates) || {};
@@ -3613,6 +3615,7 @@
       cgKr.busy = false;
       cgCompute();
       renderCrypto();
+      if (typeof fcRenderCgx === "function") fcRenderCgx();
     }
 
     // 한 코인의 김프(현재·5일 전·변화량·최근 5일 추이)
@@ -3650,20 +3653,26 @@
       };
     }
 
-    // 한 코인의 시장가 순매수(최근 5일 vs 직전 5일)
+    // 한 코인의 시장가 순매수(최근 5일 vs 직전 5일 + 최근 20일 원화 막대 그래프용 시계열)
     function cgFlowCalc(rows) {
       if (!rows || rows.length < 11) return null;
       const usable = [];
-      for (let i = rows.length - 1; i >= 0 && usable.length < 11; i--) {
+      for (let i = rows.length - 1; i >= 0 && usable.length < 21; i--) {
         if (typeof rows[i][6] === "number" && isFinite(rows[i][6])) usable.push(i);
       }
       if (usable.length < 11) return null;
-      const net = (i) => 2 * rows[i][6] - rows[i][5];
-      const sum = (a) => a.reduce((s, i) => s + net(i), 0);
-      const recentIdx = usable.slice(1, 6);   // t-5 ~ t-1 (오늘 진행 중인 봉 제외)
-      const priorIdx = usable.slice(6, 11);   // t-10 ~ t-6
+      const netKrw = (i) => {
+        const usd = 2 * rows[i][6] - rows[i][5];
+        const fx = cgFxFor(rows[i][0]) || cgKr.fxNow || 1400;
+        return usd * fx;
+      };
+      const sum = (a) => a.reduce((s, i) => s + netKrw(i), 0);
+      const recentIdx = usable.slice(1, 6);    // t-5 ~ t-1 (오늘 진행 중인 봉 제외)
+      const priorIdx = usable.slice(6, 11);    // t-10 ~ t-6
+      const chartIdx = usable.slice(1, 21).slice().reverse(); // 과거 → 최근 (최대 20일)
       const recent = sum(recentIdx);
       const prior = sum(priorIdx);
+      const recent10 = sum(usable.slice(1, Math.min(11, usable.length)));
       const diff = recent - prior;
       const scale = Math.max(Math.abs(recent), Math.abs(prior), 1);
       const eps = scale * 0.1;
@@ -3680,24 +3689,39 @@
         trend = diff < 0 ? "매도 확대" : "매도 축소"; arrow = diff < 0 ? "▼" : "▲";
       }
       return {
-        recent, prior, diff, trend, arrow,
-        days: recentIdx.slice().sort((a, b) => a - b).map(i => [rows[i][0], net(i)]),
+        recent, prior, recent10, diff, trend, arrow,
+        days: chartIdx.map(i => [rows[i][0], netKrw(i)]),
         buy: recent > 0,
         up: diff > 0,
         flat: trend === "보합",
       };
     }
 
-    // $ 금액 표기: 1.2B / 42.1M / 830K
-    function cgUsd(v) {
+    // 원화 금액 표기: 1조 2,340억 / 3,450억 / 42.5억 / 8,300만
+    function cgKrw(v) {
       const a = Math.abs(Number(v) || 0);
-      if (a >= 1e9) return (a / 1e9).toFixed(2) + "B";
-      if (a >= 1e6) return (a / 1e6).toFixed(1) + "M";
-      if (a >= 1e3) return (a / 1e3).toFixed(0) + "K";
-      if (a >= 1) return a.toFixed(0);
-      return "0";
+      if (a >= 1e12) {
+        const jo = Math.floor(a / 1e12);
+        const eok = Math.round((a % 1e12) / 1e8);
+        return eok > 0 ? (jo + "조 " + eok.toLocaleString("ko-KR") + "억") : (jo + "조");
+      }
+      if (a >= 1e10) return Math.round(a / 1e8).toLocaleString("ko-KR") + "억";
+      if (a >= 1e8) return (a / 1e8).toFixed(1).replace(/\.0$/, "") + "억";
+      if (a >= 1e4) return Math.round(a / 1e4).toLocaleString("ko-KR") + "만";
+      if (a >= 1) return Math.round(a).toLocaleString("ko-KR") + "원";
+      return "0원";
     }
-    const cgSignedUsd = (v) => (v >= 0 ? "+$" : "-$") + cgUsd(v);
+    const cgSignedKrw = (v) => (v >= 0 ? "+" : "-") + cgKrw(v);
+    function cgKrwCompact(v) {
+      const n = Number(v) || 0;
+      const sign = n > 0 ? "+" : n < 0 ? "-" : "";
+      const a = Math.abs(n);
+      if (a >= 1e12) return sign + (a / 1e12).toFixed(1).replace(/\.0$/, "") + "조";
+      if (a >= 1e10) return sign + Math.round(a / 1e8).toLocaleString("ko-KR") + "억";
+      if (a >= 1e8) return sign + (a / 1e8).toFixed(1).replace(/\.0$/, "") + "억";
+      if (a >= 1e4) return sign + Math.round(a / 1e4).toLocaleString("ko-KR") + "만";
+      return sign + Math.round(a).toLocaleString("ko-KR") + "원";
+    }
 
     // 하루치(봉 2개)만 받아 기존 봉에 합쳐 넣는다 → 5분 갱신 트래픽이 40종목 합쳐 10KB 안팎
     async function cgLoadSymbol(sym, forceFull) {
@@ -3750,6 +3774,7 @@
         if (btn) btn.disabled = false;
         cgCompute();
         renderCrypto();
+        if (typeof fcRenderCgx === "function") fcRenderCgx();
         cgSaveCache();
       }
     }
@@ -3840,7 +3865,7 @@
         const c1 = fl.buy ? "up" : "down";
         const c2 = fl.flat ? "flat" : (fl.up ? "up" : "down");
         f = '<span class="cg-x-r"><span class="lab">수급</span>' +
-          '<span class="val ' + c1 + '">' + (fl.buy ? "매집" : "매도") + ' ' + cgSignedUsd(fl.recent) + '</span>' +
+          '<span class="val ' + c1 + '">' + (fl.buy ? "매집" : "매도") + ' ' + cgSignedKrw(fl.recent) + '</span>' +
           '<span class="sub ' + c2 + '">' + fl.trend + ' ' + fl.arrow + '</span></span>';
       }
       return '<span class="cg-x">' + k + f + '</span>';
@@ -3856,7 +3881,7 @@
       }
       const fl = x.flow;
       if (fl) {
-        out.push("시장가 순매수 5일 " + cgSignedUsd(fl.recent) +
+        out.push("시장가 순매수 5일 " + cgSignedKrw(fl.recent) +
           " · 직전 5일 대비 " + fl.trend + " " + fl.arrow);
       }
       return out.join(" · ");
@@ -4057,9 +4082,9 @@
           "빗썸 원화마켓에 없는 ZEC·LTC 2종목은 <b>국내 미상장</b>으로 표기합니다." +
           "<br><br>" +
           "<b>수급(고래·대형 세력)</b> — 온체인 지갑 보유량은 무료 API로 40종목 전부를 볼 수 없어, " +
-          "바이낸스 현물 일봉의 <b>시장가 순매수</b>(테이커 매수대금 − 테이커 매도대금)를 전 종목 같은 기준으로 씁니다. " +
-          "카드의 금액은 <b>최근 5거래일 합계</b>이고, 뒤의 확대·축소·전환 표시는 <b>직전 5거래일 대비</b> 흐름입니다. " +
-          "오늘 진행 중인 봉은 비교에서 뺍니다. 카드를 누르면 전체 차트 아래에 최근 5일 김프와 일별 순매수가 함께 나옵니다.";
+          "바이낸스 현물 일봉의 <b>시장가 순매수</b>(테이커 매수대금 − 테이커 매도대금)를 당일 원/달러 환율로 환산해 씁니다. " +
+          "카드의 금액은 <b>최근 5거래일 원화 합계</b>이고, 뒤의 확대·축소·전환 표시는 <b>직전 5거래일 대비</b> 흐름입니다. " +
+          "오늘 진행 중인 봉은 비교에서 뺍니다. 카드를 누르면 전체 차트 아래에 최근 5일 김프와 최근 20일 일별 순매수 막대 그래프가 함께 나옵니다.";
       }
       cgKrLoadCache();
       cgCompute();
@@ -4348,15 +4373,24 @@
 
       let fHtml;
       if (!fl) {
-        fHtml = '<div class="fc-cgx-t">🐋 시장가 순매수 · 최근 5일</div>' +
+        fHtml = '<div class="fc-cgx-t">🐋 시장가 순매수 · 최근 20일</div>' +
           '<div class="fc-cgx-f">일별 수급 데이터를 아직 받지 못했어요.</div>';
       } else {
-        const maxAbs = Math.max.apply(null, fl.days.map(s => Math.abs(s[1])).concat([1]));
-        const rows = fl.days.map(s => fcCgxRow(s[0], s[1], maxAbs, "usd")).join("");
-        fHtml = '<div class="fc-cgx-t">🐋 시장가 순매수 · 최근 5일</div>' + rows +
-          '<div class="fc-cgx-f">5일 합계 <b class="' + (fl.buy ? "up" : "down") + '">' + cgSignedUsd(fl.recent) + '</b>' +
-          ' · 직전 5일 대비 <b class="' + (fl.flat ? "flat" : (fl.up ? "up" : "down")) + '">' + fl.trend + ' ' + fl.arrow + '</b>' +
-          '<br>테이커 매수 − 매도 대금 · 오늘 진행 중인 봉 제외</div>';
+        const vals = fl.days.map(s => s[1]);
+        const labels = fl.days.map(s => cgMd(s[0]));
+        const chartSvg = barChartSVG(vals, labels, {
+          h: 88,
+          pos: "#f04452",
+          neg: "#3182f6",
+          fmt: cgKrwCompact,
+          labelEvery: Math.max(1, Math.floor(vals.length / 4)),
+        });
+        fHtml = '<div class="fc-cgx-t">🐋 시장가 순매수 · 최근 ' + vals.length + '일 (원화)</div>' +
+          '<div class="fc-cgx-chart">' + chartSvg + '</div>' +
+          '<div class="fc-cgx-f">5일 <b class="' + (fl.buy ? "up" : "down") + '">' + cgSignedKrw(fl.recent) + '</b>' +
+          ' · 10일 <b class="' + (fl.recent10 >= 0 ? "up" : "down") + '">' + cgSignedKrw(fl.recent10) + '</b>' +
+          ' · <b class="' + (fl.flat ? "flat" : (fl.up ? "up" : "down")) + '">' + fl.trend + ' ' + fl.arrow + '</b>' +
+          '<br>테이커 매수 − 매도 대금(원화 환산) · 오늘 진행 중인 봉 제외</div>';
       }
 
       box.innerHTML = '<div class="fc-cgx-box">' + kHtml + '</div><div class="fc-cgx-box">' + fHtml + '</div>';
