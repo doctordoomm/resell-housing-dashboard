@@ -2662,7 +2662,7 @@
       const icon = L.divIcon({
         className: "re-bub-wrap",
         html: '<div class="re-bub" style="--c:' + color + '">' +
-          escHtml(label) + (count ? '<small>' + count + '곳 ' + rePctText(pct) + '</small>' : '') + '</div>',
+          escHtml(label) + (count ? '<small>' + count + '건 ' + rePctText(pct) + '</small>' : '') + '</div>',
         iconSize: [50, 50], iconAnchor: [25, 25]
       });
       return L.marker([lat, lng], { icon: icon, riseOnHover: true, keyboard: false });
