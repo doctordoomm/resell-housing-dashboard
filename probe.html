@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>probe</title></head>
+<body><pre id="out">loading</pre>
+<script>
+const urls = [
+  "https://new.land.naver.com/api/regions/complexes?cortarNo=4145011500&realEstateType=APT&tradeType=A1&page=1",
+  "https://fin.land.naver.com/front-api/v1/complex/pyeongGroups?complexNumber=107023",
+  "https://fin.land.naver.com/front-api/v1/complex/asking-price?complexNumber=107023&pyeongTypeNumber=4&realEstateType=A01&tradeType=A1&userChannelType=PC",
+  "https://fin.land.naver.com/front-api/v1/complex/pyeong/realPrice/list?complexNumber=107023&pyeongTypeNumber=4&startDate=2026-06-05&endDate=2026-12-05&tradeType=A1&realEstateType=A01"
+];
+const out = [];
+(async () => {
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, {credentials: "omit", headers: {"Accept": "application/json"}});
+      const t = await r.text();
+      out.push(u + "\n  status=" + r.status + " len=" + t.length + " head=" + t.slice(0, 160));
+    } catch (e) {
+      out.push(u + "\n  ERROR " + (e && e.name) + " " + (e && e.message));
+    }
+  }
+  document.getElementById("out").textContent = out.join("\n\n");
+})();
+</script>
+</body></html>
