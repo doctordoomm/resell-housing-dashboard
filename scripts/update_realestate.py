@@ -585,7 +585,7 @@ def _pick(out):
     for it in out:
         if it["category"] == "interest":
             continue
-        key = (it["typeLabel"], it["price"], str(it["floor"]), it["dir"])
+        key = (it["complexNo"], it["typeLabel"], it["price"])
         if key in seen:
             continue
         if per_type.get(it["typeLabel"], 0) >= 2:
