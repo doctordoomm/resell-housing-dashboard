@@ -2711,6 +2711,10 @@
 
     function reRenderMap() {
       if (!reEnsureMap()) return;
+      // 탭이 숨겨져 있으면 지도 크기가 0이라 fitBounds가 엉뚱한 줌을 잡는다 → 보일 때만 그린다
+      const box = document.getElementById("re-map");
+      if (!box || box.offsetParent === null || !box.clientWidth) return;
+      reMap.invalidateSize({ animate: false });
       const base = reFilteredRows().filter(r => Number(r.lat) && Number(r.lng));
       const view = state.reMapView || "all";
       const gu = state.reMapGu, dong = state.reMapDong;
@@ -5166,7 +5170,8 @@
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
       if (tab === "realestate") {
-        setTimeout(() => { reRenderMap(); }, 40);
+        setTimeout(() => { reRenderMap(); }, 60);
+        setTimeout(() => { reRenderMap(); }, 240);
       }
       if (tab === "crypto") {
         cgDrawAll();
