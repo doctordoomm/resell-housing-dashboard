@@ -2601,40 +2601,36 @@
         '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener">네이버 부동산 열기 →</a></div>';
     }
 
-    // 라벨(폭 boxW·높이 boxH)이 서로 겹치지 않도록 픽셀 좌표에서 밀어낸다
+    // 라벨(폭 boxW·높이 boxH)이 서로 겹치지 않도록 원래 위치에서 위·아래로만 살짝 밀어 배치한다
     function reLayoutLabels(ops, boxW, boxH) {
       const zoom = reMap.getZoom();
       const size = reMap.getSize();
+      const minX = boxW / 2 + 3, maxX = size.x - boxW / 2 - 3;
+      const minY = boxH / 2 + 4, maxY = size.y - boxH / 2 - 4;
       const arr = ops.map(o => {
         const p = reMap.project(L.latLng(o.lat, o.lng), zoom);
         return { o: o, ax: p.x, ay: p.y, x: p.x, y: p.y };
-      });
-      for (let iter = 0; iter < 90; iter++) {
-        let moved = false;
-        for (let i = 0; i < arr.length; i++) {
-          for (let j = i + 1; j < arr.length; j++) {
-            const a = arr[i], b = arr[j];
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const ox = boxW - Math.abs(dx), oy = boxH - Math.abs(dy);
-            if (ox > 0 && oy > 0) {
-              moved = true;
-              if (ox <= oy) {
-                const push = (ox / 2 + 1) * (dx < 0 ? -1 : 1);
-                a.x -= push; b.x += push;
-              } else {
-                const push = (oy / 2 + 1) * (dy < 0 ? -1 : 1);
-                a.y -= push; b.y += push;
-              }
-            }
-          }
-        }
-        if (!moved) break;
-      }
+      }).sort((a, b) => (a.ay - b.ay) || (a.ax - b.ax));
+
+      const placed = [];
+      const overlaps = (x, y) => placed.some(q => Math.abs(q.x - x) < boxW && Math.abs(q.y - y) < boxH);
       arr.forEach(v => {
-        v.x = Math.max(boxW / 2 + 3, Math.min(size.x - boxW / 2 - 3, v.x));
-        v.y = Math.max(boxH / 2 + 4, Math.min(size.y - boxH / 2 - 4, v.y));
+        let dy = 0;
+        for (let n = 0; n <= 10; n++) {
+          const cands = n === 0 ? [0] : [n * (boxH + 3), -n * (boxH + 3)];
+          let found = null;
+          for (const d of cands) {
+            const y = v.ay + d;
+            if (y < minY || y > maxY) continue;
+            if (!overlaps(v.ax, y)) { found = d; break; }
+          }
+          if (found !== null) { dy = found; break; }
+        }
+        v.x = Math.max(minX, Math.min(maxX, v.ax));
+        v.y = Math.max(minY, Math.min(maxY, v.ay + dy));
+        placed.push(v);
       });
-      return arr.map(v => ({
+      return placed.map(v => ({
         o: v.o,
         latlng: reMap.unproject(L.point(v.x, v.y), zoom),
         moved: Math.abs(v.x - v.ax) + Math.abs(v.y - v.ay) > 2
