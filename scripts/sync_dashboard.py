@@ -112,30 +112,19 @@ def sync_realestate(data, re_json_path):
             if not matched:
                 continue
             cheapest = min(matched, key=lambda r: r["man"])
-            ref_price = type_ref.get("high") or type_ref.get("general")
+            ref_price = type_ref.get("general") or type_ref.get("high")
             provider = type_ref.get("provider") or complex_ref.get("provider", "")
             as_of = complex_ref.get("asOf", "")
             trades = type_ref.get("trades") or []
             latest = trades[0] if trades else None
 
             for r in matched:
-                gap_man = r["man"] - ref_price if ref_price else 0
-                gap_pct = gap_man / ref_price * 100 if ref_price else 0
-                urgent = "급매" in r.get("feat", "") or "급매" in r.get("tags", "")
-                below = bool(ref_price) and (
-                    -gap_pct >= re_mod.CRITERIA["belowMarketPct"]
-                    or -gap_man >= re_mod.CRITERIA["belowMarketMan"]
-                )
-                is_cheapest = r is cheapest
-
-                if below:
-                    category, badge, style = "below_market", "시세 대비 저가", "blue"
-                elif urgent:
-                    category, badge, style = "urgent", "급매", "red"
-                elif is_cheapest:
-                    category, badge, style = "cheapest", "최저 호가", "green"
-                else:
-                    category, badge, style = "interest", "관심", "gray"
+                rows_feat = r.get("feat", "") or ""
+                rows_tags = r.get("tags", "") or ""
+                if isinstance(rows_tags, list):
+                    rows_tags = ",".join(rows_tags)
+                category, badge, style, gap_man, gap_pct, urgent = re_mod.classify(
+                    r, ref_price, cheapest, rows_feat, rows_tags)
 
                 trade_text = ""
                 trade_gap_text = ""
@@ -144,59 +133,23 @@ def sync_realestate(data, re_json_path):
                     t_gap = r["man"] - latest["price"]
                     trade_gap_text = f"{re_mod.signed_man(t_gap)} ({t_gap / latest['price'] * 100:+.1f}%)"
 
-                out.append({
-                    "id": f"{no}-{r.get('articleNo') or len(out)+1}",
-                    "area": t["area"],
-                    "complex": t["complex"],
-                    "complexNo": no,
-                    "typeLabel": type_ref["label"],
-                    "price": r["man"],
-                    "priceText": re_mod.eok_text(r["man"]),
-                    "area2": r.get("area2", ""),
-                    "floor": r.get("floor", ""),
-                    "dir": r.get("dir", ""),
-                    "refPrice": ref_price,
-                    "refPriceText": re_mod.eok_text(ref_price) if ref_price else "",
-                    "refLabel": f"시세 상한 {re_mod.eok_text(ref_price)}" if ref_price else "",
-                    "refSource": provider,
-                    "refAsOf": re_mod.short_date(as_of),
-                    "gapMan": gap_man,
-                    "gapPct": round(gap_pct, 1),
-                    "gapText": f"{re_mod.signed_man(gap_man)} ({gap_pct:+.1f}%)" if ref_price else "",
-                    "gapTone": "down" if gap_man < 0 else ("up" if gap_man > 0 else "flat"),
-                    "tradeText": trade_text,
-                    "tradeGapText": trade_gap_text,
-                    "reason": r.get("feat", "")[:80],
-                    "urgent": urgent,
-                    "category": category,
-                    "badge": badge,
-                    "badgeStyle": style,
-                    "status": "active" if category in ("below_market", "urgent") else "watch",
-                    "confirmDate": r.get("confirm", ""),
-                    "url": f"https://new.land.naver.com/complexes/{no}",
-                    "capturedAt": now,
-                })
+                out.append(re_mod._item(
+                    t, complex_ref, type_ref, ref_price, provider, as_of,
+                    {"man": r["man"], "area2": r.get("area2", ""),
+                     "floor": r.get("floor", ""), "dir": r.get("dir", ""),
+                     "feat": rows_feat, "tags": rows_tags,
+                     "articleNo": r.get("articleNo") or len(out) + 1,
+                     "confirm": r.get("confirm", "")},
+                    category, badge, style, gap_man, gap_pct, urgent,
+                    trade_text, trade_gap_text, now))
 
-        order = {"below_market": 0, "urgent": 1, "cheapest": 2, "interest": 3}
-        out.sort(key=lambda x: (order.get(x["category"], 9), x["gapPct"], x["price"]))
-        picked, per_type = [], {}
-        for it in out:
-            if it["category"] == "interest":
-                continue
-            if per_type.get(it["typeLabel"], 0) >= 2:
-                continue
-            picked.append(it)
-            per_type[it["typeLabel"]] = per_type.get(it["typeLabel"], 0) + 1
-            if len(picked) >= re_mod.PER_COMPLEX:
-                break
-        items.extend(picked)
+        items.extend(re_mod._pick(out))
 
     if items:
         re_prev = data.get("realEstate") or {}
-        re_prev["items"] = items
-        re_prev["updatedAt"] = now
+        re_prev.update(re_mod.build_payload(items, now))
         data["realEstate"] = re_prev
-        print(f"[ok] realEstate updated: {len(items)} items ({now})")
+        print(f"[ok] realEstate updated: {len(items)} items / {len(re_mod.HOTDROPS)} hotDrops ({now})")
 
 
 def main():
