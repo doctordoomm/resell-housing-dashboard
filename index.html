@@ -320,12 +320,12 @@
     .re-bub.apt small { font-size: 8px; }
     .re-lab-wrap { background: none; border: none; }
     .re-lab {
-      display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px;
+      display: flex; align-items: center; justify-content: center; gap: 5px; height: 25px; padding: 0 8px;
       border-radius: 999px; background: #fff; border: 1.5px solid var(--c, #64748b);
       box-shadow: 0 3px 10px rgba(15, 23, 42, .16); white-space: nowrap;
-      font-size: 11px; font-weight: 800; color: #0f172a; letter-spacing: -.35px; cursor: pointer;
+      font-size: 10.5px; font-weight: 800; color: #0f172a; letter-spacing: -.4px; cursor: pointer;
     }
-    .re-lab b { font-weight: 800; max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+    .re-lab b { font-weight: 800; max-width: 82px; overflow: hidden; text-overflow: ellipsis; }
     .re-lab span { color: #334155; font-weight: 800; }
     .re-lab em { font-style: normal; font-weight: 900; color: var(--c, #64748b); }
     .re-lab.on { background: var(--c, #64748b); border-color: var(--c, #64748b); color: #fff; }
@@ -346,8 +346,8 @@
       .re-map { height: 480px; }
       .re-map-tag { min-width: 26px; }
       .re-bub { width: 46px; height: 46px; font-size: 9.5px; }
-      .re-lab { font-size: 10px; height: 24px; padding: 0 7px; }
-      .re-lab b { max-width: 72px; }
+      .re-lab { font-size: 10px; height: 24px; padding: 0 6px; gap: 4px; }
+      .re-lab b { max-width: 64px; }
     }
 
     .bo-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
@@ -2723,7 +2723,7 @@
         } else {
           reMap.setView([37.49, 127.05], 10);
         }
-        const placed = reLayoutLabels(groups, 122, 30);
+        const placed = reLayoutLabels(groups, 150, 30);
         placed.forEach(p => {
           const g = p.o;
           const color = reColor(g.pct);
@@ -2738,7 +2738,7 @@
           const icon = L.divIcon({
             className: "re-lab-wrap",
             html: reLabelHTML(g, state.reChip === g.complexNo),
-            iconSize: [122, 30], iconAnchor: [61, 15]
+            iconSize: [150, 30], iconAnchor: [75, 15]
           });
           const m = L.marker(p.latlng, { icon: icon, riseOnHover: true, keyboard: false });
           m.bindPopup(rePopHTML(g), { maxWidth: 260 });
