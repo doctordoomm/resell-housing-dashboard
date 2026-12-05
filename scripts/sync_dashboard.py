@@ -145,6 +145,14 @@ def sync_realestate(data, re_json_path):
 
         items.extend(re_mod._pick(out))
 
+    # 이번에 실측하지 않은 단지(예: 매일 3단지만 재는 자동 갱신)는 직전 실측값을 유지한다
+    covered = {t["complexNo"] for t in re_mod.TARGETS if (raw.get(t["complexNo"]) or [])}
+    prev = (data.get("realEstate") or {}).get("items") or []
+    kept = [it for it in prev if it.get("complexNo") and it["complexNo"] not in covered]
+    if kept:
+        print(f"[info] keeping {len(kept)} items from {len(set(i['complexNo'] for i in kept))} complexes not in --re-json")
+        items.extend(kept)
+
     if items:
         re_prev = data.get("realEstate") or {}
         re_prev.update(re_mod.build_payload(items, now))

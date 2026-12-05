@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05 12:57",
+  "updatedAt": "2026-12-05 13:05",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
@@ -152,7 +152,7 @@
     ]
   },
   "realEstate": {
-    "updatedAt": "2026-12-05 12:57",
+    "updatedAt": "2026-12-05 13:05",
     "source": "네이버 부동산 (new.land.naver.com) · 시세는 한국부동산원/KB부동산, 실거래는 국토교통부",
     "autoUpdate": true,
     "note": "한국 IP 환경에서만 자동 갱신됩니다. 호가가 기준 시세(일반가)보다 낮으면 '급매' 표기가 없어도 '시세 대비 저가'로 표시합니다. 주요 인기지역은 대장 단지 1곳씩, 최저 호가 위주로 실측합니다.",
@@ -297,7 +297,7 @@
         "status": "watch",
         "confirmDate": "26.11.25.",
         "url": "https://new.land.naver.com/complexes/136150",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "136150-103H/74㎡-140000-19_19",
@@ -338,7 +338,7 @@
         "status": "watch",
         "confirmDate": "26.12.01.",
         "url": "https://new.land.naver.com/complexes/136150",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "121977-83A/59㎡-172000-중_12",
@@ -379,7 +379,7 @@
         "status": "active",
         "confirmDate": "26.12.04.",
         "url": "https://new.land.naver.com/complexes/121977",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "121977-73/52㎡-156000-중_14",
@@ -420,7 +420,7 @@
         "status": "watch",
         "confirmDate": "26.12.02.",
         "url": "https://new.land.naver.com/complexes/121977",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "136913-112E/84㎡-153000-3_27",
@@ -461,7 +461,7 @@
         "status": "active",
         "confirmDate": "26.12.04.",
         "url": "https://new.land.naver.com/complexes/136913",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "136913-112E/84㎡-153000-저_27",
@@ -502,7 +502,7 @@
         "status": "active",
         "confirmDate": "26.12.04.",
         "url": "https://new.land.naver.com/complexes/136913",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "22627-111C/84㎡-290000-저_26",
@@ -543,7 +543,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/22627",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "22627-84/59㎡-268000-저_21",
@@ -584,7 +584,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/22627",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "22627-84/59㎡-270000-중_26",
@@ -625,7 +625,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/22627",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "236-115/84㎡-330000-저_14",
@@ -666,7 +666,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/236",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "236-101/76㎡-279000-저_14",
@@ -707,7 +707,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/236",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "236-101/76㎡-279000-저_14",
@@ -748,7 +748,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/236",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "142155-113N/84㎡-540000-25_35",
@@ -789,7 +789,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/142155",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "142155-113N/84㎡-542000-25_35",
@@ -830,7 +830,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/142155",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "142155-80A/59㎡-400000-중_14",
@@ -871,7 +871,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/142155",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "142155-80A/59㎡-400000-중_33",
@@ -912,7 +912,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/142155",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "125930-83A/59㎡-205000-9_30",
@@ -953,7 +953,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/125930",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "125930-83A/59㎡-205000-7_16",
@@ -994,7 +994,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/125930",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "125930-110A/84㎡-250000-8_35",
@@ -1035,7 +1035,7 @@
         "status": "watch",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/125930",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "25902-84A/59㎡-125000-저_24",
@@ -1076,7 +1076,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/25902",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "25902-84A/59㎡-126000-20_24",
@@ -1117,7 +1117,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/25902",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "3621-108/84㎡-265000-20_35",
@@ -1158,7 +1158,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/3621",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       },
       {
         "id": "3621-108/84㎡-265000-고_35",
@@ -1199,7 +1199,7 @@
         "status": "active",
         "confirmDate": "26.12.05",
         "url": "https://new.land.naver.com/complexes/3621",
-        "capturedAt": "2026-12-05 12:57"
+        "capturedAt": "2026-12-05 13:05"
       }
     ],
     "criteria": {
