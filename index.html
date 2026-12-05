@@ -5438,6 +5438,12 @@
         cgLoadCache();
         cgHydrateData(state.data);
         cgBoot();
+        // 해시로 탭 바로 열기 (#realestate 등)
+        const hashTab = (location.hash || "").replace("#", "");
+        if (["stocks", "breakout", "housing", "realestate", "crypto", "more"].includes(hashTab)) {
+          const btn = document.querySelector('.tab-btn[data-tab="' + hashTab + '"]');
+          if (btn && !btn.classList.contains("active")) btn.click();
+        }
       });
   </script>
 </body>
