@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>probe2</title></head>
+<body><pre id="out">loading</pre>
+<script>
+const target = "https://fin.land.naver.com/front-api/v1/complex/pyeongGroups?complexNumber=107023";
+const t2 = "https://new.land.naver.com/api/regions/complexes?cortarNo=4145011500&realEstateType=APT&tradeType=A1&page=1";
+const e = encodeURIComponent;
+const cands = [
+  ["allorigins-raw", "https://api.allorigins.win/raw?url=" + e(target)],
+  ["codetabs", "https://api.codetabs.com/v1/proxy?quest=" + e(target)],
+  ["corsproxy.io", "https://corsproxy.io/?" + e(target)],
+  ["allorigins-land", "https://api.allorigins.win/raw?url=" + e(t2)]
+];
+const out = [];
+(async () => {
+  for (const [n, u] of cands) {
+    try {
+      const r = await fetch(u, {headers: {"Accept": "application/json, text/plain, */*"}});
+      const t = await r.text();
+      out.push(n + " status=" + r.status + " len=" + t.length + " head=" + t.slice(0, 200));
+    } catch (err) {
+      out.push(n + " ERROR " + (err && err.message));
+    }
+    document.getElementById("out").textContent = out.join("\n\n");
+  }
+})();
+</script>
+</body></html>
