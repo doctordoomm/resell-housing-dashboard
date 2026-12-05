@@ -2657,7 +2657,7 @@
       const icon = L.divIcon({
         className: "re-bub-wrap",
         html: '<div class="re-bub" style="--c:' + color + '">' +
-          escHtml(label) + (count ? '<small>' + count + '건 ' + rePctText(pct) + '</small>' : '') + '</div>',
+          escHtml(label) + (count ? '<small>' + count + '곳 ' + rePctText(pct) + '</small>' : '') + '</div>',
         iconSize: [50, 50], iconAnchor: [25, 25]
       });
       return L.marker([lat, lng], { icon: icon, riseOnHover: true, keyboard: false });
@@ -2765,7 +2765,9 @@
         const rows = groups[k].rows;
         const mid = reMid(rows);
         const cg = reComplexGroups(rows);
-        const pct = view === "gu" ? reAvg(cg) : (cg[0] ? cg[0].pct : reAvg(cg));
+        const vals = cg.map(g => g.pct).filter(v => typeof v === "number" && !isNaN(v));
+        let pct = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        if (view === "dong" && cg.length === 1) pct = cg[0].pct;
         return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct, label: groups[k].label, count: cg.length };
       });
 
