@@ -2430,6 +2430,8 @@
       const el = document.getElementById("re-list");
       const fAll = reFilteredRows();
       let list = fAll.slice();
+      if (state.reMapGu) list = list.filter(r => r.gu === state.reMapGu);
+      if (state.reMapDong) list = list.filter(r => r.dong === state.reMapDong);
       if (state.reChip) list = list.filter(r => r.complexNo === state.reChip);
 
       list.sort((a, b) => {
@@ -2468,13 +2470,14 @@
         const parts = [];
         if (ts.length) parts.push("유형 " + ts.map(k => RE_TYPE_NAMES[k] || k).join("·"));
         if (rs.length) parts.push("지역 " + rs.map(k => RE_REGION_NAMES[k] || k).join("·"));
+        if (state.reMapGu) parts.push("지도 " + state.reMapGu + (state.reMapDong ? " › " + state.reMapDong : ""));
         if (state.reChip) {
           const hit = (items.concat(hots)).find(r => r.complexNo === state.reChip);
           parts.push("단지 " + (hit ? hit.complex : state.reChip));
         }
         if (parts.length) {
           note.hidden = false;
-          note.innerHTML = '<span class="bo-filter-count">필터 ' + (ts.length + rs.length + (state.reChip ? 1 : 0)) + '개 적용</span>' +
+          note.innerHTML = '<span class="bo-filter-count">필터 ' + (ts.length + rs.length + (state.reChip ? 1 : 0) + (state.reMapGu ? 1 : 0)) + '개 적용</span>' +
             '<span class="bo-filter-hint">' + escHtml(parts.join(" · ")) + ' · 같은 묶음은 OR, 묶음끼리는 AND</span>' +
             '<button type="button" class="bo-filter-reset" id="re-filter-reset">초기화</button>';
         } else {
@@ -2553,6 +2556,14 @@
           ? "버블을 누르면 구 → 동 → 아파트로 내려갑니다"
           : (dong ? "아파트 버블을 누르면 아래 카드가 그 단지로 좁혀집니다" : "동 버블을 누르면 그 동 아파트만 보입니다");
       }
+    }
+
+    // 지도에서 구/동을 고르면 아래 카드도 같은 범위로 좁힌다
+    function reApplyScope() {
+      state.reSkipMap = true;
+      renderRealEstate(state.data);
+      state.reSkipMap = false;
+      reRenderMap();
     }
 
     // 버블이 서로 겹치지 않도록 픽셀 좌표에서 서로 밀어낸다(좌표는 그대로, 라벨만 이동)
@@ -2645,17 +2656,19 @@
             state.reMapGu = o.rows[0].gu || "";
             state.reMapDong = "";
             state.reMapView = "dong";
+            state.reChip = "";
             document.querySelectorAll("#re-map-views .chip").forEach(c =>
               c.classList.toggle("active", c.getAttribute("data-view") === "dong"));
-            reRenderMap();
+            reApplyScope();
           });
         } else if (view === "dong") {
           m.on("click", () => {
             state.reMapDong = o.rows[0].dong || "";
             state.reMapView = "apt";
+            state.reChip = "";
             document.querySelectorAll("#re-map-views .chip").forEach(c =>
               c.classList.toggle("active", c.getAttribute("data-view") === "apt"));
-            reRenderMap();
+            reApplyScope();
           });
         } else {
           const item = o.rows.find(r => r.kind === "item") || o.rows[0];
@@ -4834,6 +4847,9 @@
       const note = e.target.closest("#re-filter-reset");
       if (!note) return;
       state.reTypeSel = []; state.reRegionSel = []; state.reChip = "";
+      state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "gu";
+      document.querySelectorAll("#re-map-views .chip").forEach(c =>
+        c.classList.toggle("active", c.getAttribute("data-view") === "gu"));
       document.querySelectorAll("#re-type-filters .chip, #re-region-filters .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-filter") === "all");
       });
@@ -4851,7 +4867,7 @@
       document.querySelectorAll("#re-map-views .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-view") === v);
       });
-      reRenderMap();
+      reApplyScope();
     });
 
     document.getElementById("re-map-crumb").addEventListener("click", (e) => {
@@ -4863,7 +4879,7 @@
       document.querySelectorAll("#re-map-views .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-view") === (state.reMapView || "gu"));
       });
-      reRenderMap();
+      reApplyScope();
     });
 
     document.getElementById("re-map-back").addEventListener("click", () => {
@@ -4872,7 +4888,7 @@
       document.querySelectorAll("#re-map-views .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-view") === state.reMapView);
       });
-      reRenderMap();
+      reApplyScope();
     });
 
     document.getElementById("housing-filters").addEventListener("click", (e) => {
