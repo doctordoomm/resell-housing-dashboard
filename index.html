@@ -262,6 +262,21 @@
 
     /* ── 부동산 탭: 하락 지도 + 다중 필터 ───────────────────────────── */
     .re-filter-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    /* ── 구별·동별 평균 할인율 요약 ── */
+    .re-avg-box { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; }
+    .re-avg-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .re-avg-tag {
+      flex: none; font-size: 10.5px; font-weight: 800; color: var(--text-muted);
+      min-width: 46px; letter-spacing: -.2px;
+    }
+    .re-avg-item {
+      display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border);
+      background: var(--surface); border-radius: 9px; padding: 3px 8px; font-size: 11px;
+      white-space: nowrap;
+    }
+    .re-avg-item b { font-weight: 800; color: var(--text); letter-spacing: -.3px; }
+    .re-avg-item i { display: inline-block; height: 4px; border-radius: 999px; min-width: 6px; }
+    .re-avg-item em { font-style: normal; font-weight: 800; color: #b91c1c; }
     .re-filter-tag {
       flex: none; font-size: 10.5px; font-weight: 800; color: var(--text-muted);
       letter-spacing: -.2px; padding-right: 2px; min-width: 30px;
@@ -1372,7 +1387,7 @@
           🏢 청약 · 경기 무주택 <span class="tab-count" id="count-housing">0</span>
         </button>
         <button class="tab-btn" data-tab="realestate">
-          🏠 부동산 급매·저가 <span class="tab-count" id="count-realestate">0</span>
+          🏠 부동산 시세저가 <span class="tab-count" id="count-realestate">0</span>
         </button>
         <button class="tab-btn" data-tab="crypto">
           🪙 코인 차트 <span class="tab-count" id="count-crypto">40</span>
@@ -1517,12 +1532,12 @@
       <section id="tab-realestate" class="hidden">
         <div class="summary-grid cols3">
           <div class="summary-card">
-            <div class="summary-label">시세 대비 저가</div>
+            <div class="summary-label">평균 실거래보다 저가</div>
             <div class="summary-value" style="color:var(--primary);" id="re-below-count">0건</div>
           </div>
           <div class="summary-card">
-            <div class="summary-label">급매 포착</div>
-            <div class="summary-value" style="color:var(--red);" id="re-count">0건</div>
+            <div class="summary-label">평균 할인율</div>
+            <div class="summary-value" style="color:var(--red);" id="re-avg-pct">–</div>
           </div>
           <div class="summary-card">
             <div class="summary-label">네이버 실측</div>
@@ -1551,31 +1566,21 @@
         </div>
 
         <div class="re-filter-row">
-          <span class="re-filter-tag">유형</span>
+          <span class="re-filter-tag">할인율</span>
           <div class="chips" id="re-type-filters">
             <button type="button" class="chip active" data-filter="all">전체</button>
-            <button type="button" class="chip" data-filter="below">시세 대비 저가</button>
-            <button type="button" class="chip" data-filter="urgent">급매</button>
-            <button type="button" class="chip" data-filter="cheapest">최저 호가</button>
+            <button type="button" class="chip" data-filter="d3">-3% 이하</button>
+            <button type="button" class="chip" data-filter="d5">-5% 이하</button>
+            <button type="button" class="chip" data-filter="d10">-10% 이하</button>
           </div>
         </div>
 
         <div class="filter-row" style="margin-top:-2px;">
           <span class="re-filter-tag">지역</span>
-          <div class="chips" id="re-region-filters">
-            <button type="button" class="chip active" data-filter="all">전체 지역</button>
-            <button type="button" class="chip" data-filter="mine">내 지역(감일·상일·광교)</button>
-            <button type="button" class="chip" data-filter="감일동">감일동</button>
-            <button type="button" class="chip" data-filter="상일동">상일동</button>
-            <button type="button" class="chip" data-filter="광교 더리브">광교 더리브</button>
-            <button type="button" class="chip" data-filter="잠실">잠실</button>
-            <button type="button" class="chip" data-filter="강남">강남</button>
-            <button type="button" class="chip" data-filter="서초">서초</button>
-            <button type="button" class="chip" data-filter="과천">과천</button>
-            <button type="button" class="chip" data-filter="철산">철산</button>
-            <button type="button" class="chip" data-filter="분당">분당</button>
-          </div>
+          <div class="chips" id="re-region-filters"></div>
         </div>
+
+        <div class="re-avg-box" id="re-avg-box"></div>
 
         <div class="bo-filter-note" id="re-filter-note" hidden></div>
 
@@ -1888,7 +1893,7 @@
         "updatedAt": "2026-11-30 23:59",
         "source": "네이버 부동산 (new.land.naver.com) · 시세는 한국부동산원/KB부동산",
         "autoUpdate": true,
-        "note": "한국 IP 환경에서만 자동 갱신됩니다. 호가가 기준 시세보다 낮으면 '급매' 표기가 없어도 '시세 대비 저가'로 표시합니다.",
+        "note": "호가가 평균 직전 실거래보다 낮은 매물만 표시합니다.",
         "targets": [
           {
             "label": "감일동",
@@ -1929,7 +1934,7 @@
             "gapTone": "down",
             "tradeText": "17억 5,000 (26.10.24 · 2층)",
             "tradeGapText": "-3,000만 (-1.7%)",
-            "reason": "입주초초급매 · 임차인 퇴거 · 초품아 · 초역세권동",
+            "reason": "입주 협의 · 임차인 퇴거 · 초품아 · 초역세권동",
             "urgent": true,
             "category": "below_market",
             "badge": "시세 대비 저가",
@@ -1993,10 +1998,10 @@
             "gapTone": "down",
             "tradeText": "14억 9,000 (26.11.13 · 24층)",
             "tradeGapText": "+6,000만 (+4.0%)",
-            "reason": "급매 · 산뷰 · 주인거주 · 입주조율 (6205동)",
+            "reason": "산뷰 · 주인거주 · 입주조율 (6205동)",
             "urgent": true,
             "category": "urgent",
-            "badge": "급매",
+            "badge": "시세 대비 저가",
             "badgeStyle": "red",
             "status": "active",
             "confirmDate": "2026-11-28",
@@ -2025,10 +2030,10 @@
             "gapTone": "up",
             "tradeText": "14억 9,000 (26.11.13 · 24층)",
             "tradeGapText": "+9,000만 (+6.0%)",
-            "reason": "급매 · 즉시 입주 · 잔금 전 인테리어 가능 (6206동)",
+            "reason": "즉시 입주 · 잔금 전 인테리어 가능 (6206동)",
             "urgent": true,
             "category": "urgent",
-            "badge": "급매",
+            "badge": "시세 대비 저가",
             "badgeStyle": "red",
             "status": "active",
             "confirmDate": "2026-11-28",
@@ -2136,7 +2141,7 @@
           "basis": "시세 상한가",
           "belowMarketPct": 3.0,
           "belowMarketMan": 5000,
-          "description": "급매 표기 매물과 함께, 호가가 기준 시세(한국부동산원 시세 상한가 · KB 상위평균가)보다 3% 이상 또는 5,000만 원 이상 낮은 매물을 '시세 대비 저가'로 표시합니다. '급매' 문구가 없어도 가격이 낮으면 잡힙니다."
+          "description": "기준가는 최근 6개월 실거래 최신 5건의 평균입니다. 그 평균보다 싼 호가만 보여줍니다."
         },
         "marketRef": [
           {
@@ -2349,16 +2354,17 @@
       `).join("");
     }
 
-    // ------------------------------------------------ 부동산 급매 탭: 다중 필터 + 9단지 한눈에 지도
-    // 같은 묶음(유형·지역) 안에서는 OR, 묶음끼리는 AND
-    const RE_TYPE_NAMES = { below: "시세 대비 저가", urgent: "급매", cheapest: "최저 호가" };
-    const RE_REGION_NAMES = {
-      mine: "내 지역", "감일동": "감일동", "상일동": "상일동", "광교 더리브": "광교 더리브",
-      "잠실": "잠실", "강남": "강남", "서초": "서초", "과천": "과천", "철산": "철산", "분당": "분당"
-    };
+    // ------------------------------------------------ 부동산 시세저가 탭: 평균 실거래 대비 할인 필터 + 단지 지도
+    // 같은 묶음(할인율·지역) 안에서는 OR, 묶음끼리는 AND
+    const RE_TYPE_NAMES = { all: "전체", d3: "-3% 이하", d5: "-5% 이하", d10: "-10% 이하" };
+    const RE_REGION_NAMES = {};
     const RE_SHORT = {
       "136150": "감일금강", "121977": "고덕자이", "136913": "광교더리브", "22627": "잠실엘스",
-      "236": "은마", "142155": "원베일리", "125930": "과천자이", "25902": "철산래미안", "3621": "분당파크뷰"
+      "236": "은마", "142155": "원베일리", "125930": "과천자이", "25902": "철산래미안", "3621": "분당파크뷰",
+      "22781": "래미안슈르", "22746": "리센츠", "19127": "트리지움", "22675": "파크리오",
+      "111515": "헬리오시티", "22853": "반포자이", "107613": "아크로", "113907": "고덕그라시움",
+      "119341": "고덕아르테온", "122487": "철산센트럴", "1821": "시범삼성한신", "2645": "상록우성",
+      "120960": "과천위버필드", "127071": "과천푸르지오", "101273": "자연앤힐", "111038": "광교중흥"
     };
 
     function reColor(pct) {
@@ -2401,15 +2407,15 @@
     function reMatchType(r, sel) {
       if (!sel.length) return true;
       return sel.some(k => {
-        if (k === "below") return r.dropPct !== null && r.dropPct <= -3;
-        if (k === "urgent") return !!(r.urgent || r.category === "urgent" || r.badge === "급매");
-        if (k === "cheapest") return r.category === "cheapest";
+        if (k === "d3") return r.dropPct !== null && r.dropPct <= -3;
+        if (k === "d5") return r.dropPct !== null && r.dropPct <= -5;
+        if (k === "d10") return r.dropPct !== null && r.dropPct <= -10;
         return true;
       });
     }
     function reMatchRegion(r, sel) {
       if (!sel.length) return true;
-      return sel.some(k => k === "mine" ? r.group === "내 관심지역" : r.area === k);
+      return sel.some(k => r.area === k);
     }
     // 지도·카드가 같은 데이터로 움직이도록 필터는 한 곳에서만 적용한다
     function reFilteredRows() {
@@ -2421,51 +2427,42 @@
     function reCardHTML(item) {
       const toneOf = (it) => it.gapTone === "down" ? "gap-down"
         : it.gapTone === "up" ? "gap-up" : "gap-flat";
-      const styleOf = (it) => {
-        if (it.badgeStyle) return "badge-" + it.badgeStyle;
-        if (it.badge === "급매") return "badge-red";
-        if (it.badge === "시세 대비 저가") return "badge-blue";
-        if (it.badge === "최저 호가") return "badge-green";
-        return "badge-gray";
-      };
       const marked = it => (it.dropPct !== null && it.dropPct <= -3);
-      const srcChip = item.refSource === "KB일반" ? "KB일반"
-        : item.refSource === "최근실거래" ? "최근실거래" : (item.refSource || "");
+      const trades = (item.trades || []).slice(0, 5)
+        .map(t => `${(t[0] || "").slice(2).replace(/-/g, ".")} ${reEok(t[2])}`).join(" · ");
       return `
         <article class="item-card ${marked(item) ? 'starred' : ''}" data-complex="${escHtml(item.complexNo || '')}">
           <div class="badge-row">
             <span class="badge badge-orange">${escHtml(item.area)}</span>
-            <span class="badge ${styleOf(item)}">${escHtml(item.badge)}</span>
+            <span class="badge badge-blue">평균 실거래 대비 ${item.dropPct !== null ? Number(item.dropPct).toFixed(1) + "%" : ""}</span>
             ${item.typeLabel ? `<span class="badge badge-gray">${escHtml(item.typeLabel)}</span>` : ''}
             <span class="badge badge-gray">매매</span>
+            ${item.belowCount ? `<span class="badge badge-green">저가 ${item.belowCount}건</span>` : ''}
           </div>
           <div class="item-title">${escHtml(item.complex)}</div>
-          <div class="item-sub">${escHtml(item.area2)} · ${escHtml(item.floor)} · ${escHtml(item.dir)}${item.confirmDate ? ` · 확인 ${escHtml(item.confirmDate)}` : ''}</div>
-          <div class="price-box cols4">
+          <div class="item-sub">${escHtml(item.floor || '')}${item.dir ? " · " + escHtml(item.dir) : ''}${item.confirmDate ? ` · 확인 ${escHtml(item.confirmDate)}` : ''} · 전용 ${escHtml(String(item.excl || ''))}㎡</div>
+          <div class="price-box cols3">
             <div>
               <div class="price-col-label">최저 호가</div>
               <div class="price-col-val highlight">${escHtml(item.priceText)}</div>
-              ${item.urgent ? '<div class="price-col-label" style="margin-top:2px;color:#dc2626;">급매 표기 매물</div>' : ''}
             </div>
             <div>
-              <div class="price-col-label">기준가 · ${escHtml(srcChip)}</div>
+              <div class="price-col-label">평균 직전 실거래 (${item.refCount || 0}건)</div>
               <div class="price-col-val" style="font-size:14px;">${escHtml(item.refPriceText || '-')}</div>
-              ${item.refRangeText ? `<div class="price-col-label" style="margin-top:2px;">${escHtml(item.refRangeText)} · ${escHtml(item.refAsOf || '')}</div>` : ''}
-              ${item.refNote ? `<div class="price-col-label" style="margin-top:1px;color:#b45309;">${escHtml(item.refNote)}</div>` : ''}
+              <div class="price-col-label" style="margin-top:2px;">${escHtml(item.refFrom || '')}~${escHtml(item.refTo || '')}</div>
             </div>
             <div>
-              <div class="price-col-label">기준가 대비</div>
+              <div class="price-col-label">평균 대비</div>
               <div class="price-col-val ${toneOf(item)}" style="font-size:13px;">${escHtml(item.gapText || '-')}</div>
             </div>
-            <div>
-              <div class="price-col-label">최근 실거래</div>
-              <div class="price-col-val" style="font-size:12.5px;">${escHtml(item.tradeText || '-')}</div>
-              ${item.tradeGapText ? `<div class="price-col-label" style="margin-top:2px;">호가 ${escHtml(item.tradeGapText)}</div>` : ''}
-            </div>
           </div>
+          <div class="item-sub" style="margin-top:6px;">최근 실거래 ${escHtml(trades || '-')}</div>
           <div class="card-footer">
             <div class="note-text">${escHtml(item.reason || '')}</div>
-            <a class="action-btn" href="${escHtml(item.url)}" target="_blank" rel="noopener">네이버 부동산</a>
+            <div class="card-actions">
+              ${item.articleUrl ? `<a class="action-btn" href="${escHtml(item.articleUrl)}" target="_blank" rel="noopener">매물 보기</a>` : ''}
+              <a class="action-btn" href="${escHtml(item.url)}" target="_blank" rel="noopener">단지 시세</a>
+            </div>
           </div>
         </article>`;
     }
@@ -2487,30 +2484,36 @@
       });
 
       const isBelow = r => r.dropPct !== null && r.dropPct <= -3;
-      const isUrgent = r => !!(r.urgent || r.category === "urgent" || r.badge === "급매");
 
       document.getElementById("count-realestate").textContent = items.length;
-      document.getElementById("re-count").textContent = items.filter(isUrgent).length + "건";
       const belowEl = document.getElementById("re-below-count");
-      if (belowEl) belowEl.textContent = items.filter(isBelow).length + "건";
+      if (belowEl) belowEl.textContent = items.length + "건";
+      const avgEl = document.getElementById("re-avg-pct");
+      if (avgEl) {
+        const pcts = items.map(i => i.dropPct).filter(v => typeof v === "number");
+        avgEl.textContent = pcts.length
+          ? (pcts.reduce((a, b) => a + b, 0) / pcts.length).toFixed(1) + "%" : "–";
+      }
       const coverEl = document.getElementById("re-cover-count");
       if (coverEl) {
-        const complexes = new Set(items.map(i => i.complexNo));
-        const types = new Set(items.map(i => i.complexNo + "|" + i.typeLabel));
-        coverEl.textContent = complexes.size + "곳 · " + types.size + "평형";
+        const targets = re.targets || [];
+        const refTypes = (re.marketRef || []).reduce((n, c) => n + (c.types || []).length, 0);
+        coverEl.textContent = (targets.length || new Set(items.map(i => i.complexNo)).size) + "곳 · " + refTypes + "평형";
       }
+      reRenderRegionChips();
+      reRenderAvgBox();
 
       el.innerHTML = list.length ? list.map(reCardHTML).join("") : `
         <article class="ext-card">
-          <div class="item-title">${fAll.length ? '이 단지·조건에 맞는 매물이 없어요' : '지금은 조건에 맞는 급매·저가 포착 건이 없어요'}</div>
-          <p class="item-sub" style="margin-top:6px;">필터를 줄이거나 초기화하면 더 볼 수 있어요. 감일동·상일동·광교와 주요 인기지역 6곳을 계속 지켜보고 있습니다.</p>
+          <div class="item-title">${fAll.length ? '이 단지·조건에 맞는 매물이 없어요' : '지금은 평균 실거래보다 싼 매물이 없어요'}</div>
+          <p class="item-sub" style="margin-top:6px;">평균 직전 실거래보다 비싼 매물은 목록에서 뺐습니다. 필터를 줄이거나 초기화하면 더 볼 수 있어요.</p>
         </article>`;
 
       const crit = document.getElementById("re-criteria");
       if (crit) {
         crit.textContent = (re.criteria && re.criteria.description)
           ? re.criteria.description
-          : "호가가 기준가(KB 일반평균가 → 최근 실거래가 → 부동산원 일반가)보다 낮은 매물을 보여줍니다.";
+          : "기준가는 최근 6개월 실거래 최신 5건의 평균입니다. 그 평균보다 싼 호가만 보여줍니다.";
       }
 
       // 필터 상태 안내
@@ -2518,7 +2521,7 @@
       if (note) {
         const ts = state.reTypeSel || [], rs = state.reRegionSel || [];
         const parts = [];
-        if (ts.length) parts.push("유형 " + ts.map(k => RE_TYPE_NAMES[k] || k).join("·"));
+        if (ts.length) parts.push("할인율 " + ts.map(k => RE_TYPE_NAMES[k] || k).join("·"));
         if (rs.length) parts.push("지역 " + rs.map(k => RE_REGION_NAMES[k] || k).join("·"));
         if (state.reMapGu) parts.push("지도 " + state.reMapGu + (state.reMapDong ? " › " + state.reMapDong : ""));
         if (state.reChip) {
@@ -2597,8 +2600,8 @@
       return '<div class="re-pop"><b>' + escHtml(g.complex) + '</b>' +
         '<div class="r"><span>위치</span><b>' + escHtml((g.gu || "") + " " + (g.dong || "")) + '</b></div>' +
         '<div class="r"><span>최저 호가</span><b>' + escHtml(c.priceText || reEok(g.price)) + ' · ' + escHtml(c.typeLabel || '') + '</b></div>' +
-        (c.refPriceText ? '<div class="r"><span>기준가</span><b>' + escHtml(c.refSource || '') + ' ' + escHtml(c.refPriceText) + '</b></div>' : '') +
-        '<div class="r"><span>기준가 대비</span><b style="color:' + reColor(g.pct) + '">' + rePctText(g.pct) + '</b></div>' +
+        (c.refPriceText ? '<div class="r"><span>평균 실거래</span><b>' + escHtml(c.refPriceText) + ' (' + (c.refCount || 0) + '건)</b></div>' : '') +
+        '<div class="r"><span>평균 대비</span><b style="color:' + reColor(g.pct) + '">' + rePctText(g.pct) + '</b></div>' +
         (c.tradeText ? '<div class="r"><span>최근 실거래</span><b>' + escHtml(c.tradeText) + '</b></div>' : '') +
         '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener">네이버 부동산 열기 →</a></div>';
     }
@@ -2693,7 +2696,7 @@
       }
       if (hint) {
         hint.textContent = view === "all"
-          ? "단지명 · 최저 호가 · 기준가 대비 %가 한눈에 보입니다"
+          ? "단지명 · 최저 호가 · 평균 실거래 대비 %가 한눈에 보입니다"
           : (view === "gu" ? "구 버블을 누르면 그 구의 동별로 좁혀집니다" : "동 버블을 누르면 그 단지 카드로 이동합니다");
       }
     }
@@ -2768,9 +2771,11 @@
         const mid = reMid(rows);
         const cg = reComplexGroups(rows);
         const vals = cg.map(g => g.pct).filter(v => typeof v === "number" && !isNaN(v));
-        let pct = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-        if (view === "dong" && cg.length === 1) pct = cg[0].pct;
-        return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct, label: groups[k].label, count: cg.length };
+        // 저가 매물 평균 할인율: 단지 대표값이 아니라 매물 하나하나의 할인율 평균
+        const rawVals = rows.map(r => r.dropPct).filter(v => typeof v === "number" && !isNaN(v));
+        let pct = rawVals.length ? rawVals.reduce((a, b) => a + b, 0) / rawVals.length
+          : (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+        return { rows: rows, groups: cg, lat: mid[0], lng: mid[1], pct: pct, label: groups[k].label, count: rows.length };
       });
 
       if (ops.length) {
@@ -2842,16 +2847,71 @@
       ).join("");
     }
 
+    function reRenderRegionChips() {
+      const el = document.getElementById("re-region-filters");
+      if (!el) return;
+      const { re, items } = reRows();
+      const byArea = {};
+      (re.targets || []).forEach(t => { byArea[t.label] = byArea[t.label] || 0; });
+      items.forEach(i => { byArea[i.area] = (byArea[i.area] || 0) + 1; });
+      const sel = state.reRegionSel || [];
+      const keys = Object.keys(byArea);
+      if (!keys.length) { el.innerHTML = ""; return; }
+      el.innerHTML = '<button type="button" class="chip ' + (sel.length ? "" : "active") +
+        '" data-filter="all">전체 지역</button>' +
+        keys.map(k => '<button type="button" class="chip ' + (sel.indexOf(k) >= 0 ? "active" : "") +
+          '" data-filter="' + escHtml(k) + '">' + escHtml(k) +
+          (byArea[k] ? ' <b style="color:#ef4444;">' + byArea[k] + '</b>' : '') + '</button>').join("");
+    }
+
+    // 구별·동별: 평균 실거래보다 싼 매물만 모아 평균 할인율·건수를 낸다
+    function reAvgGroups(keyFn) {
+      const { items } = reRows();
+      const g = {};
+      items.forEach(it => {
+        if (typeof it.dropPct !== "number") return;
+        const k = keyFn(it) || "기타";
+        if (!g[k]) g[k] = { key: k, gu: it.gu, dong: it.dong, n: 0, sum: 0, min: 0 };
+        g[k].n += 1;
+        g[k].sum += it.dropPct;
+        g[k].min = Math.min(g[k].min, it.dropPct);
+      });
+      return Object.keys(g).map(k => {
+        const o = g[k];
+        o.avg = o.sum / o.n;
+        return o;
+      }).sort((a, b) => a.avg - b.avg);
+    }
+
+    function reRenderAvgBox() {
+      const el = document.getElementById("re-avg-box");
+      if (!el) return;
+      const byGu = reAvgGroups(it => it.gu);
+      const byDong = reAvgGroups(it => (it.gu || "") + " " + (it.dong || ""));
+      const bar = (o) => {
+        const w = Math.max(8, Math.min(100, Math.abs(o.avg) * 6));
+        return '<span class="re-avg-item" title="' + escHtml(o.key) + ' 저가 ' + o.n + '건 평균 ' +
+          o.avg.toFixed(1) + '%">' +
+          '<b>' + escHtml(o.key) + '</b>' +
+          '<i style="width:' + w + '%;background:' + reColor(o.avg) + '"></i>' +
+          '<em>' + o.avg.toFixed(1) + '% · ' + o.n + '건</em></span>';
+      };
+      el.innerHTML = (byGu.length ? '<div class="re-avg-row"><span class="re-avg-tag">구별 평균</span>' +
+        byGu.map(bar).join("") + '</div>' : "") +
+        (byDong.length > 1 ? '<div class="re-avg-row"><span class="re-avg-tag">동별 평균</span>' +
+          byDong.map(bar).join("") + '</div>' : "");
+    }
+
     function reRenderLegend() {
       const el = document.getElementById("re-map-legend");
       if (!el) return;
       const re = (state.data && state.data.realEstate) || {};
       const legend = (re.map && re.map.legend) || [
-        { label: "-10% 이하 (초급락)", color: "#1d4ed8" },
-        { label: "-5% ~ -10% (급매·저가)", color: "#2563eb" },
-        { label: "-3% ~ -5% (시세 이하)", color: "#0ea5e9" },
-        { label: "-3% ~ +1% (보합)", color: "#64748b" },
-        { label: "+1% 이상 (시세 이상)", color: "#ef4444" }
+        { label: "-10% 이하", color: "#1d4ed8" },
+        { label: "-5% ~ -10%", color: "#2563eb" },
+        { label: "-3% ~ -5%", color: "#0ea5e9" },
+        { label: "-3% 미만", color: "#64748b" },
+        { label: "평균 이상", color: "#cbd5e1" }
       ];
       el.innerHTML = legend.map(l =>
         '<span><i style="background:' + l.color + '"></i>' + escHtml(l.label) + '</span>'

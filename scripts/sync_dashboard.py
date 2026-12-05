@@ -92,71 +92,17 @@ def sync_crypto(data):
 
 
 def sync_realestate(data, re_json_path):
-    if not re_json_path or not os.path.exists(re_json_path):
-        print("[info] no --re-json provided, keeping realEstate")
-        return
-    raw = json.load(open(re_json_path, encoding="utf-8"))
-    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-    items = []
+    """부동산 탭은 update_realestate.py가 네이버 프론트 API로 직접 측정한다(한국 IP 필요).
 
-    for t in re_mod.TARGETS:
-        no = t["complexNo"]
-        complex_ref = re_mod.MARKET_REF.get(no, {})
-        rows = raw.get(no) or []
-        out = []
-
-        # type_ref 매핑별로 그룹핑
-        for key, type_ref in complex_ref.get("types", {}).items():
-            wanted = float(key)
-            matched = [r for r in rows if re_mod.in_area_range(r.get("area2", ""), wanted)]
-            if not matched:
-                continue
-            cheapest = min(matched, key=lambda r: r["man"])
-            ref_info = re_mod.pick_ref(type_ref)
-            ref_price = ref_info.get("price")
-            trades = type_ref.get("trades") or []
-            latest = trades[0] if trades else None
-
-            for r in matched:
-                rows_feat = r.get("feat", "") or ""
-                rows_tags = r.get("tags", "") or ""
-                if isinstance(rows_tags, list):
-                    rows_tags = ",".join(rows_tags)
-                category, badge, style, gap_man, gap_pct, urgent = re_mod.classify(
-                    r, ref_price, cheapest, rows_feat, rows_tags)
-
-                trade_text = ""
-                trade_gap_text = ""
-                if latest:
-                    trade_text = f"{re_mod.eok_text(latest['price'])} ({latest['date'][2:].replace('-', '.')} · {latest['floor']})"
-                    t_gap = r["man"] - latest["price"]
-                    trade_gap_text = f"{re_mod.signed_man(t_gap)} ({t_gap / latest['price'] * 100:+.1f}%)"
-
-                out.append(re_mod._item(
-                    t, complex_ref, type_ref, ref_info,
-                    {"man": r["man"], "area2": r.get("area2", ""),
-                     "floor": r.get("floor", ""), "dir": r.get("dir", ""),
-                     "feat": rows_feat, "tags": rows_tags,
-                     "articleNo": r.get("articleNo") or len(out) + 1,
-                     "confirm": r.get("confirm", "")},
-                    category, badge, style, gap_man, gap_pct, urgent,
-                    trade_text, trade_gap_text, now))
-
-        items.extend(re_mod._pick(out))
-
-    # 이번에 실측하지 않은 단지(예: 매일 3단지만 재는 자동 갱신)는 직전 실측값을 유지한다
-    covered = {t["complexNo"] for t in re_mod.TARGETS if (raw.get(t["complexNo"]) or [])}
-    prev = (data.get("realEstate") or {}).get("items") or []
-    kept = [it for it in prev if it.get("complexNo") and it["complexNo"] not in covered]
-    if kept:
-        print(f"[info] keeping {len(kept)} items from {len(set(i['complexNo'] for i in kept))} complexes not in --re-json")
-        items.extend(kept)
-
-    if items:
-        re_prev = data.get("realEstate") or {}
-        re_prev.update(re_mod.build_payload(items, now))
-        data["realEstate"] = re_prev
-        print(f"[ok] realEstate updated: {len(items)} items ({now})")
+    기준가가 '평균 직전 실거래'로 바뀌어서, 예전 브라우저 --re-json(호가 몇 건) 방식은 쓰지 않는다.
+    여기서는 기존 실측값을 그대로 두고, 필요하면 `python3 scripts/update_realestate.py`를
+    한국 IP 환경에서 실행해 갱신한다.
+    """
+    if re_json_path and os.path.exists(re_json_path):
+        print("[info] --re-json은 더 이상 쓰지 않습니다(기준가=평균 직전 실거래). 기존 realEstate 유지")
+    else:
+        print("[info] realEstate: 네이버 API 측정은 한국 IP에서 update_realestate.py로만 갱신")
+    return
 
 
 def main():
