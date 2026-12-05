@@ -2554,109 +2554,151 @@
       }
     }
 
+    // 버블이 서로 겹치지 않도록 픽셀 좌표에서 서로 밀어낸다(좌표는 그대로, 라벨만 이동)
+    function reDeoverlap(ops, minPx) {
+      const zoom = reMap.getZoom();
+      const arr = ops.map(o => {
+        const px = reMap.project(L.latLng(o.lat, o.lng), zoom);
+        return { o: o, x: px.x, y: px.y, ox: px.x, oy: px.y };
+      });
+      for (let iter = 0; iter < 30; iter++) {
+        let moved = false;
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            const a = arr[i], b = arr[j];
+            let dx = b.x - a.x, dy = b.y - a.y;
+            let d = Math.sqrt(dx * dx + dy * dy);
+            if (d === 0) { dx = 0.01; dy = 0; d = 0.01; }
+            if (d < minPx) {
+              const push = (minPx - d) / 2 + 0.6;
+              const ux = dx / d, uy = dy / d;
+              a.x -= ux * push; a.y -= uy * push;
+              b.x += ux * push; b.y += uy * push;
+              moved = true;
+            }
+          }
+        }
+        if (!moved) break;
+      }
+      arr.forEach(v => { v.o.dx = v.x - v.ox; v.o.dy = v.y - v.oy; });
+      return ops;
+    }
+
     function reRenderMap() {
       if (!reEnsureMap()) return;
       const base = reFilteredRows().filter(r => Number(r.lat) && Number(r.lng));
-      reLayer.clearLayers();
       const view = state.reMapView || "gu";
       const gu = state.reMapGu, dong = state.reMapDong;
       let scope = base;
       if (view !== "gu" && gu) scope = scope.filter(r => r.gu === gu);
       if (view === "apt" && dong) scope = scope.filter(r => r.dong === dong);
 
-      let bounds = [];
+      const groups = {};
+      scope.forEach(r => {
+        let k, label;
+        if (view === "gu") { k = r.gu || "기타"; label = reShortName(k, 6); }
+        else if (view === "dong") { k = (r.gu || "") + "|" + (r.dong || "기타"); label = reShortName(r.dong || "기타", 5); }
+        else { k = r.complexNo || r.complex; label = reShortName(r.complex, 5); }
+        if (!groups[k]) groups[k] = { label: label, rows: [] };
+        groups[k].rows.push(r);
+      });
 
-      if (view === "gu") {
-        const groups = {};
-        scope.forEach(r => { const k = r.gu || "기타"; (groups[k] = groups[k] || []).push(r); });
-        // 중심점에서 살짝 밖으로 밀어 버블이 겹치지 않게 한다
-        const mids = Object.keys(groups).map(k => reMid(groups[k]));
-        const cLat = mids.reduce((a, p) => a + p[0], 0) / (mids.length || 1);
-        const cLng = mids.reduce((a, p) => a + p[1], 0) / (mids.length || 1);
-        Object.keys(groups).forEach(k => {
-          const rows = groups[k];
-          const mid = reMid(rows);
-          const lat = mid[0] + (mid[0] - cLat) * 0.55;
-          const lng = mid[1] + (mid[1] - cLng) * 0.55;
-          const m = reBubbleMarker(lat, lng, reShortName(k, 6), reAvg(rows), rows.length, "gu");
-          m.on("click", () => {
-            state.reMapGu = k; state.reMapDong = ""; state.reMapView = "dong";
-            reRenderMap();
-          });
-          m.addTo(reLayer);
-          bounds.push([lat, lng]);
-        });
-      } else if (view === "dong") {
-        const groups = {};
-        scope.forEach(r => { const k = (r.gu || "") + "|" + (r.dong || "기타"); (groups[k] = groups[k] || []).push(r); });
-        Object.keys(groups).forEach(k => {
-          const rows = groups[k];
-          const [lat, lng] = reMid(rows);
-          const dn = rows[0].dong || "기타";
-          const m = reBubbleMarker(lat, lng, reShortName(dn, 5), reAvg(rows), rows.length, "");
-          m.on("click", () => {
-            state.reMapDong = dn; state.reMapView = "apt";
-            reRenderMap();
-          });
-          m.addTo(reLayer);
-          bounds.push([lat, lng]);
+      const ops = Object.keys(groups).map(k => {
+        const rows = groups[k].rows;
+        const mid = reMid(rows);
+        let pct = null, cls = view === "apt" ? "apt" : "gu";
+        if (view === "apt") {
+          const vals = rows.map(r => (r.dropPct === null ? 999 : r.dropPct));
+          const minv = Math.min.apply(null, vals);
+          pct = minv === 999 ? null : minv;
+          if (rows.some(r => r.kind === "hot")) cls += " hot";
+        } else {
+          pct = reAvg(rows);
+        }
+        return { rows: rows, lat: mid[0], lng: mid[1], pct: pct, cls: cls, label: groups[k].label, count: rows.length };
+      });
+
+      // 줌을 먼저 맞춘 뒤, 그 줌에서 버블이 겹치지 않도록 픽셀 단위로 밀어낸다
+      if (ops.length) {
+        reMap.fitBounds(L.latLngBounds(ops.map(o => [o.lat, o.lng])).pad(0.28), {
+          animate: true,
+          maxZoom: view === "apt" ? 15 : (view === "dong" ? 13 : 11)
         });
       } else {
-        const groups = {};
-        scope.forEach(r => { const k = r.complexNo || r.complex; (groups[k] = groups[k] || []).push(r); });
-        Object.keys(groups).forEach(k => {
-          const rows = groups[k];
-          const [lat, lng] = reMid(rows);
-          const pct = Math.min.apply(null, rows.map(r => (r.dropPct === null ? 999 : r.dropPct)));
-          const item = rows.find(r => r.kind === "item") || rows[0];
-          const price = rows.map(r => r.price || r.priceMan || 0).filter(Boolean);
-          const lowPrice = price.length ? Math.min.apply(null, price) : null;
-          const isHot = rows.some(r => r.kind === "hot");
-          const m = reBubbleMarker(lat, lng, reShortName(rows[0].complex, 5), pct === 999 ? null : pct, rows.length, "apt" + (isHot ? " hot" : ""));
-          const eok = lowPrice ? (function (m2) {
-            const e = Math.floor(m2 / 10000), r2 = m2 % 10000;
-            return e && r2 ? e + "억 " + r2.toLocaleString("ko-KR") : (e ? e + "억" : r2.toLocaleString("ko-KR") + "만");
-          })(lowPrice) : "-";
+        reMap.setView([37.49, 127.05], 10);
+      }
+
+      reLayer.clearLayers();
+      const size = view === "apt" ? 44 : 50;
+      reDeoverlap(ops, size + 6).forEach(o => {
+        const icon = L.divIcon({
+          className: "re-bub-wrap",
+          html: '<div class="re-bub ' + o.cls + '" style="--c:' + reColor(o.pct) + '">' +
+            escHtml(o.label) + (o.count ? '<small>' + o.count + '건 ' + rePctText(o.pct) + '</small>' : '') + '</div>',
+          iconSize: [size, size], iconAnchor: [size / 2 - (o.dx || 0), size / 2 - (o.dy || 0)]
+        });
+        const m = L.marker([o.lat, o.lng], { icon: icon, riseOnHover: true, keyboard: false });
+
+        if (view === "gu") {
+          m.on("click", () => {
+            state.reMapGu = o.rows[0].gu || "";
+            state.reMapDong = "";
+            state.reMapView = "dong";
+            document.querySelectorAll("#re-map-views .chip").forEach(c =>
+              c.classList.toggle("active", c.getAttribute("data-view") === "dong"));
+            reRenderMap();
+          });
+        } else if (view === "dong") {
+          m.on("click", () => {
+            state.reMapDong = o.rows[0].dong || "";
+            state.reMapView = "apt";
+            document.querySelectorAll("#re-map-views .chip").forEach(c =>
+              c.classList.toggle("active", c.getAttribute("data-view") === "apt"));
+            reRenderMap();
+          });
+        } else {
+          const item = o.rows.find(r => r.kind === "item") || o.rows[0];
+          const prices = o.rows.map(r => r.price || r.priceMan || 0).filter(Boolean);
+          const lowPrice = prices.length ? Math.min.apply(null, prices) : null;
+          const eok = lowPrice ? reEok(lowPrice) : "-";
           m.bindPopup(
-            '<div class="re-pop"><b>' + escHtml(rows[0].complex) + '</b>' +
-            '<div class="r"><span>위치</span><b>' + escHtml((rows[0].gu || "") + " " + (rows[0].dong || "")) + '</b></div>' +
+            '<div class="re-pop"><b>' + escHtml(o.rows[0].complex) + '</b>' +
+            '<div class="r"><span>위치</span><b>' + escHtml((o.rows[0].gu || "") + " " + (o.rows[0].dong || "")) + '</b></div>' +
             '<div class="r"><span>최저 ' + (item.kind === "hot" ? "핫딜가" : "호가") + '</span><b>' + escHtml(eok) + '</b></div>' +
             (item.refRangeText || item.refText ? '<div class="r"><span>기준 시세</span><b>' + escHtml(item.refRangeText || item.refText) + '</b></div>' : '') +
-            '<div class="r"><span>시세 대비</span><b style="color:' + reColor(pct === 999 ? null : pct) + '">' + rePctText(pct === 999 ? null : pct) + '</b></div>' +
+            '<div class="r"><span>시세 대비</span><b style="color:' + reColor(o.pct) + '">' + rePctText(o.pct) + '</b></div>' +
             (item.tradeText ? '<div class="r"><span>최근 실거래</span><b>' + escHtml(item.tradeText) + '</b></div>' : '') +
             (item.headline ? '<div class="r"><span>핫딜</span><b>' + escHtml(item.headline) + '</b></div>' : '') +
             '<a href="' + escHtml(item.url) + '" target="_blank" rel="noopener">네이버 부동산 열기 →</a></div>',
-            { maxWidth: 240 }
+            { maxWidth: 250 }
           );
           m.on("click", () => {
-            state.reChip = rows[0].complexNo;
+            state.reChip = o.rows[0].complexNo;
             state.reSkipMap = true;
             renderRealEstate(state.data);
             state.reSkipMap = false;
             setTimeout(() => {
-              const card = document.querySelector('#re-list [data-complex="' + rows[0].complexNo + '"]');
+              const card = document.querySelector('#re-list [data-complex="' + o.rows[0].complexNo + '"]');
               if (card) {
                 card.scrollIntoView({ behavior: "smooth", block: "center" });
                 card.classList.add("re-hit");
                 setTimeout(() => card.classList.remove("re-hit"), 1600);
               }
-            }, 80);
+            }, 90);
           });
-          m.addTo(reLayer);
-          bounds.push([lat, lng]);
-        });
-      }
+        }
+        m.addTo(reLayer);
+      });
 
       reRenderCrumb();
-      if (bounds.length) {
-        reMap.fitBounds(L.latLngBounds(bounds).pad(0.25), {
-          animate: true,
-          maxZoom: view === "apt" ? 15 : (view === "dong" ? 13 : 12)
-        });
-      } else {
-        reMap.setView([37.49, 127.05], 10);
-      }
       setTimeout(() => { if (reMap) reMap.invalidateSize(); }, 80);
+    }
+
+    function reEok(man) {
+      const e = Math.floor(man / 10000), r = man % 10000;
+      if (e && r) return e + "억 " + r.toLocaleString("ko-KR");
+      if (e) return e + "억";
+      return r.toLocaleString("ko-KR") + "만";
     }
 
     function reRenderLegend() {
