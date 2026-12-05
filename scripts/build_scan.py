@@ -51,8 +51,10 @@ def ref_of(pyeong):
 
 def build():
     items, targets, refs = [], [], []
+    scanned_complexes = 0
     for cx in COMPLEXES:
         complex_types, best = [], None
+        scanned_complexes += 1
         for py in cx["pyeongs"]:
             ref, used = ref_of(py)
             asks = sorted(py.get("asks") or [])
@@ -83,7 +85,8 @@ def build():
                 gap = price - ref
                 items.append({
                     "id": f"{cx['no']}-{py['key']}-{price}",
-                    "area": cx["area"], "complex": cx["name"], "complexNo": cx["no"],
+                    "area": cx["area"], "region": cx.get("region", "기타"),
+                    "complex": cx["name"], "complexNo": cx["no"],
                     "group": cx.get("group", ""), "city": cx["city"], "gu": cx["gu"], "dong": cx["dong"],
                     "lat": cx["lat"], "lng": cx["lng"],
                     "typeLabel": py["label"], "excl": py["excl"],
@@ -121,10 +124,11 @@ def build():
         for t in complex_types:
             if t["askMin"] and (cheapest is None or t["askMin"] < cheapest["askMin"]):
                 cheapest = t
-        if cheapest and cheapest["refPrice"]:
+        if cheapest and cheapest["refPrice"] and cheapest["askMin"] < cheapest["refPrice"]:
             gap = cheapest["askMin"] - cheapest["refPrice"]
             targets.append({
-                "label": cx["area"], "complex": cx["name"], "complexNo": cx["no"],
+                "label": cx["area"], "region": cx.get("region", "기타"),
+                "complex": cx["name"], "complexNo": cx["no"],
                 "group": cx.get("group", ""), "gu": cx["gu"], "dong": cx["dong"],
                 "lat": cx["lat"], "lng": cx["lng"],
                 "typeLabel": cheapest["label"],
@@ -136,12 +140,23 @@ def build():
             })
 
     items.sort(key=lambda x: x["gapPct"])
+    region_count = {}
+    for cx in COMPLEXES:
+        r = cx.get("region", "기타")
+        region_count[r] = region_count.get(r, 0) + 1
     return {
         "updatedAt": f"{AS_OF} 22:30",
+        "scanStats": {
+            "complexCount": scanned_complexes,
+            "typeCount": sum(len(cx["pyeongs"]) for cx in COMPLEXES),
+            "itemCount": len(items),
+            "regions": region_count,
+        },
         "source": "네이버 부동산(fin.land.naver.com) 매물 호가 · 국토교통부 실거래",
         "autoUpdate": True,
-        "note": ("기준가는 KB·부동산원 시세가 아니라 최근 6개월 실거래(최신 5건) 평균입니다. "
-                 "그 평균보다 싸게 나온 매물만 표시하고, 실거래 평균보다 비싼 매물은 목록에서 뺐습니다."),
+        "note": ("서울·하남·위례·광교·동탄의 주요 단지를 네이버 부동산에서 직접 조회해, "
+                 "최근 6개월 실거래 평균보다 싸게 나온 매물만 남겼습니다. "
+                 "평균보다 비싸거나 매물이 없는 단지는 목록·지도에 표시하지 않습니다."),
         "criteria": {
             "basis": "최근 6개월 실거래 최신 5건 평균",
             "windowDays": WINDOW_DAYS,

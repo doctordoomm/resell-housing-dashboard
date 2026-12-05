@@ -1540,12 +1540,14 @@
             <div class="summary-value" style="color:var(--red);" id="re-avg-pct">–</div>
           </div>
           <div class="summary-card">
-            <div class="summary-label">네이버 실측</div>
+            <div class="summary-label">스캔 단지</div>
             <div class="summary-value" style="color:#0f766e; font-size:16px;" id="re-cover-count">0곳</div>
           </div>
         </div>
 
-        <!-- 🗺️ 9개 단지 한눈에 지도 -->
+        <p class="item-sub" id="re-scan-note" style="margin:0 0 10px 2px; line-height:1.5; color:var(--text-muted);"></p>
+
+        <!-- 🗺️ 단지 한눈에 지도 -->
         <div class="re-map-card">
           <div class="re-map-head">
             <div class="re-map-title">🗺️ 단지별 시세 대비 하락 지도</div>
@@ -1573,6 +1575,11 @@
             <button type="button" class="chip" data-filter="d5">-5% 이하</button>
             <button type="button" class="chip" data-filter="d10">-10% 이하</button>
           </div>
+        </div>
+
+        <div class="re-filter-row">
+          <span class="re-filter-tag">권역</span>
+          <div class="chips" id="re-scope-filters"></div>
         </div>
 
         <div class="filter-row" style="margin-top:-2px;">
@@ -2290,6 +2297,7 @@
       housingFilter: "all",
       reTypeSel: [],
       reRegionSel: [],
+      reScopeSel: [],
       reChip: "",
       reMapView: "all",
       reMapGu: "",
@@ -2417,11 +2425,15 @@
       if (!sel.length) return true;
       return sel.some(k => r.area === k);
     }
+    function reMatchScope(r, sel) {
+      if (!sel.length) return true;
+      return sel.some(k => (r.region || "기타") === k);
+    }
     // 지도·카드가 같은 데이터로 움직이도록 필터는 한 곳에서만 적용한다
     function reFilteredRows() {
       const { items } = reRows();
-      const ts = state.reTypeSel || [], rs = state.reRegionSel || [];
-      return items.filter(r => reMatchType(r, ts) && reMatchRegion(r, rs));
+      const ts = state.reTypeSel || [], rs = state.reRegionSel || [], ss = state.reScopeSel || [];
+      return items.filter(r => reMatchType(r, ts) && reMatchRegion(r, rs) && reMatchScope(r, ss));
     }
 
     function reCardHTML(item) {
@@ -2496,10 +2508,20 @@
       }
       const coverEl = document.getElementById("re-cover-count");
       if (coverEl) {
-        const targets = re.targets || [];
-        const refTypes = (re.marketRef || []).reduce((n, c) => n + (c.types || []).length, 0);
-        coverEl.textContent = (targets.length || new Set(items.map(i => i.complexNo)).size) + "곳 · " + refTypes + "평형";
+        const st = re.scanStats || {};
+        const scanned = st.complexCount || new Set((re.marketRef || []).map(c => c.complexNo)).size;
+        coverEl.textContent = scanned + "곳 스캔";
       }
+      const scanEl = document.getElementById("re-scan-note");
+      if (scanEl) {
+        const st = re.scanStats || {};
+        const parts = [];
+        if (st.complexCount) parts.push("주요 " + st.complexCount + "개 단지 · " + (st.typeCount || 0) + "개 평형");
+        scanEl.textContent = parts.length
+          ? parts.join(" ") + "을 네이버 부동산에서 직접 조회 → 평균 실거래보다 싼 " + items.length + "건만 표시"
+          : "";
+      }
+      reRenderScopeChips();
       reRenderRegionChips();
       reRenderAvgBox();
 
@@ -2519,9 +2541,10 @@
       // 필터 상태 안내
       const note = document.getElementById("re-filter-note");
       if (note) {
-        const ts = state.reTypeSel || [], rs = state.reRegionSel || [];
+        const ts = state.reTypeSel || [], rs = state.reRegionSel || [], ss = state.reScopeSel || [];
         const parts = [];
         if (ts.length) parts.push("할인율 " + ts.map(k => RE_TYPE_NAMES[k] || k).join("·"));
+        if (ss.length) parts.push("권역 " + ss.map(k => k).join("·"));
         if (rs.length) parts.push("지역 " + rs.map(k => RE_REGION_NAMES[k] || k).join("·"));
         if (state.reMapGu) parts.push("지도 " + state.reMapGu + (state.reMapDong ? " › " + state.reMapDong : ""));
         if (state.reChip) {
@@ -2847,6 +2870,28 @@
         '<i></i><b>' + escHtml(reShort(g.complex, g.complexNo)) + '</b>' +
         escHtml(reEokShort(g.price)) + ' <em>' + rePctText(g.pct) + '</em></button>'
       ).join("");
+    }
+
+    const RE_SCOPE_ORDER = ["서울", "하남", "위례", "광교", "동탄", "기타"];
+    function reRenderScopeChips() {
+      const el = document.getElementById("re-scope-filters");
+      if (!el) return;
+      const { re, items } = reRows();
+      const st = (re.scanStats && re.scanStats.regions) || {};
+      const byScope = {};
+      items.forEach(i => { byScope[i.region || "기타"] = (byScope[i.region || "기타"] || 0) + 1; });
+      const keys = Object.keys(byScope).sort((a, b) => {
+        const ia = RE_SCOPE_ORDER.indexOf(a), ib = RE_SCOPE_ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      if (!keys.length) { el.innerHTML = ""; return; }
+      const sel = state.reScopeSel || [];
+      const scannedTxt = (k) => st[k] ? " <span style=\"opacity:.55\">/" + st[k] + "곳</span>" : "";
+      el.innerHTML = '<button type="button" class="chip ' + (sel.length ? "" : "active") +
+        '" data-filter="all">전체 권역</button>' +
+        keys.map(k => '<button type="button" class="chip ' + (sel.indexOf(k) >= 0 ? "active" : "") +
+          '" data-filter="' + escHtml(k) + '">' + escHtml(k) +
+          ' <b style="color:#ef4444;">' + (byScope[k] || 0) + '</b>' + scannedTxt(k) + '</button>').join("");
     }
 
     function reRenderRegionChips() {
@@ -5470,7 +5515,7 @@
         const k = c.getAttribute("data-filter");
         c.classList.toggle("active", k === "all" ? selNow.length === 0 : selNow.indexOf(k) !== -1);
       });
-      if (listKey === "reRegionSel") { state.reChip = ""; }
+      if (listKey === "reRegionSel" || listKey === "reScopeSel") { state.reChip = ""; }
       renderRealEstate(state.data);
     }
 
@@ -5478,6 +5523,12 @@
       const chip = e.target.closest(".chip");
       if (!chip) return;
       reToggleChip("re-type-filters", chip.getAttribute("data-filter"), "reTypeSel");
+    });
+
+    document.getElementById("re-scope-filters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      reToggleChip("re-scope-filters", chip.getAttribute("data-filter"), "reScopeSel");
     });
 
     document.getElementById("re-region-filters").addEventListener("click", (e) => {
@@ -5489,10 +5540,10 @@
     document.getElementById("re-filter-note").addEventListener("click", (e) => {
       const note = e.target.closest("#re-filter-reset");
       if (!note) return;
-      state.reTypeSel = []; state.reRegionSel = []; state.reChip = "";
+      state.reTypeSel = []; state.reRegionSel = []; state.reScopeSel = []; state.reChip = "";
       state.reMapGu = ""; state.reMapDong = ""; state.reMapView = "all";
       syncViewChips();
-      document.querySelectorAll("#re-type-filters .chip, #re-region-filters .chip").forEach(c => {
+      document.querySelectorAll("#re-type-filters .chip, #re-region-filters .chip, #re-scope-filters .chip").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-filter") === "all");
       });
       renderRealEstate(state.data);

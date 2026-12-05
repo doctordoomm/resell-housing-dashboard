@@ -60,6 +60,15 @@ TARGETS = [
 ]
 
 
+# 2026-12-06 추가: 위례·감일·하남 미사·동탄 단지들을 scan_extra.META에서 합친다
+try:
+    from scan_extra import META as _EXTRA_META
+    for _no, (_name, _region, _area, _city, _gu, _dong, _lat, _lng) in _EXTRA_META.items():
+        TARGETS.append({"area": _area, "region": _region, "complex": _name, "complexNo": _no,
+                        "city": _city, "gu": _gu, "dong": _dong, "lat": _lat, "lng": _lng})
+except Exception as _e:  # noqa: BLE001
+    print("[warn] scan_extra 병합 실패:", _e)
+
 def get(path, params, timeout=20):
     url = f"{BASE}{path}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url)
