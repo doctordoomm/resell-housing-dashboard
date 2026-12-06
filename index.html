@@ -1274,6 +1274,7 @@
     .cg-sym .q { font-size: 8.5px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
     .cg-24 { font-size: 10.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .cg-price { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .cg-usd { font-size: 11px; font-weight: 600; color: var(--text-sub); margin-left: 4px; }
     .cg-cv { width: 100%; height: 50px; display: block; margin: 3px 0 2px; }
     .cg-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 14px; }
     .cg-d5 { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -3481,15 +3482,24 @@
       return Number(v).toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: d });
     }
     const cgWon = (v) => cgPriceText(v) + "원";
+    function cgUsdText(v) {
+      const a = Math.abs(Number(v) || 0);
+      let d;
+      if (a >= 1000) d = 0;
+      else if (a >= 1) d = 2;
+      else if (a >= 0.01) d = 3;
+      else if (a >= 0.0001) d = 4;
+      else d = 6;
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: d });
+    }
+    const cgUsd = (v) => "$" + cgUsdText(v);
     const cgAxis = (v) => {
       const a = Math.abs(Number(v) || 0);
-      if (a >= 100000000) return (v / 1e8).toFixed(2).replace(/\.?0+$/, "") + "억";
-      if (a >= 100000) return Math.round(v / 1e4).toLocaleString("ko-KR") + "만";
-      if (a >= 1000) return Math.round(v).toLocaleString("ko-KR");
-      if (a >= 10) return Number(v).toFixed(1).replace(/\.0$/, "");
-      if (a >= 0.01) return Number(v).toFixed(2);
-      if (a >= 0.0001) return Number(v).toFixed(4);
-      return Number(v).toPrecision(3);
+      if (a >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
+      if (a >= 10) return "$" + Number(v).toFixed(1).replace(/\.0$/, "");
+      if (a >= 0.01) return "$" + Number(v).toFixed(2);
+      if (a >= 0.0001) return "$" + Number(v).toFixed(4);
+      return "$" + Number(v).toPrecision(3);
     };
     const cgPct = (v) => (v === null || v === undefined || isNaN(Number(v)))
       ? "–" : (Number(v) > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
@@ -4052,9 +4062,9 @@
         const c1 = x.d1 >= 0 ? "gap-up" : "gap-down";
         const c5 = (x.d5 === null) ? "gap-flat" : (x.d5 >= 0 ? "gap-up" : "gap-down");
         return '<button type="button" class="cg-card ' + (solo ? "solo" : "") + '" data-cg="' + sym + '" title="' + cgXTitle(x) + '">' +
-          '<span class="cg-top"><span class="cg-sym">' + sym + '<span class="q">/KRW</span></span>' +
+          '<span class="cg-top"><span class="cg-sym">' + sym + '<span class="q">/USDT</span></span>' +
           '<span class="cg-24 ' + c1 + '">' + cgPct(x.d1) + '</span></span>' +
-          '<span class="cg-price">' + cgWon(x.price * cgKrwFx()) + '</span>' +
+          '<span class="cg-price">' + cgWon(x.price * cgKrwFx()) + '<span class="cg-usd">' + cgUsd(x.price) + '</span></span>' +
           '<span class="cg-tags">' + cgTagHtml(sym) + '</span>' +
           '<canvas class="cg-cv" data-cg-cv="' + sym + '"></canvas>' +
           '<span class="cg-foot"><span class="cg-d5 ' + c5 + '"><span class="lab">5일</span> ' + cgPct(x.d5) + '</span>' +
@@ -4276,7 +4286,7 @@
     let fcGeo = null;
 
     const fcN = (v) => Number(v).toLocaleString("ko-KR");
-    const fcV = (v) => cgSym(fcState.code) ? cgWon(v) : fcN(v);
+    const fcV = (v) => cgSym(fcState.code) ? cgUsd(v) : fcN(v);
 
     // 코인 전체 차트: 바이낸스 klines(1h/1d/1w/1M) 를 그때그때 받아 캐시한다
     const fcCryptoSrc = new Map();
@@ -4344,13 +4354,7 @@
         const hit = fcCryptoSrc.get(key);
         if (hit && hit.rows && hit.rows.length) {
           if (!fcCryptoInflight.has(key) && Date.now() - hit.ts > ttl) fcCryptoLoad(code, tf);
-          const fx = cgKrwFx();
-          const krwRows = hit.rows.map(r => [r[0], r[1] * fx, r[2] * fx, r[3] * fx, r[4] * fx, r[5] * fx, (r[6] || 0) * fx]);
-          const krwMas = {};
-          Object.keys(hit.mas || {}).forEach(p => {
-            krwMas[p] = hit.mas[p].map(v => (v === null || v === undefined) ? null : v * fx);
-          });
-          return { rows: krwRows, mas: krwMas };
+          return hit;
         }
         const cooling = hit && hit.err && Date.now() - hit.ts < 30000;
         if (!fcCryptoInflight.has(key) && !cooling) fcCryptoLoad(code, tf);
@@ -4433,6 +4437,7 @@
           const c5 = (x.d5 === null || x.d5 === undefined) ? "gap-flat" : (x.d5 >= 0 ? "gap-up" : "gap-down");
           const krwBithumb = cgKr.ticker && cgKr.ticker[fcState.code];
           priceEl.innerHTML = "현재가 " + cgWon(x.price * cgKrwFx()) +
+            ' <span style="font-size:12px;color:var(--text-sub);font-weight:600;">(' + cgUsd(x.price) + ')</span>' +
             ' <span class="' + c1 + '" style="font-size:12px;">' + cgPct(x.d1) + '</span>' +
             ' · <span class="' + c5 + '" style="font-size:12px;">5일 ' + cgPct(x.d5) + '</span>' +
             (krwBithumb ? ' <span style="font-size:11px;color:var(--text-muted);">(빗썸 ' + cgWon(krwBithumb) + ')</span>' : '');
@@ -4546,7 +4551,7 @@
         if (!el) return;
         const v = (mas && idx >= 0) ? mas[m.p][idx] : null;
         el.textContent = (v === null || v === undefined) ? "–"
-          : (cgSym(fcState.code) ? cgPriceText(v) : Math.round(v).toLocaleString("ko-KR"));
+          : (cgSym(fcState.code) ? cgUsd(v) : Math.round(v).toLocaleString("ko-KR"));
       });
     }
 
@@ -4556,9 +4561,10 @@
       const r = rows[i];
       const prev = i > 0 ? rows[i - 1][4] : r[1];
       const rate = prev ? (r[4] / prev - 1) * 100 : 0;
-      const head = `${fcDateLabel(r[0], fcState.tf, true)} · 시 ${fcV(r[1])} 고 ${fcV(r[2])} 저 ${fcV(r[3])} 종 ${fcV(r[4])} ` +
+      const closeKrw = cgSym(fcState.code) ? ` (${cgWon(r[4] * cgKrwFx())})` : "";
+      const head = `${fcDateLabel(r[0], fcState.tf, true)} · 시 ${fcV(r[1])} 고 ${fcV(r[2])} 저 ${fcV(r[3])} 종 ${fcV(r[4])}${closeKrw} ` +
         `<span class="${rate >= 0 ? "gap-up" : "gap-down"}">(${rate >= 0 ? "+" : ""}${rate.toFixed(2)}%)</span>` +
-        ` · ${cgSym(fcState.code) ? "거래대금 " + cgKrw(r[5]) : "거래량 " + fmtVol(r[5])}`;
+        ` · ${cgSym(fcState.code) ? "거래대금 " + cgKrw(r[5] * cgKrwFx()) : "거래량 " + fmtVol(r[5])}`;
       const maTxt = FC_MA.filter(m => fcState.ma[m.p]).map(m => {
         const v = mas[m.p][i];
         return `<span style="color:${m.color};font-weight:700;">${m.p}</span> ${v === null || v === undefined ? "–" : fcV(v)}`;
@@ -4744,7 +4750,7 @@
       if (y <= g.pBot) {
         const price = g.hiP - ((y - g.pTop) / g.priceH) * (g.hiP - g.loP);
         const pTag = document.getElementById("fc-tag-price");
-        pTag.textContent = cgSym(fcState.code) ? cgWon(price) : fcN(Math.round(price));
+        pTag.textContent = cgSym(fcState.code) ? cgUsd(price) : fcN(Math.round(price));
         pTag.style.display = "block";
         pTag.style.left = (g.W - g.padR + 2) + "px";
         pTag.style.top = Math.min(Math.max(y - 8, 0), g.H - 18).toFixed(1) + "px";
