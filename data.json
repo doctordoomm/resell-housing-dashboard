@@ -1,52 +1,10 @@
 {
-  "updatedAt": "2026-12-15 17:53",
+  "updatedAt": "2026-12-15 18:53",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
     ],
     "items": [
-      {
-        "pbno": "2026910314",
-        "name": "천왕역 모아엘가 트레뷰(12차)",
-        "star": false,
-        "region": "서울 구로구",
-        "type": "무순위 사후접수",
-        "applyDate": "2026-12-15",
-        "dDay": "D-Day",
-        "price": "공급금액 사업주체 문의",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 18세대 · 입주 2027.03",
-        "eligibility": "수도권(경기·서울·인천) 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
-        "pbno": "2026940269",
-        "name": "풍무역세권 수자인 그라센트 2차(6차)",
-        "star": false,
-        "region": "경기 김포시 B1BL(김포시",
-        "type": "임의공급",
-        "applyDate": "2026-12-11 ~ 2026-12-15",
-        "dDay": "D-Day",
-        "price": "공급금액 8억 2,530만원~",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 6세대 · 입주 2029.01",
-        "eligibility": "전국(국내) 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
-        "pbno": "2026000619",
-        "name": "용인 양지 서희스타힐스 하이뷰(조합원취소분)(2회차)",
-        "star": false,
-        "region": "경기 용인시 처인구",
-        "type": "민영분양",
-        "applyDate": "2026-12-14 ~ 2026-12-15",
-        "dDay": "D-Day",
-        "price": "공급금액 4억 1,900만원~",
-        "margin": "시세차익 없음 (확장비 포함 시 주변 대비 -3,000만~-7,600만)",
-        "badge": "오늘 마감 · 5세대 · 입주 2030.09",
-        "eligibility": "수도권(경기·서울·인천) 거주 가능 · 청약통장 필요",
-        "url": "https://www.applyhome.co.kr"
-      },
       {
         "pbno": "2026000547",
         "name": "서초 롯데캐슬 아트팰리스",
@@ -118,7 +76,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-15 15:25",
+    "updatedAt": "2026-12-15 18:53",
     "excluded": [
       {
         "name": "의정부법조타운지구 S1블록 공공분양주택",
