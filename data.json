@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 16:56",
+  "updatedAt": "2026-12-21 17:51",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
@@ -104,6 +104,20 @@
         "url": "https://www.applyhome.co.kr"
       },
       {
+        "pbno": "2026910326",
+        "name": "아르뮤제자이",
+        "star": false,
+        "region": "경기 안산시 상록구",
+        "type": "무순위 사후접수",
+        "applyDate": "2026-12-28",
+        "dDay": "D-7",
+        "price": "공급금액 사업주체 문의",
+        "margin": "시세 미분석 (공고 확인)",
+        "badge": "7일 뒤 접수 시작 · 156세대 · 입주 2031.03",
+        "eligibility": "전국 거주 무주택세대구성원 · 청약통장 불필요",
+        "url": "https://www.applyhome.co.kr"
+      },
+      {
         "pbno": "2026000642",
         "name": "지웰 엘리움 양주 덕계역(2회차)",
         "star": false,
@@ -132,7 +146,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-21 15:12",
+    "updatedAt": "2026-12-21 17:51",
     "excluded": [
       {
         "name": "수원당수지구 B-3블록 공공분양주택",
