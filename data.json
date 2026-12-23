@@ -1,38 +1,10 @@
 {
-  "updatedAt": "2026-12-23 17:35",
+  "updatedAt": "2026-12-23 17:47",
   "housing": {
     "regions": [
       "경기도(하남) 무주택자 접수 가능"
     ],
     "items": [
-      {
-        "pbno": "2026940275",
-        "name": "고촌센트럴자이(15차)",
-        "star": false,
-        "region": "경기 김포시 김포신곡6지구",
-        "type": "임의공급",
-        "applyDate": "2026-12-23",
-        "dDay": "D-Day",
-        "price": "공급금액 7억 4,520만원~",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 9세대 · 입주 2027.08",
-        "eligibility": "전국(국내) 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
-      {
-        "pbno": "2026910323",
-        "name": "동탄신도시 금강펜테리움 6차 센트럴파크(A59BL)(4차)",
-        "star": false,
-        "region": "경기 화성시 동탄구",
-        "type": "무순위 사후접수",
-        "applyDate": "2026-12-23",
-        "dDay": "D-Day",
-        "price": "공급금액 사업주체 문의",
-        "margin": "시세 미분석 (공고 확인)",
-        "badge": "오늘 마감 · 7세대 · 입주 2027.02",
-        "eligibility": "경기도 거주 가능 · 청약통장 불필요",
-        "url": "https://www.applyhome.co.kr"
-      },
       {
         "pbno": "2026000646",
         "name": "힐스테이트 고덕엘리스트 A35BL",
@@ -146,7 +118,7 @@
         "url": "https://www.applyhome.co.kr"
       }
     ],
-    "updatedAt": "2026-12-23 15:14",
+    "updatedAt": "2026-12-23 17:47",
     "excluded": [
       {
         "name": "평택지제역자이",
