@@ -120,6 +120,20 @@ def fetch_naver_daily(code):
     return rows
 
 
+def fetch_naver_quote(code):
+    """네이버 현재가 시세(전일 대비 등락률) — 대시보드 기관·외국인 수급 탭과 같은 수치."""
+    d = _json(f"https://m.stock.naver.com/api/stock/{code}/basic", NAVER_HDR)
+
+    def _int(s):
+        return int(round(float(str(s).replace(",", ""))))
+
+    close = _int(d.get("closePrice"))
+    cmp_ = _int(d.get("compareToPreviousClosePrice") or 0)
+    pct = float(str(d.get("fluctuationsRatio") or "0").replace(",", ""))
+    traded = str(d.get("localTradedAt") or "")[:10].replace("-", "")
+    return {"close": close, "prev": close - cmp_, "changePct": round(pct, 2), "date": traded}
+
+
 def fetch_yahoo_daily(ticker):
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
            f"?interval=1d&range=2y&includePrePost=false")
@@ -127,6 +141,7 @@ def fetch_yahoo_daily(ticker):
     res = ((d.get("chart") or {}).get("result") or [None])[0]
     if not res:
         raise RuntimeError("yahoo chart empty")
+    meta = res.get("meta") or {}
     ts = res.get("timestamp") or []
     q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
     o, h, l, c, v = q.get("open") or [], q.get("high") or [], q.get("low") or [], \
@@ -150,7 +165,16 @@ def fetch_yahoo_daily(ticker):
     rows.sort(key=lambda x: x[0])
     if not rows:
         raise RuntimeError("yahoo daily empty")
-    return rows
+    quote = None
+    try:
+        price = float(meta.get("regularMarketPrice"))
+        pct = float(meta.get("regularMarketChangePercent"))
+        qdate = datetime.fromtimestamp(int(meta.get("regularMarketTime")) + gmt, timezone.utc).strftime("%Y%m%d")
+        prev = round(price / (1 + pct / 100.0), 2) if pct != -100 else round(price, 2)
+        quote = {"close": round(price, 2), "prev": prev, "changePct": round(pct, 2), "date": qdate}
+    except (TypeError, ValueError):
+        quote = None
+    return rows, quote
 
 
 # ------------------------------------------------------------------ 분기 실적
@@ -399,9 +423,10 @@ def build_item(cfg, prev_item, do_fin):
     # --- 주가 일봉 ---
     try:
         if cfg.get("quote") == "yahoo":
-            rows = fetch_yahoo_daily(cfg["quoteCode"])
+            rows, quote = fetch_yahoo_daily(cfg["quoteCode"])
         else:
             rows = fetch_naver_daily(cfg["quoteCode"])
+            quote = fetch_naver_quote(cfg["quoteCode"])
         rows = rows[-620:]  # 약 2.5년치까지만 보관
         daily = _pack_daily(rows)
         last = {
@@ -409,7 +434,16 @@ def build_item(cfg, prev_item, do_fin):
             "close": rows[-1][4],
             "prev": rows[-2][4] if len(rows) > 1 else rows[-1][4],
         }
-        last["changePct"] = round((last["close"] / last["prev"] - 1) * 100, 2) if last["prev"] else None
+        # 현재가 시세가 일봉 마지막 날짜와 같으면 시세 API의 전일 대비를 쓴다(다른 탭과 동일 기준).
+        if quote and quote.get("date") == str(rows[-1][0]) and quote.get("close"):
+            last = {
+                "date": str(rows[-1][0]),
+                "close": quote["close"],
+                "prev": quote["prev"],
+                "changePct": quote["changePct"],
+            }
+        else:
+            last["changePct"] = round((last["close"] / last["prev"] - 1) * 100, 2) if last["prev"] else None
         item["daily"] = daily
         item["last"] = last
     except Exception as e:  # 이전 데이터가 있으면 그대로 유지
