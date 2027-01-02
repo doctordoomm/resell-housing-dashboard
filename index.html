@@ -5446,7 +5446,10 @@
     }
     function wlAxis(v, it) {
       if (v === null || v === undefined || !isFinite(v)) return "-";
-      if (it.country === "US") return "$" + (Math.abs(v) >= 100 ? Number(v).toFixed(0) : Number(v).toFixed(2));
+      if (it.country === "US") {
+        const a = Math.abs(v);
+        return "$" + (a >= 1000 ? Number(v).toFixed(0) : (a >= 100 ? Number(v).toFixed(1) : Number(v).toFixed(2)));
+      }
       return fmtAxisPrice(v);
     }
     // 분기 실적 값: KR(원천 백만원) → 조/억, US(원천 백만 USD) → $B
