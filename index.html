@@ -6165,6 +6165,23 @@
       return w;
     }
 
+    // 분기 배당률(%) 평균: 배당이 발생한 분기(yieldPct>0)만의 단순평균 (무배당 종목은 null)
+    function wlYieldAvg(it) {
+      const list = (it.quarterly && it.quarterly.items) || [];
+      const dv = it.dividend || {};
+      if (!list.length || dv.status === "무배당") return null;
+      const ys = [];
+      list.forEach(q => {
+        const d = (typeof q.dps === "number" && isFinite(q.dps)) ? q.dps : 0;
+        const p = (typeof q.price === "number" && isFinite(q.price)) ? q.price : 0;
+        if (d > 0 && p > 0) ys.push((d / p) * 100);
+      });
+      if (!ys.length) return null;
+      const avg = ys.reduce((a, b) => a + b, 0) / ys.length;
+      const dp = Math.min(...ys) < 0.005 ? 3 : 2;
+      return { avg: avg, count: ys.length, total: list.length, partial: ys.length < list.length, dp: dp };
+    }
+
     function wlQuarterlyChart(it) {
       const list = (it.quarterly && it.quarterly.items) || [];
       const n = list.length;
@@ -6272,7 +6289,7 @@
         s += `<text x="${padL - 3}" y="${(yMaxTop + 2.2).toFixed(1)}" font-size="6.2" fill="#b07900" text-anchor="end">${escHtml(fmtPctBar(maxYield))}</text>`;
         s += `<line x1="${padL}" y1="${divBase.toFixed(1)}" x2="${W - padR}" y2="${divBase.toFixed(1)}" stroke="#cfd5dc" stroke-width="1"/>`;
         s += `<text x="${padL - 3}" y="${(divBase + 2.2).toFixed(1)}" font-size="6.2" fill="#8b95a1" text-anchor="end">0</text>`;
-        // 막대 + 배당률(%) 라벨 (같은 표기값이 이어지는 구간은 시작·끝 분기에만 라벨)
+        // 막대(값 0은 얇은 빈 눈금) — 배당률 라벨은 평균선 위에 얹도록 뒤에서 그림
         const maxIdx = yields.indexOf(maxYield);
         list.forEach((q, i) => {
           const v = yields[i], cx = cxOf(i);
@@ -6280,15 +6297,30 @@
             const h = Math.max((v / maxYield) * maxBarH, 1.5);
             const y = divBase - h;
             s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(2)}" width="${bw.toFixed(1)}" height="${h.toFixed(2)}" rx="1.2" fill="#f59f00" opacity="0.9"/>`;
+          } else {
+            // 값 0(해당 분기 배당 없음·주가 없음): 얇은 빈 눈금
+            s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(divBase - 1.4).toFixed(1)}" width="${bw.toFixed(1)}" height="1.4" rx="0.5" fill="#f6e3c0"/>`;
+          }
+        });
+        // 평균 배당률 가로 점선 (배당이 발생한 분기만 단순평균 · 무배당 종목은 생략)
+        const avgInfo = wlYieldAvg(it);
+        if (avgInfo) {
+          const yAvg = divBase - (avgInfo.avg / maxYield) * maxBarH;
+          s += `<line x1="${padL}" y1="${yAvg.toFixed(2)}" x2="${W - padR}" y2="${yAvg.toFixed(2)}" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>`;
+          s += `<text x="${W - padR + 3}" y="${(yAvg + 2.1).toFixed(1)}" font-size="5.8" font-weight="800" fill="#b45309" text-anchor="start" style="paint-order:stroke;stroke:#fff;stroke-width:2px;stroke-linejoin:round;">${escHtml("평균 " + fmtPctBar(avgInfo.avg))}</text>`;
+        }
+        // 배당률(%) 라벨 (같은 표기값이 이어지는 구간은 시작·끝 분기에만 라벨)
+        list.forEach((q, i) => {
+          const v = yields[i], cx = cxOf(i);
+          if (v > 0) {
+            const h = Math.max((v / maxYield) * maxBarH, 1.5);
+            const y = divBase - h;
             const prev = i > 0 ? lbls[i - 1] : "-";
             const next = i < n - 1 ? lbls[i + 1] : "-";
             const show = (lbls[i] !== prev) || (lbls[i] !== next) || (i === maxIdx);
             if (show) {
-              s += `<text transform="translate(${(cx + 1.9).toFixed(1)},${(y - 2).toFixed(1)}) rotate(-90)" font-size="${lblFs}" font-weight="700" fill="#b07900" text-anchor="start">${escHtml(lbls[i])}</text>`;
+              s += `<text transform="translate(${(cx + 1.9).toFixed(1)},${(y - 2).toFixed(1)}) rotate(-90)" font-size="${lblFs}" font-weight="700" fill="#b07900" text-anchor="start" style="paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round;">${escHtml(lbls[i])}</text>`;
             }
-          } else {
-            // 값 0(해당 분기 배당 없음·주가 없음): 얇은 빈 눈금
-            s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(divBase - 1.4).toFixed(1)}" width="${bw.toFixed(1)}" height="1.4" rx="0.5" fill="#f6e3c0"/>`;
           }
         });
       }
@@ -6372,9 +6404,12 @@
           `<span class="wl-badge">시가배당률 <b>${Number(dv.yieldPct || 0).toFixed(2)}%</b></span>` +
           `<span class="wl-badge">배당 주기 <b>${escHtml(dv.frequency || "–")}</b></span>`;
       }
+      const yAvg = wlYieldAvg(it);
+      const yAvgLbl = yAvg ? (yAvg.partial ? `지급 분기 평균 ${yAvg.avg.toFixed(yAvg.dp)}% (${yAvg.count}개 분기)` : `평균 ${yAvg.avg.toFixed(yAvg.dp)}%`) : "";
       const legend = `<span><i style="background:#0ca678;"></i>영업이익 흑자</span><span><i style="background:#f04452;"></i>영업이익 적자</span>` +
         `<span><i style="background:#364fc7;"></i>분기 말 주가(우축)</span>` +
-        `<span><i style="background:#f59f00;"></i>분기 배당률(%, 배당금÷분기말 주가)</span>`;
+        `<span><i style="background:#f59f00;"></i>분기 배당률(%, 배당금÷분기말 주가)</span>` +
+        (yAvg ? `<span><i style="background:repeating-linear-gradient(90deg,#b45309 0 2.4px,transparent 2.4px 4.4px);height:2px;border-radius:0;"></i>${yAvgLbl}</span>` : "");
       return `
         <div class="wl-card">
           <div class="section-head" style="margin-bottom:6px;">
@@ -6384,7 +6419,7 @@
           <div class="wl-badges">${badges}</div>
           <div class="wl-chart">${wlQuarterlyChart(it)}</div>
           <div class="wl-legend">${legend}</div>
-          <div class="wl-sub">왼쪽 축=분기 영업이익(${it.country === "US" ? "백만 USD→$B" : "백만원→조·억원"}) · 오른쪽 축=분기 말 종가(${it.country === "US" ? "USD" : "원"}) · 아래 패널=분기 배당률(해당 분기 주당배당금÷분기말 주가×100, 연환산 아님, 배당락일 ex-date 귀속 분기·독립 눈금) · 주당배당금 원금액은 툴팁과 아래 표에서 확인 가능 · 주가 출처: ${escHtml(qz.priceSource || "")}${qz.partialLast ? " · 마지막 열은 실적 미발표 분기(점선=최근 종가)" : ""}</div>
+          <div class="wl-sub">왼쪽 축=분기 영업이익(${it.country === "US" ? "백만 USD→$B" : "백만원→조·억원"}) · 오른쪽 축=분기 말 종가(${it.country === "US" ? "USD" : "원"}) · 아래 패널=분기 배당률(해당 분기 주당배당금÷분기말 주가×100, 연환산 아님, 배당락일 ex-date 귀속 분기·독립 눈금) · 가로 점선=배당이 발생한 분기만의 단순평균(일부 분기만 지급한 종목은 지급 분기만 평균, 무배당 종목은 미표시) · 주당배당금 원금액은 툴팁과 아래 표에서 확인 가능 · 주가 출처: ${escHtml(qz.priceSource || "")}${qz.partialLast ? " · 마지막 열은 실적 미발표 분기(점선=최근 종가)" : ""}</div>
           ${wlQuarterlyTableHTML(it)}
           <div style="margin-top:6px;">${wlDivNoteHTML(it)}</div>
         </div>`;
