@@ -6541,7 +6541,7 @@
         const rsiCls = rr.state === "과열 주의" ? "hot" : (rr.state === "과매도" ? "cool" : "mid");
         const tRsi = `<div class="wl-tile">
             <h4>📊 RSI(14) <span class="wl-pos ${rsiCls}">${escHtml(rr.state || "–")}</span></h4>
-            <div style="display:flex;align-items:baseline;gap:5px;"><span class="wl-rsi-num">${(rr.value === null || rr.value === undefined) ? "–" : Number(rr.value).toFixed(1)}</span><span class="wl-muted" style="font-size:8.5px;">과매도 &lt;35 · 과매수 &gt;65</span></div>
+            <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;"><span class="wl-rsi-num">${(rr.value === null || rr.value === undefined) ? "–" : Number(rr.value).toFixed(1)}</span><span class="wl-muted" style="font-size:8.5px;white-space:nowrap;">과매도&lt;35 · 과매수&gt;65</span></div>
             <div class="wl-rsi-track"><span class="wl-rsi-dot" style="left:${rsiPos.toFixed(1)}%;"></span></div>
             <div class="wl-sub" style="margin-top:3px;line-height:1.45;">Wilder 14일 · 70 과매수 / 50 중립 / 30 과매도</div>
           </div>`;
