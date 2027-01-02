@@ -4,6 +4,7 @@
 - realEstate: --re-json <path> 로 전달된 매물 JSON을 MARKET_REF 기준으로 가공 반영
 - stocks: scripts/update_stocks.py 로 기관·외국인 5일 연속 순매수 종목·종목군 반영
 - breakout: scripts/update_breakout.py 로 역배열 뒤 20일선 장대양봉 돌파 후 눌림 종목 반영
+- watchlist: scripts/update_watchlist.py 로 관심종목 분석 탭(watchlist_data.json, 별도 파일) 반영
 """
 
 import argparse
@@ -24,6 +25,7 @@ import update_stocks as stock_mod  # noqa: E402
 import update_breakout as breakout_mod  # noqa: E402
 import update_full_charts as fullcharts_mod  # noqa: E402
 import update_crypto as crypto_mod  # noqa: E402
+import update_watchlist as watchlist_mod  # noqa: E402
 
 
 def sync_breakout(data):
@@ -91,6 +93,24 @@ def sync_crypto(data):
         print(f"[warn] crypto sync failed, keeping previous: {e}")
 
 
+def sync_watchlist():
+    """관심종목 분석 탭(watchlist_data.json) 갱신.
+
+    data.json과 별도 파일이라 기존 탭과 충돌하지 않는다.
+    GitHub Actions 워크플로는 data.json만 커밋하므로(워크플로 파일은 토큰 권한상 수정 불가)
+    Actions 실행에서는 건너뛰고, 하루 2회 도는 정기 액션이 watchlist_data.json을 커밋해 갱신한다.
+    """
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("[info] watchlist: GitHub Actions 에서는 건너뜀(정기 액션이 갱신·커밋)")
+        return
+    try:
+        out = watchlist_mod.update(quiet=True, respect_ttl=False)
+        n = len(out.get("items") or [])
+        print(f"[ok] watchlist synced: {n}종목 (updatedAt={out.get('updatedAt')})")
+    except Exception as e:
+        print(f"[warn] watchlist sync failed, keeping previous: {e}")
+
+
 def sync_realestate(data, re_json_path):
     """부동산 탭은 update_realestate.py가 네이버 프론트 API로 직접 측정한다(한국 IP 필요).
 
@@ -113,6 +133,7 @@ def main():
     ap.add_argument("--skip-breakout", action="store_true")
     ap.add_argument("--skip-full-charts", action="store_true")
     ap.add_argument("--skip-crypto", action="store_true")
+    ap.add_argument("--skip-watchlist", action="store_true")
     args = ap.parse_args()
 
     if not args.skip_housing:
@@ -130,6 +151,8 @@ def main():
         sync_full_charts(data)
     if not args.skip_crypto:
         sync_crypto(data)
+    if not args.skip_watchlist:
+        sync_watchlist()
     data.pop("charts", None)
     data["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 

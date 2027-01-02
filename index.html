@@ -1357,6 +1357,52 @@
       .bo-metric-grid { grid-template-columns: 1fr 1fr; }
       .chart-card { padding: 12px 10px; }
     }
+    /* ── 🔬 관심종목 분석 탭 ─────────────────────────────────────── */
+    .wl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 9px; flex-wrap: wrap; }
+    .wl-head-title { font-size: 13.5px; font-weight: 800; letter-spacing: -.3px; }
+    .wl-head-sub { font-size: 10.5px; color: var(--text-muted); }
+    .wl-chips { display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 10px; scrollbar-width: none; }
+    .wl-chips::-webkit-scrollbar { display: none; }
+    .wl-chip { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 7px 11px; cursor: pointer; font-family: inherit; text-align: left; min-width: 92px; }
+    .wl-chip b { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -.3px; white-space: nowrap; }
+    .wl-chip span { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wl-chip span.up { color: var(--red); } .wl-chip span.down { color: var(--primary); }
+    .wl-chip.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary) inset; }
+    .wl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px 13px 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .wl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .wl-name { font-size: 17px; font-weight: 800; letter-spacing: -.4px; line-height: 1.3; }
+    .wl-name .code { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-left: 5px; }
+    .wl-price { font-size: 19px; font-weight: 800; letter-spacing: -.4px; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.25; white-space: nowrap; }
+    .wl-price small { display: block; font-size: 11px; font-weight: 700; }
+    .wl-sub { font-size: 10.5px; color: var(--text-muted); line-height: 1.55; }
+    .wl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wl-tile { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 8px 9px; min-width: 0; }
+    .wl-tile h4 { font-size: 10.5px; color: var(--text-sub); font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 4px; white-space: nowrap; }
+    .wl-tile .big { font-size: 12.5px; font-weight: 800; letter-spacing: -.3px; margin: 1px 0 4px; color: var(--text); }
+    .wl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 10px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+    .wl-row > span:first-child { color: var(--text-sub); white-space: nowrap; }
+    .wl-row b { font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wl-pos { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; flex: none; }
+    .wl-pos.up { background: var(--red-soft); color: var(--red); }
+    .wl-pos.down { background: var(--primary-soft); color: var(--primary); }
+    .wl-pos.mid { background: #eef1f4; color: var(--text-sub); }
+    .wl-ctl { display: flex; gap: 5px; flex-wrap: wrap; margin: 2px 0 6px; }
+    .wl-ctl .chip { padding: 4px 9px; font-size: 11px; }
+    .wl-ctl .chip.active::before { content: ""; }
+    .wl-ctl .chip.off { opacity: .42; text-decoration: line-through; }
+    .wl-chart { margin-top: 4px; }
+    .wl-chart svg { width: 100%; height: auto; display: block; }
+    .wl-legend { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 9.5px; color: var(--text-sub); margin: 5px 0 3px; font-variant-numeric: tabular-nums; }
+    .wl-legend span { display: inline-flex; align-items: center; white-space: nowrap; }
+    .wl-legend i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 3px; flex: none; }
+    .wl-fin-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .wl-fin-table th { color: var(--text-muted); font-weight: 600; text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
+    .wl-fin-table th:first-child, .wl-fin-table td:first-child { text-align: left; }
+    .wl-fin-table td { text-align: right; padding: 4px 2px; border-bottom: 1px solid #f1f3f5; white-space: nowrap; }
+    .wl-fin-table td.pos { color: #0b8f68; font-weight: 700; } .wl-fin-table td.neg { color: var(--red); font-weight: 700; }
+    .wl-empty { padding: 20px 12px; text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+    .wl-foot { margin: 2px 2px 0; line-height: 1.65; color: var(--text-muted); font-size: 10.5px; }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
@@ -1392,6 +1438,9 @@
         </button>
         <button class="tab-btn" data-tab="crypto">
           🪙 코인 차트 <span class="tab-count" id="count-crypto">40</span>
+        </button>
+        <button class="tab-btn" data-tab="watchlist">
+          🔬 관심종목 분석 <span class="tab-count" id="count-watchlist">6</span>
         </button>
         <button class="tab-btn" data-tab="more">
           ➕ 탭 확장 <span class="tab-count">준비</span>
@@ -1656,6 +1705,21 @@
         <p class="item-sub" style="margin:12px 2px 0; line-height:1.6;">
           카드를 누르면 <b>전체 차트</b>(1시간 · 일 · 주 · 월봉 + 5/20/50/100/200 이평선)가 열립니다.
           가격은 바이낸스 현물(USDT) 기준이고, 페이지를 열어둔 동안 브라우저가 5분마다 직접 새로 받아옵니다.
+        </p>
+      </section>
+
+      <!-- WATCHLIST (관심종목 분석) TAB -->
+      <section id="tab-watchlist" class="hidden">
+        <div class="wl-head">
+          <div class="wl-head-title">🔬 관심종목 분석 · 분기 영업이익 + 이평선·구름대·피보나치</div>
+          <div class="wl-head-sub" id="wl-updated"></div>
+        </div>
+        <div class="wl-chips" id="wl-chips"></div>
+        <div id="wl-body"><div class="wl-card wl-empty">관심종목 데이터 불러오는 중…</div></div>
+        <p class="wl-foot">
+          · 주가 일봉: 네이버 금융(국내) · Yahoo Finance(해외) / 분기 실적: StockAnalysis(DART·SEC 공시 기반 연결 재무제표) — 모두 실제 공개 데이터입니다.<br>
+          · 이동평균선 20·60·120·200일 / 일목균형표 구름대(전환 9·기준 26·선행 스팬 52일, 26일 선행) / 피보나치 되돌림(선택 기간 고점↔저점, 0%가 고점).<br>
+          · 종목 추가: 저장소의 <b>scripts/watchlist.json</b>에 종목을 한 줄 더 넣고 <b>scripts/update_watchlist.py</b>를 실행하면 이 탭에 자동으로 나타납니다.
         </p>
       </section>
 
@@ -5335,6 +5399,581 @@
         </article>`;
     }
 
+    // ============================================================ 🔬 관심종목 분석 탭
+    const WL_RANGE_BARS = { "6m": 126, "1y": 252, "all": 0 };
+    const WL_RANGE_LABEL = { "6m": "최근 6개월", "1y": "최근 1년", "all": "전체 기간" };
+    const WL_FIB_RATIOS = [0, 23.6, 38.2, 50, 61.8, 78.6, 100];
+    const WL_MA_DEF = [
+      { k: "20", n: 20, c: "#ff8a3d" },
+      { k: "60", n: 60, c: "#7048e8" },
+      { k: "120", n: 120, c: "#8b95a1" },
+      { k: "200", n: 200, c: "#0ca678" }
+    ];
+    const wlState = {
+      data: null, selected: "", range: "1y", metric: "op",
+      show: { "20": true, "60": true, "120": true, "200": true, cloud: true, fib: true },
+      error: "", seriesCache: {}
+    };
+
+    function wlItems() { return (wlState.data && wlState.data.items) || []; }
+    function wlItem() {
+      const items = wlItems();
+      return items.find(x => x.id === wlState.selected) || items[0] || null;
+    }
+    function wlDateFull(d) {
+      const s = String(d || "");
+      return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8) : (s || "-");
+    }
+    function wlDateShort(d) {
+      const s = String(d || "");
+      return s.length === 8 ? s.slice(2, 4) + "." + s.slice(4, 6) : s;
+    }
+    function wlPct(v, digits) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      const d = digits === undefined ? 2 : digits;
+      return (v > 0 ? "+" : "") + Number(v).toFixed(d) + "%";
+    }
+    function wlColor(v) { return (v > 0 || v === 0) ? (v > 0 ? "#f04452" : "#8b95a1") : "#3182f6"; }
+    function wlPrice(v, it) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      if (it.country === "US") return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return Math.round(v).toLocaleString("ko-KR") + "원";
+    }
+    function wlMoneyDelta(v, it) {
+      if (v === null || v === undefined || !isFinite(v)) return "";
+      if (it.country === "US") return (v >= 0 ? "+$" : "-$") + Math.abs(v).toFixed(2);
+      return (v >= 0 ? "+" : "-") + Math.round(Math.abs(v)).toLocaleString("ko-KR") + "원";
+    }
+    function wlAxis(v, it) {
+      if (v === null || v === undefined || !isFinite(v)) return "-";
+      if (it.country === "US") return "$" + (Math.abs(v) >= 100 ? Number(v).toFixed(0) : Number(v).toFixed(2));
+      return fmtAxisPrice(v);
+    }
+    // 분기 실적 값: KR(원천 백만원) → 조/억, US(원천 백만 USD) → $B
+    function wlFinVal(v, it) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      const neg = v < 0, a = Math.abs(v);
+      if (it.country === "US") {
+        const b = a / 1000;
+        return (neg ? "-" : "") + "$" + b.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "B";
+      }
+      let s;
+      if (a >= 1000000) s = (a / 1000000).toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "조";
+      else if (a >= 100) s = (a / 100).toLocaleString("ko-KR", { maximumFractionDigits: a >= 100000 ? 0 : 1 }) + "억";
+      else s = a.toFixed(1) + "백만";
+      return (neg ? "-" : "") + s;
+    }
+    function wlChangeText(cur, prev) {
+      if (cur === null || cur === undefined || prev === null || prev === undefined) return null;
+      if (!isFinite(cur) || !isFinite(prev) || prev === 0) return null;
+      if (prev < 0 && cur >= 0) return "흑자전환";
+      if (prev > 0 && cur < 0) return "적자전환";
+      if (prev < 0 && cur < 0) return cur > prev ? "적자 축소" : "적자 확대";
+      const p = (cur / prev - 1) * 100;
+      return (p > 0 ? "+" : "") + p.toFixed(1) + "%";
+    }
+    function wlFibName(r) { return (r === 0 || r === 100) ? r + "%" : Number(r).toFixed(1) + "%"; }
+
+    // ---- 지표 계산 (scripts/update_watchlist.py 와 동일 공식) ----
+    function wlSMA(vals, n) {
+      const out = new Array(vals.length).fill(null);
+      let s = 0;
+      for (let i = 0; i < vals.length; i++) {
+        s += vals[i];
+        if (i >= n) s -= vals[i - n];
+        if (i >= n - 1) out[i] = s / n;
+      }
+      return out;
+    }
+    function wlIchimoku(rows) {
+      const n = rows.length;
+      const tenkan = new Array(n).fill(null), kijun = new Array(n).fill(null);
+      const a = new Array(n).fill(null), b = new Array(n).fill(null);
+      for (let i = 0; i < n; i++) {
+        if (i >= 8) {
+          let hi = -Infinity, lo = Infinity;
+          for (let j = i - 8; j <= i; j++) { const h = rows[j][2], l = rows[j][3]; if (h > hi) hi = h; if (l < lo) lo = l; }
+          tenkan[i] = (hi + lo) / 2;
+        }
+        if (i >= 25) {
+          let hi = -Infinity, lo = Infinity;
+          for (let j = i - 25; j <= i; j++) { const h = rows[j][2], l = rows[j][3]; if (h > hi) hi = h; if (l < lo) lo = l; }
+          kijun[i] = (hi + lo) / 2;
+        }
+        if (tenkan[i] !== null && kijun[i] !== null) a[i] = (tenkan[i] + kijun[i]) / 2;
+        if (i >= 51) {
+          let hi = -Infinity, lo = Infinity;
+          for (let j = i - 51; j <= i; j++) { const h = rows[j][2], l = rows[j][3]; if (h > hi) hi = h; if (l < lo) lo = l; }
+          b[i] = (hi + lo) / 2;
+        }
+      }
+      return { tenkan, kijun, a, b };
+    }
+    function wlSeries(it) {
+      if (wlState.seriesCache[it.id]) return wlState.seriesCache[it.id];
+      const dl = it.daily || {};
+      const rows = [];
+      const dArr = dl.d || [];
+      for (let i = 0; i < dArr.length; i++) rows.push([dArr[i], dl.o[i], dl.h[i], dl.l[i], dl.c[i], dl.v[i]]);
+      const closes = rows.map(r => r[4]);
+      const ma = {};
+      WL_MA_DEF.forEach(m => { ma[m.k] = wlSMA(closes, m.n); });
+      const ser = { rows, ma, ich: wlIchimoku(rows) };
+      wlState.seriesCache[it.id] = ser;
+      return ser;
+    }
+    function wlRangeStart(rangeKey, n) {
+      const bars = WL_RANGE_BARS[rangeKey] || 0;
+      return bars > 0 ? Math.max(0, n - bars) : 0;
+    }
+    function wlFib(rows) {
+      if (!rows.length) return null;
+      let hi = -Infinity, lo = Infinity;
+      rows.forEach(r => { if (r[2] > hi) hi = r[2]; if (r[3] < lo) lo = r[3]; });
+      if (!(hi > lo)) return null;
+      return { high: hi, low: lo, levels: WL_FIB_RATIOS.map(r => ({ r: r, p: hi - (hi - lo) * r / 100 })) };
+    }
+    function wlSummary(it, rangeKey) {
+      const ser = wlSeries(it);
+      const rows = ser.rows, n = rows.length;
+      if (n < 60) return null;
+      const start = wlRangeStart(rangeKey, n);
+      const close = rows[n - 1][4];
+      const maLast = {}, gap = {};
+      WL_MA_DEF.forEach(m => {
+        const arr = ser.ma[m.k];
+        let v = null;
+        for (let i = n - 1; i >= 0; i--) { if (arr[i] !== null) { v = arr[i]; break; } }
+        maLast[m.k] = v;
+        gap[m.k] = (v !== null && v !== 0) ? (close / v - 1) * 100 : null;
+      });
+      const mv = ["20", "60", "120", "200"].map(k => maLast[k]);
+      let align = "혼조";
+      if (mv.every(x => x !== null)) {
+        if (mv[0] > mv[1] && mv[1] > mv[2] && mv[2] > mv[3]) align = "정배열";
+        else if (mv[0] < mv[1] && mv[1] < mv[2] && mv[2] < mv[3]) align = "역배열";
+      }
+      const ich = ser.ich, ci = n - 1 - 26;
+      let cloud = null;
+      if (ci >= 0 && ich.a[ci] !== null && ich.b[ci] !== null) {
+        const a = ich.a[ci], b = ich.b[ci];
+        const top = Math.max(a, b), bot = Math.min(a, b);
+        const pos = close > top ? "위" : (close < bot ? "아래" : "안");
+        const fa = ich.a[n - 1], fb = ich.b[n - 1];
+        cloud = {
+          a: a, b: b, top: top, bottom: bot, position: pos,
+          positionText: pos === "위" ? "구름 위" : (pos === "아래" ? "구름 아래" : "구름 안"),
+          kind: a >= b ? "양운" : "음운",
+          futureKind: (fa !== null && fb !== null) ? (fa >= fb ? "양운" : "음운") : null,
+          tenkan: ich.tenkan[n - 1], kijun: ich.kijun[n - 1]
+        };
+      }
+      const fib = wlFib(rows.slice(start));
+      let fibOut = null;
+      if (fib) {
+        const hi = fib.high, lo = fib.low;
+        const retr = (hi - close) / (hi - lo) * 100;
+        let zone = null;
+        for (let i = 0; i < WL_FIB_RATIOS.length - 1; i++) {
+          if (retr >= WL_FIB_RATIOS[i] && retr <= WL_FIB_RATIOS[i + 1]) {
+            zone = wlFibName(WL_FIB_RATIOS[i]) + " ~ " + wlFibName(WL_FIB_RATIOS[i + 1]);
+            break;
+          }
+        }
+        fibOut = { high: hi, low: lo, retrPct: retr, zone: zone, levels: fib.levels };
+      }
+      const cands = [];
+      ["20", "60", "120", "200"].forEach(k => { if (maLast[k] !== null) cands.push({ p: maLast[k], label: k + "일선" }); });
+      if (cloud) { cands.push({ p: cloud.top, label: "구름 상단" }); cands.push({ p: cloud.bottom, label: "구름 하단" }); }
+      if (fib) fib.levels.forEach(l => cands.push({ p: l.p, label: "피보나치 " + wlFibName(l.r) }));
+      let sup = null, res = null;
+      cands.forEach(c => {
+        if (c.p < close && (!sup || c.p > sup.p)) sup = Object.assign({}, c);
+        if (c.p > close && (!res || c.p < res.p)) res = Object.assign({}, c);
+      });
+      if (sup) sup.gapPct = (sup.p / close - 1) * 100;
+      if (res) res.gapPct = (res.p / close - 1) * 100;
+      return { close: close, ma: maLast, gap: gap, align: align, cloud: cloud, fib: fibOut, support: sup, resistance: res };
+    }
+
+    // ---- 차트 1: 분기 영업이익·매출액 막대 ----
+    function wlFinChart(it, metric) {
+      const fin = it.financials || [];
+      if (!fin.length) return '<div class="wl-empty">분기 실적 데이터가 없어요</div>';
+      const n = fin.length;
+      const vals = fin.map(f => metric === "rev" ? f.rev : f.op);
+      const nums = vals.filter(v => typeof v === "number" && isFinite(v));
+      if (!nums.length) return '<div class="wl-empty">표시할 값이 없어요</div>';
+      let dMax = Math.max(0, ...nums), dMin = Math.min(0, ...nums);
+      if (dMax === dMin) dMax = dMin + 1;
+      const span = dMax - dMin;
+      const W = 360, padL = 34, padR = 4, padT = 34, padB = 44, H = 200;
+      const plotH = H - padT - padB;
+      const hi = dMax + span * 0.18, lo = dMin - span * 0.10;
+      const yOf = v => padT + ((hi - v) / (hi - lo)) * plotH;
+      const zeroY = yOf(0);
+      const step = (W - padL - padR) / n;
+      const bw = Math.min(step * 0.66, 15);
+      const cxOf = i => padL + step * i + step / 2;
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;overflow:visible;font-family:inherit;">`;
+      [[dMax, "max"], [dMin, "min"]].forEach(pair => {
+        const tv = pair[0];
+        if ((pair[1] === "min" && dMin === dMax) || (pair[1] === "min" && dMin === 0)) return;
+        const yy = yOf(tv).toFixed(1);
+        s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
+        s += `<text x="${padL - 3}" y="${(yOf(tv) + 2.6).toFixed(1)}" font-size="7" fill="#8b95a1" text-anchor="end">${wlFinVal(tv, it)}</text>`;
+      });
+      s += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#cfd5dc" stroke-width="1"/>`;
+      s += `<text x="${padL - 3}" y="${(zeroY + 2.6).toFixed(1)}" font-size="7" fill="#8b95a1" text-anchor="end">0</text>`;
+      fin.forEach((f, i) => {
+        const v = vals[i];
+        const cx = cxOf(i);
+        if (typeof v !== "number" || !isFinite(v)) {
+          s += `<text x="${cx.toFixed(1)}" y="${(zeroY - 3).toFixed(1)}" font-size="7" fill="#b0b8c1" text-anchor="middle">–</text>`;
+        } else {
+          const y = yOf(v);
+          const top = Math.min(y, zeroY);
+          const hgt = Math.max(Math.abs(zeroY - y), 1.2);
+          const col = (metric === "rev") ? "#3182f6" : (v >= 0 ? "#0ca678" : "#f04452");
+          const qoq = i >= 1 ? wlChangeText(f.op, fin[i - 1].op) : null;
+          const yoy = i >= 4 ? wlChangeText(f.op, fin[i - 4].op) : null;
+          const tip = `${f.label}${f.end ? " (" + f.end + ")" : ""} · 영업이익 ${wlFinVal(f.op, it)} · 매출 ${wlFinVal(f.rev, it)} · 이익률 ${(f.m === null || f.m === undefined) ? "–" : Number(f.m).toFixed(1) + "%"}${qoq ? " · QoQ " + qoq : ""}${yoy ? " · YoY " + yoy : ""}`;
+          s += `<g><title>${escHtml(tip)}</title>`;
+          s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(2)}" rx="1.5" fill="${col}"/>`;
+          s += `</g>`;
+          const lab = wlFinVal(v, it);
+          if (v >= 0) {
+            s += `<text transform="translate(${(cx + 2.4).toFixed(1)},${(top - 2.5).toFixed(1)}) rotate(-90)" font-size="6.3" font-weight="700" fill="#333d4b" text-anchor="start">${lab}</text>`;
+          } else {
+            s += `<text transform="translate(${(cx + 2.4).toFixed(1)},${(top + hgt + 2.5).toFixed(1)}) rotate(-90)" font-size="6.3" font-weight="700" fill="#d6336c" text-anchor="end">${lab}</text>`;
+          }
+        }
+        const f4 = i >= 4 ? fin[i - 4] : null;
+        let labCol = "#8b95a1";
+        if (f4 && typeof f.op === "number" && typeof f4.op === "number" && f.op !== f4.op) labCol = f.op > f4.op ? "#f04452" : "#3182f6";
+        s += `<text x="${cx.toFixed(1)}" y="${H - 8}" font-size="6.4" fill="${labCol}" font-weight="${i === n - 1 ? "800" : "600"}" text-anchor="middle">${escHtml(f.short)}</text>`;
+      });
+      s += "</svg>";
+      return s;
+    }
+
+    // ---- 차트 2: 일봉 + 이평선 + 구름대 + 피보나치 ----
+    function wlTechChart(it, rangeKey) {
+      const ser = wlSeries(it);
+      const rows = ser.rows, n = rows.length;
+      if (!n) return '<div class="wl-empty">일봉 데이터가 없어요</div>';
+      const start = wlRangeStart(rangeKey, n);
+      const m = n - start;
+      const slots = m + 26;
+      const show = wlState.show;
+      const W = 360, padL = 2, padR = 48, padT = 10, priceH = 204, gapH = 8, volH = 26, axisH = 14;
+      const pTop = padT, pBot = pTop + priceH, vTop = pBot + gapH, vBot = vTop + volH, H = vBot + axisH;
+      const step = (W - padL - padR) / slots;
+      const xOf = j => padL + step * j + step / 2;
+      const fib = wlFib(rows.slice(start));
+      const cA = new Array(slots).fill(null), cB = new Array(slots).fill(null);
+      for (let j = 0; j < slots; j++) {
+        const ri = start + j - 26;
+        if (ri >= 0 && ri < n) { cA[j] = ser.ich.a[ri]; cB[j] = ser.ich.b[ri]; }
+      }
+      let hiV = -Infinity, loV = Infinity;
+      for (let j = 0; j < m; j++) { const r = rows[start + j]; if (r[2] > hiV) hiV = r[2]; if (r[3] < loV) loV = r[3]; }
+      if (show.cloud) {
+        for (let j = 0; j < slots; j++) {
+          if (cA[j] !== null) { if (cA[j] > hiV) hiV = cA[j]; if (cA[j] < loV) loV = cA[j]; }
+          if (cB[j] !== null) { if (cB[j] > hiV) hiV = cB[j]; if (cB[j] < loV) loV = cB[j]; }
+        }
+      }
+      WL_MA_DEF.forEach(mm => {
+        if (!show[mm.k]) return;
+        const arr = ser.ma[mm.k];
+        for (let j = 0; j < m; j++) { const v = arr[start + j]; if (v !== null) { if (v > hiV) hiV = v; if (v < loV) loV = v; } }
+      });
+      if (!isFinite(hiV) || !isFinite(loV) || hiV <= loV) { hiV = (isFinite(hiV) ? hiV : 1) * 1.02; loV = (isFinite(loV) ? loV : 1) * 0.98; }
+      const pad = (hiV - loV) * 0.06;
+      const hi = hiV + pad, lo = loV - pad;
+      const yOf = p => pTop + ((hi - p) / (hi - lo)) * priceH;
+      const close = rows[n - 1][4];
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;overflow:visible;font-family:inherit;">`;
+      for (let t = 0; t <= 3; t++) {
+        const p = lo + (hi - lo) * t / 3;
+        const yy = yOf(p).toFixed(1);
+        s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
+        s += `<text x="${W - padR + 4}" y="${(yOf(p) + 3).toFixed(1)}" font-size="8" fill="#8b95a1">${wlAxis(p, it)}</text>`;
+      }
+      s += `<line x1="${W - padR}" y1="${pTop}" x2="${W - padR}" y2="${vBot}" stroke="#eef1f4" stroke-width="1"/>`;
+      if (show.fib && fib) {
+        fib.levels.forEach(lv => {
+          const yy = yOf(lv.p);
+          if (yy < pTop - 2 || yy > pBot + 2) return;
+          s += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#b07a3b" stroke-width="0.9" stroke-dasharray="${lv.r === 50 ? "5 2" : "2.5 2.5"}" opacity="0.75"/>`;
+          s += `<text x="${padL + 3}" y="${(yy - 2).toFixed(1)}" font-size="7" font-weight="700" fill="#9a6a2f" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${wlFibName(lv.r)} ${wlAxis(lv.p, it)}</text>`;
+        });
+      }
+      if (show.cloud) {
+        for (let j = 0; j < slots - 1; j++) {
+          if (cA[j] === null || cB[j] === null || cA[j + 1] === null || cB[j + 1] === null) continue;
+          const yang = (cA[j] + cA[j + 1]) >= (cB[j] + cB[j + 1]);
+          const pts = `${xOf(j).toFixed(1)},${yOf(cA[j]).toFixed(1)} ${xOf(j + 1).toFixed(1)},${yOf(cA[j + 1]).toFixed(1)} ${xOf(j + 1).toFixed(1)},${yOf(cB[j + 1]).toFixed(1)} ${xOf(j).toFixed(1)},${yOf(cB[j]).toFixed(1)}`;
+          s += `<polygon points="${pts}" fill="${yang ? "#f04452" : "#3182f6"}" fill-opacity="0.14" stroke="none"/>`;
+        }
+      }
+      let maxVol = 0;
+      for (let j = 0; j < m; j++) maxVol = Math.max(maxVol, rows[start + j][5] || 0);
+      maxVol = maxVol || 1;
+      const bw = Math.max(1.2, Math.min(step * 0.62, 8));
+      s += `<text x="${padL + 1}" y="${vTop - 2}" font-size="7" fill="#b0b8c1">거래량</text>`;
+      for (let j = 0; j < m; j++) {
+        const r = rows[start + j];
+        const op = r[1], hh = r[2], ll = r[3], cl = r[4], vol = r[5] || 0;
+        const up = cl >= op;
+        const col = up ? "#f04452" : "#3182f6";
+        const cx = xOf(j);
+        const yO = yOf(op), yC = yOf(cl);
+        const top = Math.min(yO, yC), hgt = Math.max(Math.abs(yC - yO), 1);
+        const prev = (start + j) > 0 ? rows[start + j - 1][4] : op;
+        const rate = prev ? (cl / prev - 1) * 100 : 0;
+        const info = `${wlDateFull(r[0])} · 시 ${wlPrice(op, it)} 고 ${wlPrice(hh, it)} 저 ${wlPrice(ll, it)} 종 ${wlPrice(cl, it)} (${wlPct(rate)}) · 거래량 ${Number(vol).toLocaleString("ko-KR")}`;
+        s += `<g><title>${escHtml(info)}</title>`;
+        s += `<line x1="${cx.toFixed(1)}" y1="${yOf(hh).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yOf(ll).toFixed(1)}" stroke="${col}" stroke-width="0.9"/>`;
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${col}"/>`;
+        const vh = Math.max(1, (vol / maxVol) * volH);
+        s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(vBot - vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${col}" opacity="0.32"/>`;
+        s += `</g>`;
+      }
+      WL_MA_DEF.forEach(mm => {
+        if (!show[mm.k]) return;
+        const arr = ser.ma[mm.k];
+        let d = "", pen = false;
+        for (let j = 0; j < m; j++) {
+          const v = arr[start + j];
+          if (v === null || v === undefined) { pen = false; continue; }
+          d += (pen ? "L" : "M") + xOf(j).toFixed(1) + " " + yOf(v).toFixed(1) + " ";
+          pen = true;
+        }
+        if (d) s += `<path d="${d}" fill="none" stroke="${mm.c}" stroke-width="${mm.k === "20" ? 1.6 : 1.15}" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/>`;
+      });
+      const cy = yOf(close);
+      s += `<line x1="${padL}" y1="${cy.toFixed(1)}" x2="${W - padR}" y2="${cy.toFixed(1)}" stroke="#191f28" stroke-width="0.8" stroke-dasharray="3 2.5" opacity="0.65"/>`;
+      s += `<rect x="${W - padR + 1}" y="${(cy - 7).toFixed(1)}" width="${padR - 3}" height="14" rx="3" fill="#191f28"/>`;
+      s += `<text x="${(W - padR + 1 + (padR - 3) / 2).toFixed(1)}" y="${(cy + 2.6).toFixed(1)}" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">${wlAxis(close, it)}</text>`;
+      const every = Math.max(1, Math.ceil(m / 5));
+      for (let j = 0; j < m; j++) {
+        if ((m - 1 - j) % every !== 0) continue;
+        s += `<text x="${xOf(j).toFixed(1)}" y="${H - 3}" font-size="7.5" fill="#8b95a1" text-anchor="middle">${wlDateShort(rows[start + j][0])}</text>`;
+      }
+      s += "</svg>";
+      return s;
+    }
+
+    // ---- 카드 HTML ----
+    function wlFinTableHTML(it) {
+      const fin = it.financials || [];
+      const n = fin.length;
+      let rows = "";
+      for (let i = n - 1; i >= Math.max(0, n - 6); i--) {
+        const f = fin[i];
+        const f4 = i >= 4 ? fin[i - 4] : null;
+        const yoy = f4 ? wlChangeText(f.op, f4.op) : null;
+        const yoyCls = yoy && yoy.endsWith("%") ? (yoy.startsWith("+") ? "up" : "down") : "";
+        const opCls = (typeof f.op === "number") ? (f.op >= 0 ? "pos" : "neg") : "";
+        rows += `<tr>
+          <td><b>${escHtml(f.label)}</b></td>
+          <td>${wlFinVal(f.rev, it)}</td>
+          <td class="${opCls}">${wlFinVal(f.op, it)}</td>
+          <td>${(f.m === null || f.m === undefined) ? "–" : Number(f.m).toFixed(1) + "%"}</td>
+          <td style="color:${yoyCls === "up" ? "var(--red)" : (yoyCls === "down" ? "var(--primary)" : "var(--text-sub)")};">${yoy ? escHtml(yoy) : "–"}</td>
+        </tr>`;
+      }
+      return `<table class="wl-fin-table">
+        <thead><tr><th>분기(최신순)</th><th>매출</th><th>영업이익</th><th>이익률</th><th>YoY</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function wlLatestFinLine(it) {
+      const fin = it.financials || [];
+      let idx = -1;
+      for (let i = fin.length - 1; i >= 0; i--) { if (typeof fin[i].op === "number") { idx = i; break; } }
+      if (idx < 0) return "";
+      const f = fin[idx];
+      const qoq = idx >= 1 ? wlChangeText(f.op, fin[idx - 1].op) : null;
+      const yoy = idx >= 4 ? wlChangeText(f.op, fin[idx - 4].op) : null;
+      return `<div class="wl-sub" style="margin:5px 0 0;">
+        <b style="color:var(--text);font-size:12px;">${escHtml(f.label)} 영업이익 ${wlFinVal(f.op, it)}</b>
+        ${qoq ? ` · QoQ <b style="color:var(--text);">${escHtml(qoq)}</b>` : ""}${yoy ? ` · YoY <b style="color:var(--text);">${escHtml(yoy)}</b>` : ""}
+        · 매출 ${wlFinVal(f.rev, it)} · 이익률 ${(f.m === null || f.m === undefined) ? "–" : Number(f.m).toFixed(1) + "%"}
+      </div>`;
+    }
+
+    function wlFinCardHTML(it) {
+      const fin = it.financials || [];
+      if (!fin.length) return `<div class="wl-card"><div class="section-title">🏭 분기 영업이익 추이</div><div class="wl-empty">분기 실적 데이터가 없어요</div></div>`;
+      const metric = wlState.metric === "rev" ? "rev" : "op";
+      const title = metric === "rev" ? "매출액" : "영업이익";
+      const unitNote = it.country === "US" ? "USD · 십억 달러(B) 표기" : "원화 · 조·억원 표기";
+      return `
+        <div class="wl-card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div class="section-title">🏭 분기 ${title} 추이</div>
+            <span class="section-sub">${fin.length}개 분기 · ${escHtml(fin[0].label)} ~ ${escHtml(fin[fin.length - 1].label)}</span>
+          </div>
+          <div class="wl-ctl">
+            <button type="button" class="chip ${metric === "op" ? "active" : ""}" data-wl-metric="op">영업이익</button>
+            <button type="button" class="chip ${metric === "rev" ? "active" : ""}" data-wl-metric="rev">매출액</button>
+          </div>
+          ${wlLatestFinLine(it)}
+          <div class="wl-chart">${wlFinChart(it, metric)}</div>
+          <div class="wl-legend">
+            ${metric === "rev"
+              ? '<span><i style="background:#3182f6;"></i>매출액</span>'
+              : '<span><i style="background:#0ca678;"></i>영업이익 흑자</span><span><i style="background:#f04452;"></i>영업이익 적자</span>'}
+            <span><i style="background:#f04452;"></i>분기 라벨 빨강=YoY 증가</span><span><i style="background:#3182f6;"></i>파랑=YoY 감소</span>
+          </div>
+          <div class="wl-sub">${escHtml(it.financeLabel || "")} · ${unitNote} · 출처 StockAnalysis 분기 재무제표(연결 실적, 추정치 제외)${it.staleFinance ? " · 최신 수집 실패로 이전 값 유지" : ""}</div>
+          ${wlFinTableHTML(it)}
+        </div>`;
+    }
+
+    function wlTechCardHTML(it, s) {
+      const r = wlState.range;
+      const ranges = [["6m", "6개월"], ["1y", "1년"], ["all", "전체"]].map(pair =>
+        `<button type="button" class="chip ${r === pair[0] ? "active" : ""}" data-wl-range="${pair[0]}">${pair[1]}</button>`).join("");
+      const toggles = WL_MA_DEF.map(m =>
+        `<button type="button" class="chip ${wlState.show[m.k] ? "active" : "off"}" data-wl-toggle="${m.k}">${m.k}일선</button>`).join("") +
+        `<button type="button" class="chip ${wlState.show.cloud ? "active" : "off"}" data-wl-toggle="cloud">구름대</button>` +
+        `<button type="button" class="chip ${wlState.show.fib ? "active" : "off"}" data-wl-toggle="fib">피보나치</button>`;
+      const ser = wlSeries(it);
+      const legend = WL_MA_DEF.map(m =>
+        `<span><i style="background:${m.c};"></i>${m.k}일선 ${(s && s.ma[m.k] !== null && s.ma[m.k] !== undefined) ? wlPrice(s.ma[m.k], it) : "–"}</span>`).join("") +
+        `<span><i style="background:#f04452;opacity:.4;"></i>양운</span><span><i style="background:#3182f6;opacity:.4;"></i>음운</span><span><i style="background:#b07a3b;height:2px;"></i>피보나치</span>`;
+      return `
+        <div class="wl-card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div class="section-title">📈 주가 기술적 위치</div>
+            <span class="section-sub">${WL_RANGE_LABEL[r]} · 일봉 ${ser.rows.length}개</span>
+          </div>
+          <div class="wl-ctl">${ranges}</div>
+          <div class="wl-ctl" style="margin-top:-2px;">${toggles}</div>
+          <div class="wl-chart">${wlTechChart(it, r)}</div>
+          <div class="wl-legend">${legend}</div>
+          <div class="wl-sub">이평선 20·60·120·200일 · 구름대=일목균형표(전환 9·기준 26·52일 고저, 26일 선행) · 피보나치 되돌림은 ${WL_RANGE_LABEL[r]} 고점↔저점 기준(0%가 고점, 점선) · ${it.country === "US" ? "USD" : "원"} 기준</div>
+        </div>`;
+    }
+
+    function wlItemHTML(it) {
+      const s = wlSummary(it, wlState.range);
+      const last = it.last || {};
+      const rate = (typeof last.changePct === "number") ? last.changePct : 0;
+      const delta = (typeof last.close === "number" && typeof last.prev === "number") ? last.close - last.prev : null;
+      let tiles = "";
+      if (s) {
+        const alignCls = s.align === "정배열" ? "up" : (s.align === "역배열" ? "down" : "mid");
+        const maRows = WL_MA_DEF.map(m => {
+          const v = s.ma[m.k], g = s.gap[m.k];
+          if (v === null) return `<div class="wl-row"><span>${m.k}일선</span><b>–</b></div>`;
+          return `<div class="wl-row"><span><i style="display:inline-block;width:8px;height:2px;background:${m.c};vertical-align:middle;margin-right:4px;"></i>${m.k}일선</span><b>${wlPrice(v, it)} <span style="color:${wlColor(g)};">${wlPct(g, 1)}</span></b></div>`;
+        }).join("");
+        const tMa = `<div class="wl-tile"><h4>📉 이동평균선 <span class="wl-pos ${alignCls}">${s.align}</span></h4>${maRows}</div>`;
+        const c = s.cloud;
+        const tCloud = c ? `<div class="wl-tile">
+            <h4>☁️ 일목 구름대 <span class="wl-pos ${c.position === "위" ? "up" : (c.position === "아래" ? "down" : "mid")}">${c.positionText}</span></h4>
+            <div class="wl-row"><span>구름 상단</span><b>${wlPrice(c.top, it)}</b></div>
+            <div class="wl-row"><span>구름 하단</span><b>${wlPrice(c.bottom, it)}</b></div>
+            <div class="wl-row"><span>현재 구름</span><b>${c.kind}${c.futureKind ? " · 선행 " + c.futureKind : ""}</b></div>
+            <div class="wl-row"><span>전환 / 기준</span><b>${c.tenkan !== null ? wlAxis(c.tenkan, it) : "–"} / ${c.kijun !== null ? wlAxis(c.kijun, it) : "–"}</b></div>
+          </div>` : `<div class="wl-tile"><h4>☁️ 일목 구름대</h4><div class="wl-row"><span>데이터 부족</span></div></div>`;
+        const f = s.fib;
+        const tFib = f ? `<div class="wl-tile">
+            <h4>📐 피보나치 <span style="font-weight:600;color:var(--text-muted);">${WL_RANGE_LABEL[wlState.range]}</span></h4>
+            <div class="big">${f.zone ? f.zone + " 구간" : "–"}</div>
+            <div class="wl-row"><span>되돌림</span><b>${f.retrPct.toFixed(1)}%</b></div>
+            <div class="wl-row"><span>고점 / 저점</span><b>${wlAxis(f.high, it)} / ${wlAxis(f.low, it)}</b></div>
+          </div>` : "";
+        const sup = s.support, res = s.resistance;
+        const tSR = `<div class="wl-tile">
+            <h4>🧱 가까운 지지 · 저항</h4>
+            <div class="wl-row"><span>🛡 지지</span><b>${sup ? escHtml(sup.label) : "–"}</b></div>
+            <div class="wl-row"><span></span><b>${sup ? wlPrice(sup.p, it) + " (" + wlPct(sup.gapPct, 1) + ")" : "–"}</b></div>
+            <div class="wl-row"><span>⚔️ 저항</span><b>${res ? escHtml(res.label) : "–"}</b></div>
+            <div class="wl-row"><span></span><b>${res ? wlPrice(res.p, it) + " (" + wlPct(res.gapPct, 1) + ")" : "–"}</b></div>
+          </div>`;
+        tiles = `<div class="wl-grid" style="margin-top:10px;">${tMa}${tCloud}${tFib}${tSR}</div>`;
+      }
+      const head = `
+        <div class="wl-card">
+          <div class="wl-top">
+            <div>
+              <div class="wl-name">${escHtml(it.name)}<span class="code">${escHtml(it.ticker)}</span></div>
+              <div class="badge-row" style="margin-top:5px;">
+                <span class="badge badge-gray">${escHtml(it.market)}</span>
+                <span class="badge badge-blue">${escHtml(it.financeLabel || "")}</span>
+              </div>
+            </div>
+            <div class="wl-price">${wlPrice(last.close, it)}<small style="color:${wlColor(rate)};">${wlPct(rate)}${delta !== null ? " · " + wlMoneyDelta(delta, it) : ""}</small></div>
+          </div>
+          <div class="wl-sub">기준일 ${wlDateFull(last.date)} 종가 · 전일 종가 대비 · 주가 ${it.country === "US" ? "Yahoo Finance" : "네이버 금융"} 일봉${it.stalePrice ? " · 최신 수집 실패로 이전 값 유지" : ""}${it.note ? " · " + escHtml(it.note) : ""}</div>
+          ${tiles}
+        </div>`;
+      return head + wlFinCardHTML(it) + wlTechCardHTML(it, s);
+    }
+
+    function renderWatchlist() {
+      const chipsEl = document.getElementById("wl-chips");
+      const bodyEl = document.getElementById("wl-body");
+      const upEl = document.getElementById("wl-updated");
+      if (!chipsEl || !bodyEl) return;
+      if (wlState.error) {
+        chipsEl.innerHTML = "";
+        bodyEl.innerHTML = `<div class="wl-card wl-empty">관심종목 데이터를 불러오지 못했어요.<br>${escHtml(wlState.error)}</div>`;
+        return;
+      }
+      if (!wlState.data) {
+        bodyEl.innerHTML = `<div class="wl-card wl-empty">관심종목 데이터 불러오는 중…</div>`;
+        return;
+      }
+      const items = wlItems();
+      if (!items.length) { bodyEl.innerHTML = `<div class="wl-card wl-empty">등록된 관심종목이 없어요.</div>`; return; }
+      if (upEl) upEl.textContent = "갱신 " + (wlState.data.updatedAt || "-") + " KST";
+      const cnt = document.getElementById("count-watchlist");
+      if (cnt) cnt.textContent = items.length;
+      if (!wlState.selected || !items.some(x => x.id === wlState.selected)) wlState.selected = items[0].id;
+      chipsEl.innerHTML = items.map(it => {
+        const last = it.last || {};
+        const rate = (typeof last.changePct === "number") ? last.changePct : 0;
+        const cls = rate > 0 ? "up" : (rate < 0 ? "down" : "");
+        return `<button type="button" class="wl-chip ${it.id === wlState.selected ? "active" : ""}" data-wl-id="${escHtml(it.id)}">
+          <b>${escHtml(it.name)}</b>
+          <span>${wlPrice(last.close, it)}</span>
+          <span class="${cls}">${wlPct(rate)}</span>
+        </button>`;
+      }).join("");
+      const it = wlItem();
+      bodyEl.innerHTML = wlItemHTML(it);
+    }
+
+    document.getElementById("wl-chips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-wl-id]");
+      if (!b) return;
+      wlState.selected = b.getAttribute("data-wl-id");
+      renderWatchlist();
+    });
+    document.getElementById("wl-body").addEventListener("click", (e) => {
+      const rg = e.target.closest("[data-wl-range]");
+      if (rg) { wlState.range = rg.getAttribute("data-wl-range"); renderWatchlist(); return; }
+      const tg = e.target.closest("[data-wl-toggle]");
+      if (tg) { const k = tg.getAttribute("data-wl-toggle"); wlState.show[k] = !wlState.show[k]; renderWatchlist(); return; }
+      const mt = e.target.closest("[data-wl-metric]");
+      if (mt) { wlState.metric = mt.getAttribute("data-wl-metric"); renderWatchlist(); return; }
+    });
+
+    function wlBoot() {
+      fetch("./watchlist_data.json?t=" + Date.now())
+        .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(json => { wlState.data = json; wlState.seriesCache = {}; wlState.error = ""; renderWatchlist(); })
+        .catch(err => { wlState.error = String((err && err.message) || err); renderWatchlist(); });
+    }
+
     // Tabs
     document.getElementById("tab-nav").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
@@ -5342,7 +5981,7 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      ["stocks", "breakout", "housing", "realestate", "crypto", "more"].forEach(id => {
+      ["stocks", "breakout", "housing", "realestate", "crypto", "watchlist", "more"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
       if (tab === "realestate") {
@@ -5352,6 +5991,9 @@
       if (tab === "crypto") {
         cgDrawAll();
         if (Date.now() - cgState.at > CG_REFRESH_MS) cgRefresh(false);
+      }
+      if (tab === "watchlist") {
+        renderWatchlist();
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     });
@@ -5625,9 +6267,10 @@
         cgLoadCache();
         cgHydrateData(state.data);
         cgBoot();
+        wlBoot();
         // 해시로 탭 바로 열기 (#realestate 등)
         const hashTab = (location.hash || "").replace("#", "");
-        if (["stocks", "breakout", "housing", "realestate", "crypto", "more"].includes(hashTab)) {
+        if (["stocks", "breakout", "housing", "realestate", "crypto", "watchlist", "more"].includes(hashTab)) {
           const btn = document.querySelector('.tab-btn[data-tab="' + hashTab + '"]');
           if (btn && !btn.classList.contains("active")) btn.click();
         }
