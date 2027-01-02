@@ -1402,6 +1402,36 @@
     .wl-fin-table td.pos { color: #0b8f68; font-weight: 700; } .wl-fin-table td.neg { color: var(--red); font-weight: 700; }
     .wl-empty { padding: 20px 12px; text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
     .wl-foot { margin: 2px 2px 0; line-height: 1.65; color: var(--text-muted); font-size: 10.5px; }
+    .wl-span2 { grid-column: 1 / -1; }
+    .wl-tile.wl-span2 h4 { white-space: normal; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+    .wl-muted { color: var(--text-muted); }
+    .wl-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; }
+    .wl-badge { display: inline-flex; align-items: baseline; gap: 4px; font-size: 10px; color: var(--text-sub); background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+    .wl-badge b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wl-badge.b-up { border-color: #96f2d7; background: #e6fcf5; color: #087f5b; }
+    .wl-badge.b-up b { color: #087f5b; }
+    .wl-badge.b-down { border-color: #ffc9c9; background: #fff5f5; color: #c92a2a; }
+    .wl-badge.b-down b { color: #c92a2a; }
+    .wl-badge.b-mut { color: var(--text-muted); }
+    .wl-pos.cool { background: #e6fcf5; color: #087f5b; }
+    .wl-pos.hot { background: var(--red-soft); color: var(--red); }
+    .wl-tag { display: inline-block; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; flex: none; white-space: nowrap; line-height: 1.5; }
+    .wl-tag.t-sup, .wl-tag.t-buy1 { background: #e6fcf5; color: #087f5b; }
+    .wl-tag.t-buy2 { background: #e3fafc; color: #0b7285; }
+    .wl-tag.t-res { background: #fff4e6; color: #d9480f; }
+    .wl-tag.t-sell2 { background: #fff5f5; color: #c92a2a; }
+    .wl-sr-row { display: flex; align-items: baseline; gap: 5px; font-size: 10px; line-height: 1.8; font-variant-numeric: tabular-nums; }
+    .wl-sr-row b { font-weight: 700; color: var(--text); }
+    .wl-sr-row .wl-gap { font-size: 9.5px; color: var(--text-sub); }
+    .wl-sr-row small { margin-left: auto; color: var(--text-muted); font-size: 9px; white-space: nowrap; text-align: right; }
+    .wl-zone-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 5px; font-size: 10px; line-height: 1.6; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .wl-zone-row b { font-weight: 700; color: var(--text); }
+    .wl-zone-row .wl-gap { font-size: 9.5px; color: var(--text-sub); }
+    .wl-zone-row .wl-wnote { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--text-sub); }
+    .wl-zone-ev { font-size: 9px; color: var(--text-muted); line-height: 1.5; margin: 0 0 2px 2px; }
+    .wl-rsi-num { font-size: 17px; font-weight: 800; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+    .wl-rsi-track { position: relative; height: 8px; border-radius: 4px; margin: 8px 0 2px; background: linear-gradient(90deg, #0ca678 0%, #0ca678 30%, #e9ecef 30%, #e9ecef 70%, #f04452 70%, #f04452 100%); }
+    .wl-rsi-dot { position: absolute; top: -3px; width: 4px; height: 14px; border-radius: 2px; background: #191f28; transform: translateX(-50%); }
 
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -5410,10 +5440,12 @@
       { k: "200", n: 200, c: "#0ca678" }
     ];
     const wlState = {
-      data: null, selected: "", range: "1y", metric: "op",
-      show: { "20": true, "60": true, "120": true, "200": true, cloud: true, fib: true },
+      data: null, selected: "", range: "1y", metric: "op", rsRange: "1y",
+      show: { "20": true, "60": true, "120": true, "200": true, cloud: true, fib: true, sr: true, zones: true, rsi: true },
       error: "", seriesCache: {}
     };
+    const WL_RS_RANGES = { "3m": 63, "6m": 126, "1y": 252, "all": 0 };
+    const WL_RS_LABELS = { "3m": "3개월", "6m": "6개월", "1y": "1년", "all": "전체" };
 
     function wlItems() { return (wlState.data && wlState.data.items) || []; }
     function wlItem() {
@@ -5521,7 +5553,7 @@
       const closes = rows.map(r => r[4]);
       const ma = {};
       WL_MA_DEF.forEach(m => { ma[m.k] = wlSMA(closes, m.n); });
-      const ser = { rows, ma, ich: wlIchimoku(rows) };
+      const ser = { rows, ma, ich: wlIchimoku(rows), rsi: wlRSI(closes, 14) };
       wlState.seriesCache[it.id] = ser;
       return ser;
     }
@@ -5535,6 +5567,169 @@
       rows.forEach(r => { if (r[2] > hi) hi = r[2]; if (r[3] < lo) lo = r[3]; });
       if (!(hi > lo)) return null;
       return { high: hi, low: lo, levels: WL_FIB_RATIOS.map(r => ({ r: r, p: hi - (hi - lo) * r / 100 })) };
+    }
+
+    // ---- RSI(14) · Wilder's smoothing (scripts/update_watchlist.py rsi_wilder 와 동일 공식) ----
+    function wlRSI(closes, period) {
+      period = period || 14;
+      const n = closes.length, out = new Array(n).fill(null);
+      if (n <= period) return out;
+      const val = (ag, al) => al === 0 ? 100 : (ag === 0 ? 0 : 100 - 100 / (1 + ag / al));
+      let gain = 0, loss = 0;
+      for (let i = 1; i <= period; i++) {
+        const d = closes[i] - closes[i - 1];
+        if (d > 0) gain += d; else loss -= d;
+      }
+      let ag = gain / period, al = loss / period;
+      out[period] = val(ag, al);
+      for (let i = period + 1; i < n; i++) {
+        const d = closes[i] - closes[i - 1];
+        ag = (ag * (period - 1) + (d > 0 ? d : 0)) / period;
+        al = (al * (period - 1) + (d < 0 ? -d : 0)) / period;
+        out[i] = val(ag, al);
+      }
+      return out;
+    }
+    function wlRsiState(v) {
+      if (v === null || v === undefined || !isFinite(v)) return { value: null, state: "–", note: "RSI를 계산할 데이터가 부족합니다." };
+      let state, note;
+      if (v < 35) { state = "과매도"; note = "RSI 과매도 구간 — 분할매수 비중을 1·2차에 나눠 확대, 분할매도는 반등 확인 후"; }
+      else if (v < 50) { state = "매수 관심"; note = "RSI 매수 관심 구간 — 분할매수 1차부터 단계적으로, 분할매도는 1차부터"; }
+      else if (v <= 65) { state = "중립"; note = "RSI 중립 구간 — 1차·2차 구간에 정해진 비중으로 분할"; }
+      else { state = "과열 주의"; note = "RSI 과매수 구간 — 분할매도 비중 확대, 신규 분할매수는 2차 구간부터"; }
+      return { value: v, state: state, note: note };
+    }
+
+    // ---- 스윙 지지·저항: 좌우 3봉 고점·저점 피벗을 ±1.5% 가격대로 클러스터링 ----
+    function wlSwingClusters(sl) {
+      const k = 3, tol = 0.015, n = sl.length, piv = [];
+      for (let i = k; i < n - k; i++) {
+        const hi = sl[i][2], lo = sl[i][3];
+        let isH = true, isL = true;
+        for (let j = i - k; j <= i + k; j++) {
+          if (j === i) continue;
+          if (sl[j][2] >= hi) isH = false;
+          if (sl[j][3] <= lo) isL = false;
+        }
+        if (isH) piv.push({ p: hi, kind: "high" });
+        if (isL) piv.push({ p: lo, kind: "low" });
+      }
+      piv.sort((a, b) => a.p - b.p);
+      const clusters = [];
+      let cur = null;
+      piv.forEach(pv => {
+        if (cur && Math.abs(pv.p - cur.sum / cur.cnt) <= (cur.sum / cur.cnt) * tol) {
+          cur.sum += pv.p; cur.cnt += 1;
+          if (pv.kind === "high") cur.highs += 1; else cur.lows += 1;
+        } else {
+          cur = { sum: pv.p, cnt: 1, highs: pv.kind === "high" ? 1 : 0, lows: pv.kind === "low" ? 1 : 0 };
+          clusters.push(cur);
+        }
+      });
+      return clusters.map(c => ({ price: c.sum / c.cnt, touches: c.cnt, highs: c.highs, lows: c.lows }));
+    }
+    function wlSrBasis(c) {
+      if (c.highs && c.lows) return "스윙 고점 " + c.highs + "회·저점 " + c.lows + "회";
+      if (c.highs) return "스윙 고점 " + c.highs + "회";
+      return "스윙 저점 " + c.lows + "회";
+    }
+    function wlSwingSR(sl, close) {
+      const cls = wlSwingClusters(sl);
+      const sups = cls.filter(c => c.price < close).sort((a, b) => b.price - a.price);
+      const ress = cls.filter(c => c.price > close).sort((a, b) => a.price - b.price);
+      function pick(lst, desc) {
+        let chosen = lst.filter(c => c.touches >= 2).slice(0, 2);
+        if (chosen.length < 2) {
+          lst.forEach(c => { if (chosen.length < 2 && chosen.indexOf(c) === -1) chosen.push(c); });
+        }
+        return chosen.slice().sort((a, b) => desc ? b.price - a.price : a.price - b.price).slice(0, 2);
+      }
+      function pack(c, label) {
+        if (!c) return null;
+        return { label: label, price: c.price, touches: c.touches, highs: c.highs, lows: c.lows, basis: wlSrBasis(c), gapPct: (c.price / close - 1) * 100 };
+      }
+      const s = pick(sups, true), r = pick(ress, false);
+      return { s1: pack(s[0], "지지1"), s2: pack(s[1], "지지2"), r1: pack(r[0], "저항1"), r2: pack(r[1], "저항2") };
+    }
+
+    // ---- 분할매수·분할매도 참고 구간 (Confluence: 스윙 지지·저항 + 피보나치 + 구름대 + 이평선) ----
+    function wlZoneClusters(cands) {
+      const tol = 0.015;
+      const cs = cands.slice().sort((a, b) => a.p - b.p);
+      const clusters = [];
+      let cur = null;
+      cs.forEach(c => {
+        if (cur && Math.abs(c.p - cur.sum / cur.n) <= (cur.sum / cur.n) * tol) {
+          cur.sum += c.p; cur.n += 1; cur.items.push(c);
+        } else {
+          cur = { sum: c.p, n: 1, items: [c] };
+          clusters.push(cur);
+        }
+      });
+      return clusters.map(cl => {
+        const prices = cl.items.map(x => x.p);
+        const types = Array.from(new Set(cl.items.map(x => x.type))).sort();
+        return {
+          center: prices.reduce((a, b) => a + b, 0) / prices.length,
+          min: Math.min.apply(null, prices), max: Math.max.apply(null, prices),
+          items: cl.items, types: types, confluent: types.length >= 2
+        };
+      });
+    }
+    function wlZones(sl, close, maLast, cloud, fib, sr, rsiVal) {
+      const cands = [];
+      ["20", "60", "120", "200"].forEach(k => {
+        const v = maLast[k];
+        if (v !== null && v !== undefined) cands.push({ p: v, label: k + "일선", type: "ma" });
+      });
+      if (cloud) {
+        cands.push({ p: cloud.top, label: "구름 상단", type: "cloud" });
+        cands.push({ p: cloud.bottom, label: "구름 하단", type: "cloud" });
+      }
+      if (fib) fib.levels.forEach(lv => cands.push({ p: lv.p, label: "피보 " + wlFibName(lv.r), type: "fib" }));
+      const srNames = { s1: "스윙 지지1", s2: "스윙 지지2", r1: "스윙 저항1", r2: "스윙 저항2" };
+      ["s1", "s2", "r1", "r2"].forEach(k => {
+        const lv = sr && sr[k];
+        if (lv) cands.push({ p: lv.price, label: srNames[k], type: "sr" });
+      });
+      const clusters = wlZoneClusters(cands);
+      const below = clusters.filter(c => c.center < close).sort((a, b) => b.center - a.center);
+      const above = clusters.filter(c => c.center > close).sort((a, b) => a.center - b.center);
+      const qualifies = c => c.confluent || c.items.some(x => x.type === "sr");
+      function pick(lst, desc) {
+        let chosen = lst.filter(qualifies).slice(0, 2);
+        if (chosen.length < 2) {
+          lst.forEach(c => { if (chosen.length < 2 && chosen.indexOf(c) === -1) chosen.push(c); });
+        }
+        return chosen.slice().sort((a, b) => desc ? b.center - a.center : a.center - b.center).slice(0, 2);
+      }
+      const order = { sr: 0, fib: 1, cloud: 2, ma: 3 };
+      const rv = (rsiVal === null || rsiVal === undefined) ? 50 : rsiVal;
+      function pack(c, kind, rank) {
+        if (!c) return null;
+        const center = c.center;
+        let half = Math.max(0.006, (center - c.min) / center, (c.max - center) / center);
+        half = Math.min(half, 0.02);
+        const items = c.items.slice().sort((a, b) => (order[a.type] - order[b.type]) || (a.p - b.p));
+        const indicators = items.map(x => ({ label: x.label, price: x.p, type: x.type }));
+        const weightNote = kind === "buy"
+          ? (rv < 35 ? "비중 확대" : (rv > 65 ? "신규 매수 주의" : "기본 비중"))
+          : (rv > 65 ? "비중 확대" : (rv < 35 ? "반등 확인 후" : "기본 비중"));
+        return {
+          kind: kind, rank: rank, center: center,
+          lo: center * (1 - half), hi: center * (1 + half),
+          gapPct: (center / close - 1) * 100,
+          confluent: c.confluent, count: items.length,
+          evidence: items.map(x => x.label).join(" + "),
+          indicators: indicators, weightNote: weightNote
+        };
+      }
+      const b = pick(below, true), s = pick(above, false);
+      return {
+        buy1: pack(b[0], "buy", 1), buy2: pack(b[1], "buy", 2),
+        sell1: pack(s[0], "sell", 1), sell2: pack(s[1], "sell", 2),
+        disclaimer: "지표 결합 기반 기술적 참고 구간이며 투자 권유가 아닙니다."
+      };
     }
     function wlSummary(it, rangeKey) {
       const ser = wlSeries(it);
@@ -5596,7 +5791,12 @@
       });
       if (sup) sup.gapPct = (sup.p / close - 1) * 100;
       if (res) res.gapPct = (res.p / close - 1) * 100;
-      return { close: close, ma: maLast, gap: gap, align: align, cloud: cloud, fib: fibOut, support: sup, resistance: res };
+      const rsiArr = ser.rsi, rsiVal = rsiArr[n - 1];
+      const rsi = wlRsiState(rsiVal);
+      const sl = rows.slice(start);
+      const sr = wlSwingSR(sl, close);
+      const zones = wlZones(sl, close, maLast, cloud, fibOut, sr, rsiVal);
+      return { close: close, ma: maLast, gap: gap, align: align, cloud: cloud, fib: fibOut, support: sup, resistance: res, rsi: rsi, sr: sr, zones: zones };
     }
 
     // ---- 차트 1: 분기 영업이익·매출액 막대 ----
@@ -5662,8 +5862,8 @@
       return s;
     }
 
-    // ---- 차트 2: 일봉 + 이평선 + 구름대 + 피보나치 ----
-    function wlTechChart(it, rangeKey) {
+    // ---- 차트 2: 일봉 + 이평선 + 구름대 + 피보나치 + 지지·저항 + 분할매매 구간 + RSI(14) ----
+    function wlTechChart(it, rangeKey, sum) {
       const ser = wlSeries(it);
       const rows = ser.rows, n = rows.length;
       if (!n) return '<div class="wl-empty">일봉 데이터가 없어요</div>';
@@ -5671,8 +5871,12 @@
       const m = n - start;
       const slots = m + 26;
       const show = wlState.show;
-      const W = 360, padL = 2, padR = 48, padT = 10, priceH = 204, gapH = 8, volH = 26, axisH = 14;
-      const pTop = padT, pBot = pTop + priceH, vTop = pBot + gapH, vBot = vTop + volH, H = vBot + axisH;
+      const sm = sum || wlSummary(it, rangeKey);
+      const showRsi = show.rsi !== false && m > 15;
+      const W = 360, padL = 2, padR = 48, padT = 10, priceH = 204, gapH = 8, volH = 26, rsiGapH = 10, rsiH = 56, axisH = 14;
+      const pTop = padT, pBot = pTop + priceH, vTop = pBot + gapH, vBot = vTop + volH;
+      const rTop = showRsi ? vBot + rsiGapH : 0, rBot = showRsi ? rTop + rsiH : 0;
+      const H = (showRsi ? rBot : vBot) + axisH;
       const step = (W - padL - padR) / slots;
       const xOf = j => padL + step * j + step / 2;
       const fib = wlFib(rows.slice(start));
@@ -5706,13 +5910,47 @@
         s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
         s += `<text x="${W - padR + 4}" y="${(yOf(p) + 3).toFixed(1)}" font-size="8" fill="#8b95a1">${wlAxis(p, it)}</text>`;
       }
-      s += `<line x1="${W - padR}" y1="${pTop}" x2="${W - padR}" y2="${vBot}" stroke="#eef1f4" stroke-width="1"/>`;
+      s += `<line x1="${W - padR}" y1="${pTop}" x2="${W - padR}" y2="${showRsi ? rBot : vBot}" stroke="#eef1f4" stroke-width="1"/>`;
+      // ★ 분할매수·분할매도 참고 구간 밴드 (캔들·구름 뒤)
+      const zoneLabels = [];
+      if (show.zones && sm && sm.zones) {
+        const zn = sm.zones;
+        [[zn.buy1, "매수1", "#12b886", 0.15, 0.55], [zn.buy2, "매수2", "#087f5b", 0.16, 0.65],
+         [zn.sell1, "매도1", "#f08c00", 0.14, 0.6], [zn.sell2, "매도2", "#e03131", 0.13, 0.62]].forEach(d => {
+          const z = d[0];
+          if (!z) return;
+          const y1 = yOf(z.hi), y2 = yOf(z.lo);
+          const top = Math.max(pTop, Math.min(y1, y2)), bot = Math.min(pBot, Math.max(y1, y2));
+          if (bot - top < 0.6) return;
+          const rw = W - padL - padR;
+          s += `<rect x="${padL}" y="${top.toFixed(1)}" width="${rw.toFixed(1)}" height="${(bot - top).toFixed(1)}" fill="${d[2]}" opacity="${d[3]}"/>`;
+          s += `<line x1="${padL}" y1="${y1.toFixed(1)}" x2="${W - padR}" y2="${y1.toFixed(1)}" stroke="${d[2]}" stroke-width="0.7" stroke-dasharray="2.5 2" opacity="${d[4]}"/>`;
+          s += `<line x1="${padL}" y1="${y2.toFixed(1)}" x2="${W - padR}" y2="${y2.toFixed(1)}" stroke="${d[2]}" stroke-width="0.7" stroke-dasharray="2.5 2" opacity="${d[4]}"/>`;
+          zoneLabels.push({ y: (top + bot) / 2, text: d[1], col: d[2] });
+        });
+      }
+      // 피보나치
+      const fibLabelYs = [];
       if (show.fib && fib) {
         fib.levels.forEach(lv => {
           const yy = yOf(lv.p);
           if (yy < pTop - 2 || yy > pBot + 2) return;
           s += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#b07a3b" stroke-width="0.9" stroke-dasharray="${lv.r === 50 ? "5 2" : "2.5 2.5"}" opacity="0.75"/>`;
           s += `<text x="${padL + 3}" y="${(yy - 2).toFixed(1)}" font-size="7" font-weight="700" fill="#9a6a2f" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${wlFibName(lv.r)} ${wlAxis(lv.p, it)}</text>`;
+          fibLabelYs.push(yy - 2);
+        });
+      }
+      // ★ 핵심 지지·저항 스윙 수평선 (굵은 실선=1차, 점선=2차)
+      const srLabels = [];
+      if (show.sr && sm && sm.sr) {
+        [["s1", "#0b8f68", "1.8", "", 0.95], ["s2", "#0b8f68", "1.4", "5 2.5", 0.8],
+         ["r1", "#e8590c", "1.8", "", 0.95], ["r2", "#e8590c", "1.4", "5 2.5", 0.8]].forEach(d => {
+          const lv = sm.sr[d[0]];
+          if (!lv) return;
+          const yy = yOf(lv.price);
+          if (yy < pTop - 1 || yy > pBot + 1) return;
+          s += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="${d[1]}" stroke-width="${d[2]}"${d[3] ? ` stroke-dasharray="${d[3]}"` : ""} opacity="${d[4]}"/>`;
+          srLabels.push({ y: yy, lv: lv, col: d[1] });
         });
       }
       if (show.cloud) {
@@ -5762,6 +6000,68 @@
       s += `<line x1="${padL}" y1="${cy.toFixed(1)}" x2="${W - padR}" y2="${cy.toFixed(1)}" stroke="#191f28" stroke-width="0.8" stroke-dasharray="3 2.5" opacity="0.65"/>`;
       s += `<rect x="${W - padR + 1}" y="${(cy - 7).toFixed(1)}" width="${padR - 3}" height="14" rx="3" fill="#191f28"/>`;
       s += `<text x="${(W - padR + 1 + (padR - 3) / 2).toFixed(1)}" y="${(cy + 2.6).toFixed(1)}" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">${wlAxis(close, it)}</text>`;
+      // ★ 지지·저항 라벨 (우측 정렬 · 겹치면 y 미세 조정)
+      if (srLabels.length) {
+        const placed = [];
+        srLabels.forEach(o => {
+          let ly = Math.max(pTop + 7, Math.min(pBot - 1.5, o.y - 2.5));
+          let tries = 0;
+          while (placed.some(p => Math.abs(p - ly) < 9.5) && tries < 14) {
+            tries += 1;
+            const off = Math.ceil(tries / 2) * 10 * (tries % 2 === 1 ? -1 : 1);
+            ly = Math.max(pTop + 7, Math.min(pBot - 1.5, o.y - 2.5 + off));
+          }
+          placed.push(ly);
+          const txt = `${o.lv.label} ${wlPrice(o.lv.price, it)} (터치 ${o.lv.touches}회)`;
+          s += `<text x="${(W - padR - 3).toFixed(1)}" y="${ly.toFixed(1)}" font-size="6.9" font-weight="800" fill="${o.col}" stroke="#ffffff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round" text-anchor="end">${escHtml(txt)}</text>`;
+        });
+      }
+      // ★ 매매구간 라벨 (좌측 · 피보나치 라벨과 겹침 회피)
+      if (zoneLabels.length) {
+        const used = fibLabelYs.slice();
+        zoneLabels.forEach(zl => {
+          let ly = zl.y + 2.4;
+          let tries = 0;
+          while (used.some(u => Math.abs(u - ly) < 8.5) && tries < 10) {
+            tries += 1;
+            const off = Math.ceil(tries / 2) * 9 * (tries % 2 === 1 ? 1 : -1);
+            ly = Math.max(pTop + 8, Math.min(pBot - 2, zl.y + 2.4 + off));
+          }
+          used.push(ly);
+          s += `<text x="${padL + 3}" y="${ly.toFixed(1)}" font-size="6.4" font-weight="800" fill="${zl.col}" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${zl.text}</text>`;
+        });
+      }
+      // ★ RSI(14) 보조 패널
+      if (showRsi) {
+        const rsiArr = ser.rsi;
+        const yR = v => rTop + ((100 - v) / 100) * rsiH;
+        const rw = W - padL - padR;
+        s += `<rect x="${padL}" y="${rTop}" width="${rw}" height="${rsiH}" fill="#f8f9fb"/>`;
+        s += `<rect x="${padL}" y="${rTop}" width="${rw}" height="${Math.max(0, yR(70) - rTop).toFixed(1)}" fill="#f04452" opacity="0.07"/>`;
+        s += `<rect x="${padL}" y="${yR(30).toFixed(1)}" width="${rw}" height="${Math.max(0, rBot - yR(30)).toFixed(1)}" fill="#0ca678" opacity="0.08"/>`;
+        [70, 50, 30].forEach(lv => {
+          const yy = yR(lv).toFixed(1);
+          const col = lv === 70 ? "#f04452" : (lv === 30 ? "#0ca678" : "#adb5bd");
+          s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${col}" stroke-width="0.8" stroke-dasharray="${lv === 50 ? "none" : "3 2.5"}" opacity="0.7"/>`;
+          s += `<text x="${W - padR + 4}" y="${(yR(lv) + 2.4).toFixed(1)}" font-size="6.6" fill="#8b95a1">${lv}</text>`;
+        });
+        s += `<text x="${padL + 2}" y="${(rTop + 8).toFixed(1)}" font-size="6.6" font-weight="700" fill="#7048e8">RSI(14)</text>`;
+        let rd = "", rpen = false;
+        for (let j = 0; j < m; j++) {
+          const v = rsiArr[start + j];
+          if (v === null || v === undefined) { rpen = false; continue; }
+          rd += (rpen ? "L" : "M") + xOf(j).toFixed(1) + " " + yR(v).toFixed(1) + " ";
+          rpen = true;
+        }
+        if (rd) s += `<path d="${rd}" fill="none" stroke="#7048e8" stroke-width="1.2" stroke-linejoin="round"/>`;
+        const rv = rsiArr[n - 1];
+        if (rv !== null && rv !== undefined) {
+          const yy = yR(rv);
+          const bg = rv > 65 ? "#f04452" : (rv < 35 ? "#0ca678" : "#191f28");
+          s += `<rect x="${W - padR + 1}" y="${(yy - 6.5).toFixed(1)}" width="${padR - 3}" height="13" rx="3" fill="${bg}"/>`;
+          s += `<text x="${(W - padR + 1 + (padR - 3) / 2).toFixed(1)}" y="${(yy + 2.4).toFixed(1)}" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">${rv.toFixed(1)}</text>`;
+        }
+      }
       const every = Math.max(1, Math.ceil(m / 5));
       for (let j = 0; j < m; j++) {
         if ((m - 1 - j) % every !== 0) continue;
@@ -5840,6 +6140,320 @@
         </div>`;
     }
 
+    // ---- 분기 영업이익 · 분기별 주가 · 배당금 통합 차트 ----
+    function wlDivAmt(v) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      return String(Number(Number(v).toFixed(4)));
+    }
+    function wlDivLabel(v, it) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      if (it.country === "US") return "$" + wlDivAmt(v);
+      return Math.round(v).toLocaleString("ko-KR") + "원";
+    }
+    function wlExcess(v) {
+      if (v === null || v === undefined || !isFinite(v)) return "–";
+      return (v > 0 ? "+" : (v < 0 ? "-" : "")) + Math.abs(Number(v)).toFixed(1) + "%p";
+    }
+
+    function wlQuarterlyChart(it) {
+      const list = (it.quarterly && it.quarterly.items) || [];
+      const n = list.length;
+      if (!n) return "";
+      const ops = list.map(q => (typeof q.op === "number" && isFinite(q.op)) ? q.op : null);
+      const prices = list.map(q => (typeof q.price === "number" && isFinite(q.price)) ? q.price : null);
+      const numOps = ops.filter(v => v !== null);
+      const numP = prices.filter(v => v !== null);
+      if (!numOps.length && !numP.length) return '<div class="wl-empty">표시할 값이 없어요</div>';
+      const W = 360, padL = 42, padR = 42, padT = 24, plotH = 170, divTrackH = 40, axisH = 16;
+      const pTop = padT, pBot = pTop + plotH;
+      const divY = pBot + 13, divLabelY = divY + 5;
+      const H = pBot + divTrackH + axisH;
+      // 왼쪽 축: 분기 영업이익
+      let oMax = numOps.length ? Math.max(0, ...numOps) : 1;
+      let oMin = numOps.length ? Math.min(0, ...numOps) : 0;
+      if (oMax === oMin) oMax = oMin + 1;
+      const oSpan = oMax - oMin;
+      const oHi = oMax + oSpan * 0.12;
+      const oLo = oMin - (oMin < 0 ? oSpan * 0.10 : 0);
+      const yOp = v => pTop + ((oHi - v) / (oHi - oLo)) * plotH;
+      const zeroY = yOp(0);
+      // 오른쪽 축: 분기 말 주가
+      let pMin = numP.length ? Math.min(...numP) : 1, pMax = numP.length ? Math.max(...numP) : 2;
+      if (pMax === pMin) { pMax = pMax * 1.05; pMin = pMin * 0.95; }
+      const pPad = (pMax - pMin) * 0.10;
+      const pHi = pMax + pPad, pLo = pMin - pPad;
+      const yPr = v => pTop + ((pHi - v) / (pHi - pLo)) * plotH;
+      const plotW = W - padL - padR;
+      const step = plotW / n;
+      const cxOf = i => padL + step * i + step / 2;
+      const bw = Math.min(step * 0.52, 11);
+      const dv = it.dividend || {};
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;overflow:visible;font-family:inherit;">`;
+      // 왼쪽(영업이익) 격자: 최대 · 최소(적자 시) · 0
+      const ticksOp = [oMax];
+      if (oMin < 0) ticksOp.push(oMin);
+      ticksOp.forEach(tv => {
+        const yy = yOp(tv).toFixed(1);
+        s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
+        s += `<text x="${padL - 3}" y="${(yOp(tv) + 2.4).toFixed(1)}" font-size="6.4" fill="#8b95a1" text-anchor="end">${wlFinVal(tv, it)}</text>`;
+      });
+      s += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#cfd5dc" stroke-width="1"/>`;
+      s += `<text x="${padL - 3}" y="${(zeroY + 2.4).toFixed(1)}" font-size="6.4" fill="#8b95a1" text-anchor="end">0</text>`;
+      // 오른쪽(주가) 축 라벨
+      if (numP.length) {
+        [[pMax, "#364fc7"], [pMin, "#364fc7"], [(pMax + pMin) / 2, "#8da2e8"]].forEach(pair => {
+          s += `<text x="${W - padR + 3}" y="${(yPr(pair[0]) + 2.4).toFixed(1)}" font-size="6.4" fill="${pair[1]}">${wlAxis(pair[0], it)}</text>`;
+        });
+      }
+      // 영업이익 막대
+      list.forEach((q, i) => {
+        const v = ops[i], cx = cxOf(i);
+        if (v === null) {
+          s += `<text x="${cx.toFixed(1)}" y="${(zeroY - 2.5).toFixed(1)}" font-size="6.2" fill="#b0b8c1" text-anchor="middle">–</text>`;
+        } else {
+          const y = yOp(v), top = Math.min(y, zeroY), hgt = Math.max(Math.abs(zeroY - y), 1.2);
+          const col = v >= 0 ? "#0ca678" : "#f04452";
+          s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(2)}" rx="1.2" fill="${col}" opacity="0.85"/>`;
+        }
+      });
+      // 분기 말 주가 꺾은선 + 포인트
+      let pd = "", pen = false;
+      list.forEach((q, i) => {
+        const v = prices[i];
+        if (v === null) { pen = false; return; }
+        pd += (pen ? "L" : "M") + cxOf(i).toFixed(1) + " " + yPr(v).toFixed(1) + " ";
+        pen = true;
+      });
+      if (pd) s += `<path d="${pd}" fill="none" stroke="#364fc7" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+      list.forEach((q, i) => {
+        const v = prices[i];
+        if (v === null) return;
+        s += `<circle cx="${cxOf(i).toFixed(1)}" cy="${yPr(v).toFixed(1)}" r="2.1" fill="${q.partial ? "#fff" : "#364fc7"}" stroke="#364fc7" stroke-width="1.1"/>`;
+      });
+      // 배당 트랙 (다이아몬드 + 세로 라벨)
+      if (dv.status === "무배당") {
+        s += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(divY + 2.5).toFixed(1)}" font-size="7" fill="#8b95a1" text-anchor="middle">무배당 · 배당 이력 없음</text>`;
+      } else {
+        s += `<text x="${padL - 3}" y="${(divY + 2.2).toFixed(1)}" font-size="5.8" fill="#b07900" text-anchor="end">배당</text>`;
+        list.forEach((q, i) => {
+          if (typeof q.dps !== "number" || !(q.dps > 0)) return;
+          const cx = cxOf(i);
+          s += `<polygon points="${cx.toFixed(1)},${(divY - 4).toFixed(1)} ${(cx + 4).toFixed(1)},${divY.toFixed(1)} ${cx.toFixed(1)},${(divY + 4).toFixed(1)} ${(cx - 4).toFixed(1)},${divY.toFixed(1)}" fill="#f59f00" stroke="#ffffff" stroke-width="0.5"/>`;
+          const lbl = it.country === "US" ? "$" + wlDivAmt(q.dps) : Math.round(q.dps).toLocaleString("ko-KR");
+          s += `<text transform="translate(${(cx + 2).toFixed(1)},${divLabelY.toFixed(1)}) rotate(-90)" font-size="5.4" font-weight="700" fill="#b07900" text-anchor="end">${escHtml(lbl)}</text>`;
+        });
+      }
+      // x축 분기 라벨 (2분기 간격) + 호버 툴팁
+      list.forEach((q, i) => {
+        if ((n - 1 - i) % 2 === 0) {
+          s += `<text x="${cxOf(i).toFixed(1)}" y="${H - 3}" font-size="6.5" fill="${i === n - 1 ? "#191f28" : "#8b95a1"}" font-weight="${i === n - 1 ? "800" : "600"}" text-anchor="middle">${escHtml(q.short || "")}</text>`;
+        }
+      });
+      list.forEach((q, i) => {
+        const opTxt = (typeof q.op === "number") ? wlFinVal(q.op, it) : "실적 미발표";
+        const pxTxt = (typeof q.price === "number") ? (wlPrice(q.price, it) + " (" + wlDateFull(q.priceDate) + " 종가" + (q.partial ? " · 분기 진행 중" : "") + ")") : "–";
+        const dvTxt = (typeof q.dps === "number" && q.dps > 0) ? (wlDivLabel(q.dps, it) + ((q.divEvents && q.divEvents.length) ? " (" + q.divEvents.map(e => e.ex).join(", ") + " 배당락)" : "")) : "–";
+        const tip = `${q.label} (${q.end}) · 영업이익 ${opTxt} · 분기말 주가 ${pxTxt} · 주당배당금 ${dvTxt}`;
+        s += `<rect x="${(padL + step * i).toFixed(1)}" y="${pTop}" width="${step.toFixed(1)}" height="${(H - pTop - axisH).toFixed(1)}" fill="rgba(0,0,0,0)" pointer-events="all"><title>${escHtml(tip)}</title></rect>`;
+      });
+      s += "</svg>";
+      return s;
+    }
+
+    function wlQuarterlyTableHTML(it) {
+      const list = (it.quarterly && it.quarterly.items) || [];
+      let rows = "";
+      const from = Math.max(0, list.length - 8);
+      for (let i = list.length - 1; i >= from; i--) {
+        const q = list[i];
+        const opCls = (typeof q.op === "number") ? (q.op >= 0 ? "pos" : "neg") : "";
+        const opTxt = (typeof q.op === "number") ? wlFinVal(q.op, it) : "미발표";
+        const pxTxt = (typeof q.price === "number") ? wlPrice(q.price, it) : "–";
+        const dvTxt = (typeof q.dps === "number" && q.dps > 0) ? wlDivLabel(q.dps, it) : "–";
+        rows += `<tr>
+          <td><b>${escHtml(q.label)}</b></td>
+          <td class="${opCls}">${escHtml(opTxt)}</td>
+          <td>${pxTxt}</td>
+          <td>${dvTxt}</td>
+        </tr>`;
+      }
+      return `<table class="wl-fin-table wl-q-table">
+        <thead><tr><th>분기(최신순)</th><th>영업이익</th><th>분기말 주가</th><th>주당배당금</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function wlDivNoteHTML(it) {
+      const dv = it.dividend || {};
+      const qz = it.quarterly || {};
+      if (!dv.status) return "";
+      if (dv.status === "무배당") {
+        return `<div class="wl-sub">배당: <b style="color:var(--text);">무배당</b> — Yahoo Finance 배당 이력·StockAnalysis 배당 내역 없음(추정하지 않음) · ${escHtml(qz.divSource || "")}</div>`;
+      }
+      const evs = dv.ttmEvents || [];
+      const parts = evs.map(e => `${escHtml(String(e.ex).slice(5))} ${wlDivLabel(e.dps, it)}`);
+      let txt = `최근 1년(${escHtml(dv.asOf || "")} 기준, 배당락일) DPS 합계 <b style="color:var(--text);">${wlDivLabel(dv.ttmDps, it)}</b>`;
+      if (parts.length) txt += ` = ${parts.join(" + ")}`;
+      if (dv.latest) txt += ` · 최근 배당 ${escHtml(dv.latest.ex)} ${wlDivLabel(dv.latest.dps, it)}`;
+      let sa = "";
+      if (dv.saInfo && dv.saInfo.annual !== null && dv.saInfo.annual !== undefined) {
+        sa = `<br>StockAnalysis 표기: 연간배당 ${wlDivLabel(dv.saInfo.annual, it)}${dv.saInfo.yield !== null && dv.saInfo.yield !== undefined ? " · 수익률 " + Number(dv.saInfo.yield).toFixed(2) + "%" : ""} (산정 기준 차이로 화면 합계와 다를 수 있음)`;
+      }
+      return `<div class="wl-sub">${txt}<br>배당 귀속: ${escHtml(qz.basis || "")} · 시가배당률=최근 1년 DPS÷최신 종가 · 출처: ${escHtml(dv.source || "")}${sa}</div>`;
+    }
+
+    function wlQuarterlyCardHTML(it) {
+      const qz = it.quarterly || {};
+      const list = qz.items || [];
+      const dv = it.dividend || {};
+      if (!list.length) return `<div class="wl-card"><div class="section-title">🏭 분기 영업이익 · 주가 · 배당금</div><div class="wl-empty">분기별 주가·배당 데이터가 없어요</div></div>`;
+      const finN = list.filter(q => q.fromFin !== false).length;
+      let badges = "";
+      if (dv.status === "무배당") {
+        badges = `<span class="wl-badge b-mut">무배당 · 배당 이력 없음</span>`;
+      } else if (dv.status) {
+        badges = `<span class="wl-badge">최근 1년 주당배당금 <b>${wlDivLabel(dv.ttmDps, it)}</b></span>` +
+          `<span class="wl-badge">시가배당률 <b>${Number(dv.yieldPct || 0).toFixed(2)}%</b></span>` +
+          `<span class="wl-badge">배당 주기 <b>${escHtml(dv.frequency || "–")}</b></span>`;
+      }
+      const legend = `<span><i style="background:#0ca678;"></i>영업이익 흑자</span><span><i style="background:#f04452;"></i>영업이익 적자</span>` +
+        `<span><i style="background:#364fc7;"></i>분기 말 주가(우축)</span>` +
+        `<span><i style="background:#f59f00;border-radius:1px;width:6px;height:6px;transform:rotate(45deg);"></i>주당배당금(DPS)</span>`;
+      return `
+        <div class="wl-card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div class="section-title">🏭 분기 영업이익 · 주가 · 배당금</div>
+            <span class="section-sub">${finN}개 분기${list.length > finN ? " + 실적 미발표 " + (list.length - finN) + "분기" : ""} · ${escHtml(list[0].label)} ~ ${escHtml(list[list.length - 1].label)}</span>
+          </div>
+          <div class="wl-badges">${badges}</div>
+          <div class="wl-chart">${wlQuarterlyChart(it)}</div>
+          <div class="wl-legend">${legend}</div>
+          <div class="wl-sub">왼쪽 축=분기 영업이익(${it.country === "US" ? "백만 USD→$B" : "백만원→조·억원"}) · 오른쪽 축=분기 말 종가(${it.country === "US" ? "USD" : "원"}) · 주가 출처: ${escHtml(qz.priceSource || "")}${qz.partialLast ? " · 마지막 열은 실적 미발표 분기(점선=최근 종가)" : ""}</div>
+          ${wlQuarterlyTableHTML(it)}
+          <div style="margin-top:6px;">${wlDivNoteHTML(it)}</div>
+        </div>`;
+    }
+
+    // ---- 소속 지수 대비 상대강도 (아웃퍼폼 / 언더퍼폼) ----
+    function wlRelStrength(it, key) {
+      const ix = it.index, dl = it.daily;
+      if (!ix || !ix.d || !ix.d.length || !dl || !dl.d) return null;
+      const dlMap = {};
+      for (let i = 0; i < dl.d.length; i++) dlMap[dl.d[i]] = i;
+      const pts = [];
+      for (let i = 0; i < ix.d.length; i++) {
+        const k = dlMap[ix.d[i]];
+        if (k === undefined) continue;
+        const sc = dl.c[k], ic = ix.c[i];
+        if (typeof sc !== "number" || typeof ic !== "number" || !isFinite(sc) || !isFinite(ic) || sc <= 0 || ic <= 0) continue;
+        pts.push({ d: ix.d[i], sc: sc, ic: ic });
+      }
+      if (pts.length < 20) return null;
+      const bars = WL_RS_RANGES[key] || 0;
+      const s0 = bars > 0 ? Math.max(0, pts.length - bars) : 0;
+      const slice = pts.slice(s0);
+      if (slice.length < 2) return null;
+      const baseS = slice[0].sc, baseI = slice[0].ic;
+      const series = slice.map(p => ({ d: p.d, s: (p.sc / baseS - 1) * 100, i: (p.ic / baseI - 1) * 100 }));
+      const last = series[series.length - 1];
+      return { series: series, stockPct: last.s, indexPct: last.i, excess: last.s - last.i, from: slice[0].d, to: last.d, n: slice.length };
+    }
+    function wlRelChart(it, rs, ixLabel) {
+      const W = 360, padL = 40, padR = 8, padT = 12, plotH = 150, axisH = 16;
+      const H = padT + plotH + axisH;
+      const ser = rs.series, n = ser.length;
+      let lo = 0, hi = 0;
+      ser.forEach(p => { lo = Math.min(lo, p.s, p.i); hi = Math.max(hi, p.s, p.i); });
+      if (hi - lo < 1) { hi += 1; lo -= 1; }
+      const pad = (hi - lo) * 0.08;
+      hi += pad; lo -= pad;
+      const pTop = padT, pBot = padT + plotH;
+      const yOf = v => pTop + ((hi - v) / (hi - lo)) * plotH;
+      const xOf = j => padL + ((W - padL - padR) * (n <= 1 ? 0.5 : j / (n - 1)));
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;overflow:visible;font-family:inherit;">`;
+      for (let t = 0; t <= 3; t++) {
+        const v = lo + (hi - lo) * t / 3;
+        const yy = yOf(v).toFixed(1);
+        s += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#eef1f4" stroke-width="1"/>`;
+        s += `<text x="${padL - 3}" y="${(yOf(v) + 2.6).toFixed(1)}" font-size="6.8" fill="#8b95a1" text-anchor="end">${wlPct(v, 1)}</text>`;
+      }
+      s += `<line x1="${padL}" y1="${yOf(0).toFixed(1)}" x2="${W - padR}" y2="${yOf(0).toFixed(1)}" stroke="#adb5bd" stroke-width="0.9" stroke-dasharray="4 2.5"/>`;
+      // 아웃퍼폼(초록) · 언더퍼폼(빨강) 영역
+      for (let j = 0; j < n - 1; j++) {
+        const a = ser[j], b = ser[j + 1];
+        const diff = ((a.s + b.s) - (a.i + b.i)) / 2;
+        const col = diff >= 0 ? "#0ca678" : "#f04452";
+        const pts = `${xOf(j).toFixed(1)},${yOf(a.s).toFixed(1)} ${xOf(j + 1).toFixed(1)},${yOf(b.s).toFixed(1)} ${xOf(j + 1).toFixed(1)},${yOf(b.i).toFixed(1)} ${xOf(j).toFixed(1)},${yOf(a.i).toFixed(1)}`;
+        s += `<polygon points="${pts}" fill="${col}" opacity="0.16" stroke="none"/>`;
+      }
+      let di = "", dsr = "";
+      ser.forEach((p, j) => {
+        di += (j ? "L" : "M") + xOf(j).toFixed(1) + " " + yOf(p.i).toFixed(1) + " ";
+        dsr += (j ? "L" : "M") + xOf(j).toFixed(1) + " " + yOf(p.s).toFixed(1) + " ";
+      });
+      s += `<path d="${di}" fill="none" stroke="#868e96" stroke-width="1.3" stroke-linejoin="round"/>`;
+      s += `<path d="${dsr}" fill="none" stroke="#364fc7" stroke-width="1.8" stroke-linejoin="round"/>`;
+      const stepPt = Math.max(1, Math.ceil(n / 60));
+      for (let j = 0; j < n; j++) {
+        if (j % stepPt !== 0 && j !== n - 1) continue;
+        const p = ser[j];
+        const tip = `${wlDateFull(p.d)} · 종목 ${wlPct(p.s, 1)} · ${ixLabel} ${wlPct(p.i, 1)} · 초과 ${wlExcess(p.s - p.i)}`;
+        s += `<g><title>${escHtml(tip)}</title>`;
+        s += `<circle cx="${xOf(j).toFixed(1)}" cy="${yOf(p.s).toFixed(1)}" r="1.4" fill="#364fc7"/>`;
+        s += `<circle cx="${xOf(j).toFixed(1)}" cy="${yOf(p.i).toFixed(1)}" r="1.4" fill="#868e96"/>`;
+        s += `</g>`;
+      }
+      const every = Math.max(1, Math.ceil(n / 5));
+      for (let j = 0; j < n; j++) {
+        if ((n - 1 - j) % every !== 0) continue;
+        s += `<text x="${xOf(j).toFixed(1)}" y="${H - 3}" font-size="7.2" fill="#8b95a1" text-anchor="middle">${wlDateShort(ser[j].d)}</text>`;
+      }
+      s += "</svg>";
+      return s;
+    }
+    function wlRelCardHTML(it) {
+      const ix = it.index || {};
+      const ixLabel = ix.label || ix.code || "지수";
+      const key = wlState.rsRange || "1y";
+      const rs = wlRelStrength(it, key);
+      const ranges = [["3m", "3개월"], ["6m", "6개월"], ["1y", "1년"], ["all", "전체"]].map(pair =>
+        `<button type="button" class="chip ${key === pair[0] ? "active" : ""}" data-wl-rs="${pair[0]}">${pair[1]}</button>`).join("");
+      if (!rs) {
+        return `
+        <div class="wl-card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div class="section-title">⚖️ 소속 지수 대비 상대강도</div>
+            <span class="section-sub">${escHtml(ixLabel)}</span>
+          </div>
+          <div class="wl-ctl">${ranges}</div>
+          <div class="wl-empty">지수 일봉 데이터가 없어 상대강도를 표시할 수 없어요.</div>
+        </div>`;
+      }
+      const outF = rs.excess >= 0;
+      const exCol = outF ? "#087f5b" : "#c92a2a";
+      const badge = `<span class="wl-badge ${outF ? "b-up" : "b-down"}">${outF ? "아웃퍼폼" : "언더퍼폼"} <b>${wlExcess(rs.excess)}</b> <span style="opacity:.75;">(${WL_RS_LABELS[key]})</span></span>`;
+      const srcTxt = ix.source === "naver" ? "네이버 증권 지수 일봉" : "Yahoo Finance ^IXIC 일봉";
+      const legend = `<span><i style="background:#364fc7;"></i>종목</span><span><i style="background:#868e96;"></i>${escHtml(ixLabel)}</span>` +
+        `<span><i style="background:#0ca678;opacity:.5;"></i>아웃퍼폼 구간</span><span><i style="background:#f04452;opacity:.5;"></i>언더퍼폼 구간</span>`;
+      return `
+        <div class="wl-card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div class="section-title">⚖️ 소속 지수 대비 상대강도</div>
+            <span class="section-sub">${escHtml(ixLabel)} 대비 · 기간 시작일=0%</span>
+          </div>
+          <div class="wl-ctl">${ranges}</div>
+          <div class="wl-badges">${badge}</div>
+          <div class="wl-chart">${wlRelChart(it, rs, ixLabel)}</div>
+          <div class="wl-legend">${legend}</div>
+          <div class="wl-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px;">
+            <div class="wl-tile"><h4>종목 수익률</h4><div class="big" style="font-size:12.5px;margin-bottom:0;">${wlPct(rs.stockPct, 1)}</div></div>
+            <div class="wl-tile"><h4>지수 수익률</h4><div class="big" style="font-size:12.5px;margin-bottom:0;">${wlPct(rs.indexPct, 1)}</div></div>
+            <div class="wl-tile"><h4>초과수익률</h4><div class="big" style="font-size:12.5px;margin-bottom:0;color:${exCol};">${wlExcess(rs.excess)}</div></div>
+          </div>
+          <div class="wl-sub" style="margin-top:6px;">공통 거래일 ${rs.n}일 inner join (${wlDateFull(rs.from)} ~ ${wlDateFull(rs.to)}) · 두 선 모두 기간 첫 공통 거래일 종가=0%의 누적 수익률 · 초과수익률=종목−지수(%p) · 지수: ${escHtml(ixLabel)} (${srcTxt})</div>
+        </div>`;
+    }
+
     function wlTechCardHTML(it, s) {
       const r = wlState.range;
       const ranges = [["6m", "6개월"], ["1y", "1년"], ["all", "전체"]].map(pair =>
@@ -5847,11 +6461,17 @@
       const toggles = WL_MA_DEF.map(m =>
         `<button type="button" class="chip ${wlState.show[m.k] ? "active" : "off"}" data-wl-toggle="${m.k}">${m.k}일선</button>`).join("") +
         `<button type="button" class="chip ${wlState.show.cloud ? "active" : "off"}" data-wl-toggle="cloud">구름대</button>` +
-        `<button type="button" class="chip ${wlState.show.fib ? "active" : "off"}" data-wl-toggle="fib">피보나치</button>`;
+        `<button type="button" class="chip ${wlState.show.fib ? "active" : "off"}" data-wl-toggle="fib">피보나치</button>` +
+        `<button type="button" class="chip ${wlState.show.sr ? "active" : "off"}" data-wl-toggle="sr">지지·저항</button>` +
+        `<button type="button" class="chip ${wlState.show.zones ? "active" : "off"}" data-wl-toggle="zones">매매구간</button>` +
+        `<button type="button" class="chip ${wlState.show.rsi ? "active" : "off"}" data-wl-toggle="rsi">RSI</button>`;
       const ser = wlSeries(it);
       const legend = WL_MA_DEF.map(m =>
         `<span><i style="background:${m.c};"></i>${m.k}일선 ${(s && s.ma[m.k] !== null && s.ma[m.k] !== undefined) ? wlPrice(s.ma[m.k], it) : "–"}</span>`).join("") +
-        `<span><i style="background:#f04452;opacity:.4;"></i>양운</span><span><i style="background:#3182f6;opacity:.4;"></i>음운</span><span><i style="background:#b07a3b;height:2px;"></i>피보나치</span>`;
+        `<span><i style="background:#f04452;opacity:.4;"></i>양운</span><span><i style="background:#3182f6;opacity:.4;"></i>음운</span><span><i style="background:#b07a3b;height:2px;"></i>피보나치</span>` +
+        `<span><i style="background:#0b8f68;height:3px;"></i>지지선</span><span><i style="background:#e8590c;height:3px;"></i>저항선</span>` +
+        `<span><i style="background:#12b886;opacity:.45;"></i>분할매수</span><span><i style="background:#f08c00;opacity:.45;"></i>분할매도</span>` +
+        `<span><i style="background:#7048e8;height:2px;"></i>RSI(14)</span>`;
       return `
         <div class="wl-card">
           <div class="section-head" style="margin-bottom:6px;">
@@ -5860,9 +6480,10 @@
           </div>
           <div class="wl-ctl">${ranges}</div>
           <div class="wl-ctl" style="margin-top:-2px;">${toggles}</div>
-          <div class="wl-chart">${wlTechChart(it, r)}</div>
+          <div class="wl-chart">${wlTechChart(it, r, s)}</div>
           <div class="wl-legend">${legend}</div>
-          <div class="wl-sub">이평선 20·60·120·200일 · 구름대=일목균형표(전환 9·기준 26·52일 고저, 26일 선행) · 피보나치 되돌림은 ${WL_RANGE_LABEL[r]} 고점↔저점 기준(0%가 고점, 점선) · ${it.country === "US" ? "USD" : "원"} 기준</div>
+          <div class="wl-sub">이평선 20·60·120·200일 · 구름대=일목균형표(전환 9·기준 26·52일 고저, 26일 선행) · 피보나치 되돌림은 ${WL_RANGE_LABEL[r]} 고점↔저점 기준(0%가 고점, 점선) · 지지·저항=좌우 3봉 스윙 고점·저점 ±1.5% 클러스터(터치=스윙 형성 횟수, 굵은 실선=1차·점선=2차) · 매매구간=스윙 지지·저항+피보나치+구름대+이평선(20·60·120·200일)이 ±1.5% 안에 2개 이상 겹치는 구간(또는 스윙 핵심 레벨) · RSI(14)=Wilder's smoothing · ${it.country === "US" ? "USD" : "원"} 기준</div>
+          <div class="wl-sub" style="color:#868e96;">${escHtml((s && s.zones && s.zones.disclaimer) || "지표 결합 기반 기술적 참고 구간이며 투자 권유가 아닙니다.")}</div>
         </div>`;
     }
 
@@ -5895,15 +6516,38 @@
             <div class="wl-row"><span>되돌림</span><b>${f.retrPct.toFixed(1)}%</b></div>
             <div class="wl-row"><span>고점 / 저점</span><b>${wlAxis(f.high, it)} / ${wlAxis(f.low, it)}</b></div>
           </div>` : "";
-        const sup = s.support, res = s.resistance;
-        const tSR = `<div class="wl-tile">
-            <h4>🧱 가까운 지지 · 저항</h4>
-            <div class="wl-row"><span>🛡 지지</span><b>${sup ? escHtml(sup.label) : "–"}</b></div>
-            <div class="wl-row"><span></span><b>${sup ? wlPrice(sup.p, it) + " (" + wlPct(sup.gapPct, 1) + ")" : "–"}</b></div>
-            <div class="wl-row"><span>⚔️ 저항</span><b>${res ? escHtml(res.label) : "–"}</b></div>
-            <div class="wl-row"><span></span><b>${res ? wlPrice(res.p, it) + " (" + wlPct(res.gapPct, 1) + ")" : "–"}</b></div>
+        const sr = s.sr || {};
+        const srRow = (lv, cls) => {
+          if (!lv) return `<div class="wl-sr-row"><span class="wl-tag ${cls}">–</span><span class="wl-muted">스윙 레벨 없음</span></div>`;
+          return `<div class="wl-sr-row"><span class="wl-tag ${cls}">${escHtml(lv.label)}</span><b>${wlPrice(lv.price, it)}</b><span class="wl-gap">(${wlPct(lv.gapPct, 1)})</span><small>터치 ${lv.touches}회 · ${escHtml(lv.basis)}</small></div>`;
+        };
+        const tSR = `<div class="wl-tile wl-span2">
+            <h4>🧱 핵심 지지 · 저항 <span style="font-weight:600;color:var(--text-muted);">스윙 고점·저점 ±1.5% 클러스터</span></h4>
+            ${srRow(sr.r2, "t-res")}${srRow(sr.r1, "t-res")}${srRow(sr.s1, "t-sup")}${srRow(sr.s2, "t-sup")}
           </div>`;
-        tiles = `<div class="wl-grid" style="margin-top:10px;">${tMa}${tCloud}${tFib}${tSR}</div>`;
+        const rr = s.rsi || {};
+        const rsiPos = (rr.value === null || rr.value === undefined) ? 50 : Math.max(0, Math.min(100, rr.value));
+        const rsiCls = rr.state === "과열 주의" ? "hot" : (rr.state === "과매도" ? "cool" : "mid");
+        const tRsi = `<div class="wl-tile">
+            <h4>📊 RSI(14) <span class="wl-pos ${rsiCls}">${escHtml(rr.state || "–")}</span></h4>
+            <div style="display:flex;align-items:baseline;gap:5px;"><span class="wl-rsi-num">${(rr.value === null || rr.value === undefined) ? "–" : Number(rr.value).toFixed(1)}</span><span class="wl-muted" style="font-size:8.5px;">과매도 &lt;35 · 과매수 &gt;65</span></div>
+            <div class="wl-rsi-track"><span class="wl-rsi-dot" style="left:${rsiPos.toFixed(1)}%;"></span></div>
+            <div class="wl-sub" style="margin-top:3px;line-height:1.45;">Wilder 14일 · 70 과매수 / 50 중립 / 30 과매도</div>
+          </div>`;
+        const zn = s.zones || {};
+        const zrow = (z, cls, nm) => {
+          if (!z) return `<div class="wl-zone-row"><span class="wl-tag ${cls}">${nm}</span><span class="wl-muted">구간 없음</span></div>`;
+          return `<div class="wl-zone-row"><span class="wl-tag ${cls}">${nm}</span><b>${wlPrice(z.lo, it)} ~ ${wlPrice(z.hi, it)}</b><span class="wl-gap">(${wlPct(z.gapPct, 1)})</span><span class="wl-wnote">${escHtml(z.weightNote || "")}</span></div>
+            <div class="wl-zone-ev">근거: ${escHtml(z.evidence || "–")}${z.confluent ? "" : " <span style=\"color:#adb5bd;\">(단일 지표)</span>"}</div>`;
+        };
+        const tZones = `<div class="wl-tile wl-span2">
+            <h4>🎯 분할매수 · 분할매도 참고 구간 <span style="font-weight:600;color:var(--text-muted);">지표 결합(Confluence) · ±1.5%</span></h4>
+            ${zrow(zn.buy1, "t-buy1", "1차 매수")}${zrow(zn.buy2, "t-buy2", "2차 매수")}
+            ${zrow(zn.sell1, "t-sell1", "1차 매도")}${zrow(zn.sell2, "t-sell2", "2차 매도")}
+            <div class="wl-sub" style="margin-top:5px;">${escHtml((s.rsi && s.rsi.note) || "")}</div>
+            <div class="wl-sub" style="color:#868e96;">${escHtml(zn.disclaimer || "지표 결합 기반 기술적 참고 구간이며 투자 권유가 아닙니다.")}</div>
+          </div>`;
+        tiles = `<div class="wl-grid" style="margin-top:10px;">${tMa}${tCloud}${tFib}${tRsi}${tSR}${tZones}</div>`;
       }
       const head = `
         <div class="wl-card">
@@ -5920,7 +6564,7 @@
           <div class="wl-sub">기준일 ${wlDateFull(last.date)} 종가 · 전일 종가 대비 · 주가 ${it.country === "US" ? "Yahoo Finance" : "네이버 금융"} 일봉${it.stalePrice ? " · 최신 수집 실패로 이전 값 유지" : ""}${it.note ? " · " + escHtml(it.note) : ""}</div>
           ${tiles}
         </div>`;
-      return head + wlFinCardHTML(it) + wlTechCardHTML(it, s);
+      return head + wlFinCardHTML(it) + wlQuarterlyCardHTML(it) + wlTechCardHTML(it, s) + wlRelCardHTML(it);
     }
 
     function renderWatchlist() {
@@ -5970,6 +6614,8 @@
       if (tg) { const k = tg.getAttribute("data-wl-toggle"); wlState.show[k] = !wlState.show[k]; renderWatchlist(); return; }
       const mt = e.target.closest("[data-wl-metric]");
       if (mt) { wlState.metric = mt.getAttribute("data-wl-metric"); renderWatchlist(); return; }
+      const rs = e.target.closest("[data-wl-rs]");
+      if (rs) { wlState.rsRange = rs.getAttribute("data-wl-rs"); renderWatchlist(); return; }
     });
 
     function wlBoot() {

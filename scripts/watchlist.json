@@ -16,7 +16,13 @@
       "financeLabel": "삼성전자 연결 기준",
       "note": "주가는 삼성전자우(005935), 분기 실적은 삼성전자(005930) 연결 기준",
       "priceUrl": "https://finance.naver.com/item/main.naver?code=005935",
-      "financeUrl": "https://stockanalysis.com/quote/krx/005930/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/quote/krx/005930/financials/?p=quarterly",
+      "yahooQuote": "005935.KS",
+      "index": {
+        "code": "KOSPI",
+        "label": "코스피",
+        "source": "naver"
+      }
     },
     {
       "id": "005380",
@@ -33,7 +39,13 @@
       "financeLabel": "현대자동차 연결 기준",
       "note": "연결 기준 · 일부 분기는 원천 데이터에 없어 비워 둠",
       "priceUrl": "https://finance.naver.com/item/main.naver?code=005380",
-      "financeUrl": "https://stockanalysis.com/quote/krx/005380/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/quote/krx/005380/financials/?p=quarterly",
+      "yahooQuote": "005380.KS",
+      "index": {
+        "code": "KOSPI",
+        "label": "코스피",
+        "source": "naver"
+      }
     },
     {
       "id": "NVDA",
@@ -50,7 +62,12 @@
       "financeLabel": "NVIDIA · 회계연도 1월 결산",
       "note": "주가·실적 모두 USD · 회계연도(1월 말 결산) 기준 분기 표기(FY)",
       "priceUrl": "https://finance.yahoo.com/quote/NVDA/",
-      "financeUrl": "https://stockanalysis.com/stocks/nvda/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/stocks/nvda/financials/?p=quarterly",
+      "index": {
+        "code": "^IXIC",
+        "label": "나스닥 종합",
+        "source": "yahoo"
+      }
     },
     {
       "id": "347700",
@@ -67,7 +84,13 @@
       "financeLabel": "스피어 연결 기준",
       "note": "KOSDAQ 347700 · 우주항공용 특수합금 소재 · 연결 기준",
       "priceUrl": "https://finance.naver.com/item/main.naver?code=347700",
-      "financeUrl": "https://stockanalysis.com/quote/kosdaq/347700/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/quote/kosdaq/347700/financials/?p=quarterly",
+      "yahooQuote": "347700.KQ",
+      "index": {
+        "code": "KOSDAQ",
+        "label": "코스닥",
+        "source": "naver"
+      }
     },
     {
       "id": "277810",
@@ -84,7 +107,13 @@
       "financeLabel": "레인보우로보틱스 연결 기준",
       "note": "연결 기준",
       "priceUrl": "https://finance.naver.com/item/main.naver?code=277810",
-      "financeUrl": "https://stockanalysis.com/quote/kosdaq/277810/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/quote/kosdaq/277810/financials/?p=quarterly",
+      "yahooQuote": "277810.KQ",
+      "index": {
+        "code": "KOSDAQ",
+        "label": "코스닥",
+        "source": "naver"
+      }
     },
     {
       "id": "007810",
@@ -101,7 +130,13 @@
       "financeLabel": "코리아써키트 연결 기준",
       "note": "연결 기준",
       "priceUrl": "https://finance.naver.com/item/main.naver?code=007810",
-      "financeUrl": "https://stockanalysis.com/quote/krx/007810/financials/?p=quarterly"
+      "financeUrl": "https://stockanalysis.com/quote/krx/007810/financials/?p=quarterly",
+      "yahooQuote": "007810.KS",
+      "index": {
+        "code": "KOSPI",
+        "label": "코스피",
+        "source": "naver"
+      }
     }
   ]
 }
