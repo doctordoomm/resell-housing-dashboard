@@ -6141,7 +6141,7 @@
         </div>`;
     }
 
-    // ---- 분기 영업이익 · 분기별 주가 · 배당금 통합 차트 ----
+    // ---- 분기 영업이익 · 분기별 주가 · 분기 배당률(%) 통합 차트 ----
     function wlDivAmt(v) {
       if (v === null || v === undefined || !isFinite(v)) return "–";
       return String(Number(Number(v).toFixed(4)));
@@ -6177,11 +6177,15 @@
       const W = 360, padL = 42, padR = 42, padT = 24, plotH = 170, axisH = 16;
       const pTop = padT, pBot = pTop + plotH;
       const dv = it.dividend || {};
-      // 배당금(DPS) 패널: 독립 Y축 · 실제 금액 비례 막대 (같은 분기 x축 정렬)
+      // 분기 배당률(%) 패널: 독립 Y축 · (해당 분기 주당배당금 ÷ 분기말 주가 × 100) 비례 막대 (같은 분기 x축 정렬)
       const dpsVals = list.map(q => (typeof q.dps === "number" && isFinite(q.dps) && q.dps > 0) ? q.dps : 0);
-      const hasDiv = dpsVals.some(v => v > 0) && dv.status !== "무배당";
-      const maxDps = hasDiv ? Math.max(...dpsVals) : 0;
-      const fmtDpsBar = v => it.country === "US" ? ("$" + wlDivAmt(v)) : Math.round(v).toLocaleString("ko-KR");
+      const yields = list.map((q, i) => (dpsVals[i] > 0 && prices[i] !== null && prices[i] > 0) ? (dpsVals[i] / prices[i]) * 100 : 0);
+      const posYields = yields.filter(v => v > 0);
+      const hasDiv = posYields.length > 0 && dv.status !== "무배당";
+      const maxYield = hasDiv ? Math.max(...posYields) : 0;
+      // 0이 아닌 값이 0.00%로 반올림되지 않도록: 가장 작은 양수가 0.005% 미만이면 소수 3자리 (예: NVDA 0.004/87.74=0.005%)
+      const pctDp = (posYields.length && Math.min(...posYields) < 0.005) ? 3 : 2;
+      const fmtPctBar = v => Number(v).toFixed(pctDp) + "%";
       const divGap = 8, divPanH = 72, divBandH = 26;
       const divTop = pBot + divGap;
       const H = hasDiv ? (divTop + divPanH + axisH) : (divTop + divBandH + axisH);
@@ -6246,43 +6250,44 @@
         if (v === null) return;
         s += `<circle cx="${cxOf(i).toFixed(1)}" cy="${yPr(v).toFixed(1)}" r="2.1" fill="${q.partial ? "#fff" : "#364fc7"}" stroke="#364fc7" stroke-width="1.1"/>`;
       });
-      // ---- 배당금(DPS) 막대 패널 (독립 Y축 · 배당락일 ex-date 귀속 분기) ----
+      // ---- 분기 배당률(%) 막대 패널 (독립 Y축 · 배당락일 ex-date 귀속 분기 · 연환산 아님) ----
       const sepY = pBot + 3.5;
       s += `<line x1="${padL}" y1="${sepY}" x2="${W - padR}" y2="${sepY}" stroke="#e3e7ec" stroke-width="1" stroke-dasharray="2 2"/>`;
       if (!hasDiv) {
         // 무배당: 빈 막대 영역 없이 컴팩트 안내 밴드
         const cy = divTop + divBandH / 2;
-        s += `<text x="${padL - 3}" y="${(cy + 2.1).toFixed(1)}" font-size="5.8" fill="#b8a26a" text-anchor="end">배당금(DPS)</text>`;
+        s += `<text x="${padL - 3}" y="${(cy + 2.1).toFixed(1)}" font-size="5.8" fill="#b8a26a" text-anchor="end">배당률(%)</text>`;
         s += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(cy + 2.4).toFixed(1)}" font-size="7.2" fill="#8b95a1" text-anchor="middle">이 기간 배당 이력 없음 (무배당)</text>`;
       } else {
         const divBase = divTop + divPanH - 4;
         const lblFs = 5.3;
-        const lblWMax = Math.max(...dpsVals.filter(v => v > 0).map(v => wlTextWidth(fmtDpsBar(v), lblFs)));
+        const lbls = yields.map(v => v > 0 ? fmtPctBar(v) : "");
+        const lblWMax = Math.max(...lbls.filter(t => t).map(t => wlTextWidth(t, lblFs)));
         const headroom = Math.min(Math.max(lblWMax + 6, 20), 28);
         const maxBarH = divPanH - 4 - headroom;
         const yMaxTop = divBase - maxBarH;
         // 좌측 축: 라벨 + 최대값·0 눈금, 최대값 기준선
-        s += `<text x="${padL - 3}" y="${(divTop + 7.5).toFixed(1)}" font-size="5.8" font-weight="700" fill="#b07900" text-anchor="end">배당금(DPS)</text>`;
+        s += `<text x="${padL - 3}" y="${(divTop + 7.5).toFixed(1)}" font-size="5.8" font-weight="700" fill="#b07900" text-anchor="end">배당률(%)</text>`;
         s += `<line x1="${padL}" y1="${yMaxTop.toFixed(1)}" x2="${W - padR}" y2="${yMaxTop.toFixed(1)}" stroke="#f1f3f5" stroke-width="1"/>`;
-        s += `<text x="${padL - 3}" y="${(yMaxTop + 2.2).toFixed(1)}" font-size="6.2" fill="#b07900" text-anchor="end">${escHtml(fmtDpsBar(maxDps) + (it.country === "US" ? "" : "원"))}</text>`;
+        s += `<text x="${padL - 3}" y="${(yMaxTop + 2.2).toFixed(1)}" font-size="6.2" fill="#b07900" text-anchor="end">${escHtml(fmtPctBar(maxYield))}</text>`;
         s += `<line x1="${padL}" y1="${divBase.toFixed(1)}" x2="${W - padR}" y2="${divBase.toFixed(1)}" stroke="#cfd5dc" stroke-width="1"/>`;
         s += `<text x="${padL - 3}" y="${(divBase + 2.2).toFixed(1)}" font-size="6.2" fill="#8b95a1" text-anchor="end">0</text>`;
-        // 막대 + 금액 라벨 (같은 값이 이어지는 구간은 시작·끝 분기에만 라벨)
-        const maxIdx = dpsVals.indexOf(maxDps);
+        // 막대 + 배당률(%) 라벨 (같은 표기값이 이어지는 구간은 시작·끝 분기에만 라벨)
+        const maxIdx = yields.indexOf(maxYield);
         list.forEach((q, i) => {
-          const v = dpsVals[i], cx = cxOf(i);
+          const v = yields[i], cx = cxOf(i);
           if (v > 0) {
-            const h = Math.max((v / maxDps) * maxBarH, 1.5);
+            const h = Math.max((v / maxYield) * maxBarH, 1.5);
             const y = divBase - h;
             s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(2)}" width="${bw.toFixed(1)}" height="${h.toFixed(2)}" rx="1.2" fill="#f59f00" opacity="0.9"/>`;
-            const prev = i > 0 ? dpsVals[i - 1] : -1;
-            const next = i < n - 1 ? dpsVals[i + 1] : -1;
-            const show = (v !== prev) || (v !== next) || (i === maxIdx);
+            const prev = i > 0 ? lbls[i - 1] : "-";
+            const next = i < n - 1 ? lbls[i + 1] : "-";
+            const show = (lbls[i] !== prev) || (lbls[i] !== next) || (i === maxIdx);
             if (show) {
-              s += `<text transform="translate(${(cx + 1.9).toFixed(1)},${(y - 2).toFixed(1)}) rotate(-90)" font-size="${lblFs}" font-weight="700" fill="#b07900" text-anchor="start">${escHtml(fmtDpsBar(v))}</text>`;
+              s += `<text transform="translate(${(cx + 1.9).toFixed(1)},${(y - 2).toFixed(1)}) rotate(-90)" font-size="${lblFs}" font-weight="700" fill="#b07900" text-anchor="start">${escHtml(lbls[i])}</text>`;
             }
           } else {
-            // 값 0(해당 분기 배당 없음): 얇은 빈 눈금
+            // 값 0(해당 분기 배당 없음·주가 없음): 얇은 빈 눈금
             s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(divBase - 1.4).toFixed(1)}" width="${bw.toFixed(1)}" height="1.4" rx="0.5" fill="#f6e3c0"/>`;
           }
         });
@@ -6296,8 +6301,10 @@
       list.forEach((q, i) => {
         const opTxt = (typeof q.op === "number") ? wlFinVal(q.op, it) : "실적 미발표";
         const pxTxt = (typeof q.price === "number") ? (wlPrice(q.price, it) + " (" + wlDateFull(q.priceDate) + " 종가" + (q.partial ? " · 분기 진행 중" : "") + ")") : "–";
-        const dvTxt = (typeof q.dps === "number" && q.dps > 0) ? (wlDivLabel(q.dps, it) + ((q.divEvents && q.divEvents.length) ? " (" + q.divEvents.map(e => e.ex).join(", ") + " 배당락)" : "")) : (dv.status === "무배당" ? "무배당" : "해당 분기 없음");
-        const tip = `${q.label} (${q.end}) · 영업이익 ${opTxt} · 분기말 주가 ${pxTxt} · 주당배당금 ${dvTxt}`;
+        const yv = yields[i];
+        const dvTxt = (typeof q.dps === "number" && q.dps > 0) ? (wlDivLabel(q.dps, it) + ((q.divEvents && q.divEvents.length) ? ", 배당락일 " + q.divEvents.map(e => e.ex).join(", ") : "")) : (dv.status === "무배당" ? "무배당" : "해당 분기 없음");
+        const yTxt = yv > 0 ? fmtPctBar(yv) : "–";
+        const tip = `${q.label} (${q.end}) · 영업이익 ${opTxt} · 분기말 주가 ${pxTxt} · 분기 배당률 ${yTxt} (주당배당금 ${dvTxt})`;
         s += `<rect x="${(padL + step * i).toFixed(1)}" y="${pTop}" width="${step.toFixed(1)}" height="${(H - pTop - axisH).toFixed(1)}" fill="rgba(0,0,0,0)" pointer-events="all"><title>${escHtml(tip)}</title></rect>`;
       });
       s += "</svg>";
@@ -6308,12 +6315,17 @@
       const list = (it.quarterly && it.quarterly.items) || [];
       let rows = "";
       const from = Math.max(0, list.length - 8);
+      const yl = list.map(q => (typeof q.dps === "number" && isFinite(q.dps) && q.dps > 0 && typeof q.price === "number" && isFinite(q.price) && q.price > 0) ? (q.dps / q.price) * 100 : 0);
+      const posYl = yl.filter(v => v > 0);
+      const pctDp = (posYl.length && Math.min(...posYl) < 0.005) ? 3 : 2;
       for (let i = list.length - 1; i >= from; i--) {
         const q = list[i];
         const opCls = (typeof q.op === "number") ? (q.op >= 0 ? "pos" : "neg") : "";
         const opTxt = (typeof q.op === "number") ? wlFinVal(q.op, it) : "미발표";
         const pxTxt = (typeof q.price === "number") ? wlPrice(q.price, it) : "–";
-        const dvTxt = (typeof q.dps === "number" && q.dps > 0) ? wlDivLabel(q.dps, it) : "–";
+        const dvTxt = (yl[i] > 0)
+          ? `<b style="color:#b07900;">${yl[i].toFixed(pctDp)}%</b> <span class="wl-muted" style="font-size:9px;">(${wlDivLabel(q.dps, it)})</span>`
+          : "–";
         rows += `<tr>
           <td><b>${escHtml(q.label)}</b></td>
           <td class="${opCls}">${escHtml(opTxt)}</td>
@@ -6322,7 +6334,7 @@
         </tr>`;
       }
       return `<table class="wl-fin-table wl-q-table">
-        <thead><tr><th>분기(최신순)</th><th>영업이익</th><th>분기말 주가</th><th>주당배당금</th></tr></thead>
+        <thead><tr><th>분기(최신순)</th><th>영업이익</th><th>분기말 주가</th><th>배당률(주당배당금)</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
     }
@@ -6350,7 +6362,7 @@
       const qz = it.quarterly || {};
       const list = qz.items || [];
       const dv = it.dividend || {};
-      if (!list.length) return `<div class="wl-card"><div class="section-title">🏭 분기 영업이익 · 주가 · 배당금</div><div class="wl-empty">분기별 주가·배당 데이터가 없어요</div></div>`;
+      if (!list.length) return `<div class="wl-card"><div class="section-title">🏭 분기 영업이익 · 주가 · 배당률</div><div class="wl-empty">분기별 주가·배당 데이터가 없어요</div></div>`;
       const finN = list.filter(q => q.fromFin !== false).length;
       let badges = "";
       if (dv.status === "무배당") {
@@ -6362,17 +6374,17 @@
       }
       const legend = `<span><i style="background:#0ca678;"></i>영업이익 흑자</span><span><i style="background:#f04452;"></i>영업이익 적자</span>` +
         `<span><i style="background:#364fc7;"></i>분기 말 주가(우축)</span>` +
-        `<span><i style="background:#f59f00;"></i>주당배당금(DPS · 배당락일 귀속)</span>`;
+        `<span><i style="background:#f59f00;"></i>분기 배당률(%, 배당금÷분기말 주가)</span>`;
       return `
         <div class="wl-card">
           <div class="section-head" style="margin-bottom:6px;">
-            <div class="section-title">🏭 분기 영업이익 · 주가 · 배당금</div>
+            <div class="section-title">🏭 분기 영업이익 · 주가 · 배당률</div>
             <span class="section-sub">${finN}개 분기${list.length > finN ? " + 실적 미발표 " + (list.length - finN) + "분기" : ""} · ${escHtml(list[0].label)} ~ ${escHtml(list[list.length - 1].label)}</span>
           </div>
           <div class="wl-badges">${badges}</div>
           <div class="wl-chart">${wlQuarterlyChart(it)}</div>
           <div class="wl-legend">${legend}</div>
-          <div class="wl-sub">왼쪽 축=분기 영업이익(${it.country === "US" ? "백만 USD→$B" : "백만원→조·억원"}) · 오른쪽 축=분기 말 종가(${it.country === "US" ? "USD" : "원"}) · 아래 패널=분기 주당배당금(DPS, 배당락일 ex-date 귀속 분기·독립 눈금) · 주가 출처: ${escHtml(qz.priceSource || "")}${qz.partialLast ? " · 마지막 열은 실적 미발표 분기(점선=최근 종가)" : ""}</div>
+          <div class="wl-sub">왼쪽 축=분기 영업이익(${it.country === "US" ? "백만 USD→$B" : "백만원→조·억원"}) · 오른쪽 축=분기 말 종가(${it.country === "US" ? "USD" : "원"}) · 아래 패널=분기 배당률(해당 분기 주당배당금÷분기말 주가×100, 연환산 아님, 배당락일 ex-date 귀속 분기·독립 눈금) · 주당배당금 원금액은 툴팁과 아래 표에서 확인 가능 · 주가 출처: ${escHtml(qz.priceSource || "")}${qz.partialLast ? " · 마지막 열은 실적 미발표 분기(점선=최근 종가)" : ""}</div>
           ${wlQuarterlyTableHTML(it)}
           <div style="margin-top:6px;">${wlDivNoteHTML(it)}</div>
         </div>`;
