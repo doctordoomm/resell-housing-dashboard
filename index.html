@@ -5651,7 +5651,9 @@
         const f4 = i >= 4 ? fin[i - 4] : null;
         let labCol = "#8b95a1";
         if (f4 && typeof f.op === "number" && typeof f4.op === "number" && f.op !== f4.op) labCol = f.op > f4.op ? "#f04452" : "#3182f6";
-        s += `<text x="${cx.toFixed(1)}" y="${H - 8}" font-size="6.4" fill="${labCol}" font-weight="${i === n - 1 ? "800" : "600"}" text-anchor="middle">${escHtml(f.short)}</text>`;
+        if ((n - 1 - i) % 2 === 0) {
+          s += `<text x="${cx.toFixed(1)}" y="${H - 8}" font-size="6.9" fill="${labCol}" font-weight="${i === n - 1 ? "800" : "600"}" text-anchor="middle">${escHtml(f.short)}</text>`;
+        }
       });
       s += "</svg>";
       return s;
@@ -5980,6 +5982,7 @@
       if (!btn) return;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      try { btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (err) {}
       const tab = btn.dataset.tab;
       ["stocks", "breakout", "housing", "realestate", "crypto", "watchlist", "more"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
